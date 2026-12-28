@@ -12,6 +12,8 @@ Efekty, które robią wrażenie, odbudowane tak, żeby dało się je wstawić na
 
 ## Jak zacząć
 
+Jesteś na telefonie? Zapisz sobie ten link i otwórz go na komputerze, bo tam wstawisz animacje na stronę.
+
 **Z Claude Code.** Wklej:
 
 ```
