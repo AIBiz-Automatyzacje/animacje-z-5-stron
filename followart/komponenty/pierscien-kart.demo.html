@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pierścień kart</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{color:var(--tusz);font-family:Inter,Arial,sans-serif}
+#hero{position:absolute;inset:0;overflow:hidden;background-color:var(--papier);background-image:var(--kratka);background-size:32px 32px;transition:background-color .4s}
+body.org #hero{background-color:var(--pom);background-image:none}
+/* słowo na całą szerokość; wysokość liter dopasowuje skrypt */
+.slowo{margin:0;padding-top:12vh;font:900 100px/1 Archivo,"Archivo Black",sans-serif;font-stretch:62%;text-transform:uppercase;color:var(--pom);user-select:none;-webkit-user-select:none}
+body.org .slowo{color:#fff}
+.slowo>span{display:block;white-space:nowrap}
+.slowo>span+span{margin-top:1.6vh}
+.slowo>span>b{display:inline-block;font-weight:inherit;transform-origin:0 0;font-kerning:none;letter-spacing:.014em;margin-right:-.014em}
+.telefon{display:none!important}
+@media (max-aspect-ratio:1/1){.telefon{display:block!important}.slowo{padding-top:13vh}.haslo{white-space:normal;max-width:15em}.dol{align-items:flex-end}}
+.znak{position:fixed;left:3vw;top:3.4vh;display:inline-flex;align-items:center;gap:.5em;font:400 clamp(11px,1.5vw,16px)/1 "Archivo Black",sans-serif}
+.znak svg{width:1.8em;height:1.8em;display:block}
+body.org .znak path{fill:var(--pom)} body.org .znak rect{fill:#fff} body.org .znak{color:#fff}
+.dol{position:fixed;z-index:5;left:3vw;right:3vw;bottom:2.6vh;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.haslo{margin:0 0 .55em;font:600 clamp(13px,1.6vw,20px)/1.25 Inter,sans-serif;white-space:nowrap}
+body.org .haslo{color:#fff}
+.podpowiedz[hidden]{display:none!important}
+.podpowiedz{display:block;font:700 clamp(18px,2.4vw,28px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap}
+body.org .podpowiedz{color:#141414}
+.dol button{pointer-events:auto;font:600 clamp(11px,1.2vw,14px)/1 Inter,sans-serif;padding:.75em 1em;border-radius:999px;border:1.5px solid #141414;background:#fff;color:#141414;cursor:pointer;white-space:nowrap}
+.dol button[aria-pressed=true]{background:#141414;color:#fff}
+.dol button:focus-visible{outline:2px solid #141414;outline-offset:3px}
+</style>
+</head>
+<body>
+<section id="hero"><h1 class="slowo" aria-label="Wyniki"><span class="telefon"><b>Twoje</b></span><span><b>Wyniki</b></span></h1></section>
+<span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span>
+<div class="dol"><div><p class="haslo">Dziewięć wpisów, które niosą konto</p><span class="podpowiedz"></span></div><button type="button" aria-pressed="false">jak w oryginale</button></div>
+<script src="pierscien-kart.js"></script>
+<script>
+// ---------- obrazki na karty: własne plakaty rysowane w kodzie ----------
+const k = { papier: "#FAF8F4", tusz: "#141414", pom: "#E8590C", piasek: "#D9CFBF" };
+function plotno(w, h, tlo) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = tlo; x.fillRect(0, 0, w, h); return [c, x]; }
+function raster(x, x0, y0, x1, y1, krok, kolor, sila) {
+  x.fillStyle = kolor; let w = 0;
+  for (let y = y0; y <= y1; y += krok * 0.866, w++) for (let q = x0 + (w % 2 ? krok / 2 : 0); q <= x1; q += krok) { const s = Math.max(0, Math.min(1, sila(q, y))); if (s < 0.05) continue; x.beginPath(); x.arc(q, y, krok * 0.56 * Math.sqrt(s), 0, 7); x.fill(); }
+}
+function obrazek(nr, w = 704, h = 400) {
+  if (nr === 0) { // zwisające słupki
+    const [c, x] = plotno(w, h, k.piasek); [0.42, 0.62, 0.34, 0.55, 0.9, 0.48].forEach((v, i) => { x.fillStyle = i === 4 ? k.pom : i % 2 ? k.papier : k.tusz; x.fillRect(w * (0.05 + i * 0.153), 0, w * 0.125, h * v); }); return c;
+  }
+  if (nr === 1) { // wschód
+    const [c, x] = plotno(w, h, k.piasek), cy = h * 0.72, R = h * 0.52; x.fillStyle = k.pom; x.beginPath(); x.arc(w / 2, cy, R, 0, 7); x.fill();
+    raster(x, 0, 0, w, cy, 17, k.papier, (a, b) => { const d = Math.hypot(a - w / 2, b - cy) / R; return d > 1.06 ? 0.55 - (d - 1) * 0.4 : 0; });
+    x.fillStyle = k.tusz; x.fillRect(0, cy, w, h); x.fillStyle = k.pom; for (let i = 0; i < 4; i++) x.fillRect(w / 2 - R * (0.9 - i * 0.2), cy + 16 + i * 22, R * (1.8 - i * 0.4), 9 - i); return c;
+  }
+  if (nr === 2) { // cudzysłów
+    const [c, x] = plotno(w, h, k.pom); x.fillStyle = k.papier; const r = h * 0.21;
+    for (const q of [0.36, 0.64]) { const a = w * q, b = h * 0.34; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.beginPath(); x.moveTo(a + r, b); x.quadraticCurveTo(a + r * 0.95, b + r * 1.9, a - r * 0.7, b + r * 2.4); x.quadraticCurveTo(a + r * 0.1, b + r * 1.4, a, b + r * 0.4); x.closePath(); x.fill(); } return c;
+  }
+  if (nr === 3) { // dymki
+    const [c, x] = plotno(w, h, k.papier); const d = (a, b, s, t, kol, zn) => { x.fillStyle = kol; x.beginPath(); x.roundRect(a, b, s, t, 28); x.fill(); const u = a + s * (zn > 0 ? 0.8 : 0.2); x.beginPath(); x.moveTo(u - 26, b + t - 2); x.lineTo(u + 26, b + t - 2); x.lineTo(u + zn * 34, b + t + 40); x.fill(); };
+    d(w * 0.07, h * 0.1, w * 0.52, h * 0.3, k.tusz, -1); d(w * 0.38, h * 0.52, w * 0.55, h * 0.3, k.pom, 1); x.fillStyle = k.papier; [0, 1, 2].forEach((i) => { x.beginPath(); x.arc(w * (0.21 + i * 0.12), h * 0.25, 17, 0, 7); x.fill(); }); return c;
+  }
+  const [c, x] = plotno(w, h, k.piasek); // zakładka na kartce
+  x.fillStyle = k.papier; x.fillRect(w * 0.16, h * 0.14, w * 0.68, h); x.fillStyle = k.tusz; [0.3, 0.42, 0.54, 0.66, 0.78].forEach((v, i) => x.fillRect(w * 0.23, h * v, w * [0.3, 0.26, 0.31, 0.28, 0.18][i], h * 0.05));
+  x.fillStyle = k.pom; x.beginPath(); x.moveTo(w * 0.62, 0); x.lineTo(w * 0.77, 0); x.lineTo(w * 0.77, h * 0.72); x.lineTo(w * 0.695, h * 0.58); x.lineTo(w * 0.62, h * 0.72); x.fill(); return c;
+}
+// ---------- wymyślone wpisy do pokazu: same wypełniacze ----------
+const posts = [
+  { name: "Ola Nowak", handle: "@ola_pisze", text: "Trzy wpisy w tygodniu dały więcej niż codzienne publikowanie.", stats: ["214", "38", "96"], image: obrazek(0) },
+  { name: "Marek Lis", handle: "@marek_dane", text: "Najlepsza godzina u mnie to 7:40. Sprawdziłem na 90 wpisach.", stats: ["96", "11", "41"], image: obrazek(1) },
+  { name: "Studio Kropka", handle: "@kropka", text: "Wątek z wykresem zebrał 5 razy więcej zapisów niż sam tekst.", stats: ["402", "77", "310"], image: obrazek(0) },
+  { name: "Ewa Zając", handle: "@ewa_z", text: "Pierwsza linijka robi całą robotę. Reszta to dowód.", stats: ["58", "6", "23"], image: obrazek(2) },
+  { name: "Piotr Wróbel", handle: "@piotrw", text: "Odpowiadam na każdy komentarz w pierwszej godzinie.", stats: ["131", "19", "88"], image: obrazek(3) },
+  { name: "Kasia Bór", handle: "@kasia_bor", text: "Lista narzędzi zamiast opinii: zapisy razy trzy.", stats: ["77", "24", "60"], image: obrazek(4) },
+  { name: "Jan Mak", handle: "@janmak", text: "Krótko, liczba, zrzut ekranu. Ten układ działa najlepiej.", stats: ["189", "40", "150"], image: obrazek(1) },
+  { name: "Ania Sowa", handle: "@sowa", text: "Pytanie na końcu wpisu podwoiło odpowiedzi.", stats: ["64", "9", "35"], image: obrazek(3) },
+  { name: "Tomek Dąb", handle: "@tdab", text: "Wpis o porażce poszedł lepiej niż o sukcesie.", stats: ["251", "52", "220"], image: obrazek(4) },
+];
+// rozciąga słowo do podanej szerokości i wysokości wersalików (px)
+const pioro = document.createElement("canvas").getContext("2d");
+function rozciagnij(b, szer, wys) {
+  b.style.transform = "none"; b.style.fontSize = "100px";
+  pioro.font = '900 100px Archivo, "Archivo Black"'; if ("fontStretch" in pioro) pioro.fontStretch = "extra-condensed";
+  const t = pioro.measureText(b.textContent.toUpperCase()), lewy = -t.actualBoundingBoxLeft, prawy = t.width - t.actualBoundingBoxRight; // puste pola z boków liter
+  const f = (100 * szer) / (b.getBoundingClientRect().width - lewy - prawy); b.style.fontSize = f + "px"; b.style.marginLeft = (-lewy * f) / 100 + "px";
+  pioro.font = `900 ${f}px Archivo, "Archivo Black"`;
+  const m = pioro.measureText("H"), cap = m.actualBoundingBoxAscent, asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+  const gora = (f - asc - desc) / 2 + asc - cap, s = wys / cap;
+  b.style.transform = `translateY(${-gora * s}px) scaleY(${s})`; b.parentElement.style.height = wys + "px";
+}
+function uklad() {
+  const w = innerWidth, h = innerHeight, pion = h > w;
+  document.querySelectorAll(".slowo>span").forEach((s) => { if (s.offsetParent) { s.style.paddingLeft = w * 0.03 + "px"; rozciagnij(s.firstChild, w * 0.94, h * (pion ? 0.27 : 0.5)); } });
+  document.querySelector(".podpowiedz").textContent = pion || matchMedia("(pointer: coarse)").matches ? "przesuń palcem w bok" : "rusz kursorem w bok";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".podpowiedz").hidden = true; // pierścień wtedy stoi
+}
+const PAL = {
+  papier: { backColor: "#BBA98C", backFaceColor: "#3A332B" },
+  org: { backColor: "#A53E07", backFaceColor: "#3A332B" },
+};
+uklad(); addEventListener("resize", uklad); document.fonts.ready.then(uklad);
+const ring = cardRing(document.getElementById("hero"), Object.assign({
+  cards: posts, font: "Inter, sans-serif", statIcons: ["heart", "reply", "save"], sharp: true, touch: true, cardMuted: "rgba(255,255,255,.7)",
+  fov: 31.8, offsetY: 0.02, narrow: { fov: 22.5, tiltZ: -32, offsetY: -0.055, mouseTilt: 0.4 }, fallbackWidth: "min(28%, 30vh)", fallbackBottom: "21%",
+}, PAL.papier));
+document.querySelector(".dol button").addEventListener("click", (e) => {
+  const org = document.body.classList.toggle("org");
+  e.currentTarget.setAttribute("aria-pressed", String(org)); ring.set(PAL[org ? "org" : "papier"]);
+});
+</script>
+</body>
+</html>

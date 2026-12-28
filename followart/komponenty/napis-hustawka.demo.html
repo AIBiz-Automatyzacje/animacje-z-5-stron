@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napis z literami na huśtawce</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;--szary:#6E6A61;
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background-color:var(--papier);background-image:var(--kratka);background-size:32px 32px;color:var(--tusz);font-family:Inter,Arial,sans-serif;cursor:ew-resize}
+.gora{position:absolute;left:3vw;right:3vw;top:0;height:clamp(38px,9vh,64px);display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--tusz);font:600 clamp(11px,1.4vw,15px)/1.2 Inter,sans-serif;color:var(--szary)}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(12px,1.5vw,17px)/1 "Archivo Black",sans-serif;color:var(--tusz)}
+.znak svg{width:1.8em;height:1.8em;display:block}
+/* litery zwisają z belki pod nagłówkiem; pole przycina je tylko od góry, w czasie wjazdu */
+.pole{position:absolute;left:0;right:0;top:calc(clamp(38px,9vh,64px) + 2px);bottom:0;overflow:hidden}
+h1{margin:0 3vw;font-family:Archivo,"Archivo Black",sans-serif;font-weight:900;font-stretch:62%;font-size:20vw;line-height:.8;letter-spacing:-.01em;word-spacing:.17em;font-kerning:none;text-transform:uppercase;white-space:nowrap}
+.pion h1{white-space:normal}
+.pion .lsw-word:last-child{font-size:calc(var(--drugi)*1em)} /* drugie słowo też wypełnia szerokość */
+.dol{position:absolute;left:3vw;right:3vw;bottom:clamp(12px,3vh,26px);display:flex;justify-content:space-between;align-items:center;gap:3vw}
+.dol p{margin:0;font:500 clamp(12px,1.6vw,18px)/1.3 Inter,sans-serif;max-width:25ch;text-wrap:balance}
+.podpowiedz{font:700 clamp(19px,2.8vw,31px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap;pointer-events:none}
+button{font:700 clamp(11px,1.2vw,14px)/1 Inter,sans-serif;padding:.95em 1.2em;border-radius:9px;border:1.5px solid var(--tusz);background:#fff;color:var(--tusz);cursor:pointer;white-space:nowrap}
+button:hover{background:var(--tusz);color:#fff}
+button:focus-visible{outline:2px solid var(--pom);outline-offset:3px}
+.pion .dol{flex-wrap:wrap;row-gap:14px}
+.pion .dol p{flex-basis:100%;max-width:none;font-size:16px}
+.pion .podpowiedz{font-size:22px}
+.pion button{font-size:13px;padding:.9em 1em}
+@media (prefers-reduced-motion:reduce){.podpowiedz,button{display:none}body{cursor:default}}
+</style>
+</head>
+<body>
+<div class="gora"><span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span><span>Lekcja pisania, część 2</span></div>
+<div class="pole"><h1 id="t">Dobry wpis</h1></div>
+<div class="dol">
+  <p>Równa góra, nierówny dół: każde słowo waży inaczej.</p>
+  <div class="podpowiedz" id="hint">← rusz kursorem →</div>
+  <button id="again">Powtórz wjazd</button>
+</div>
+<script src="napis-hustawka.js"></script>
+<script>
+const h1 = document.getElementById("t"), pole = document.querySelector(".pole"), dol = document.querySelector(".dol");
+const dotyk = matchMedia("(pointer: coarse)").matches;
+let fx = null, uklad = "";
+
+function buduj(pierwszy) {
+  const pion = innerHeight > innerWidth;
+  if (fx) { fx.destroy(); fx = null; }
+  document.documentElement.classList.toggle("pion", pion);
+  document.getElementById("hint").textContent = pion || dotyk ? "← przesuń palcem w bok →" : "← rusz kursorem →";
+
+  // szerokość: najdłuższy wiersz wypełnia ekran (na telefonie dwa wiersze, po jednym słowie)
+  const wiersze = pion ? h1.textContent.trim().split(" ") : [h1.textContent.trim()];
+  const miara = document.createElement("span");
+  miara.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;letter-spacing:-1px;word-spacing:17px";
+  h1.append(miara);
+  const szer = wiersze.map((w) => { miara.textContent = w; return miara.getBoundingClientRect().width; });
+  miara.remove();
+  const fs = ((innerWidth * 0.94) / szer[0]) * 99.4, drugi = pion ? szer[0] / szer[1] : 0;
+  h1.style.fontSize = fs + "px";
+  h1.style.setProperty("--drugi", String(drugi));
+  // wysokość: litery w pełnym rozciągnięciu sięgają prawie do podpisu (wersalik Archivo ma 0,69 em)
+  const odstep = innerHeight * 0.022;
+  const wolne = pole.clientHeight - dol.offsetHeight - parseFloat(getComputedStyle(dol).bottom) - odstep * (pion ? 2.2 : 2.2);
+  const stretch = wolne / (fs * 0.71 * (1 + drugi));
+  uklad = [innerWidth, innerHeight].join("x");
+
+  fx = letterSwing(h1, {
+    stretch,
+    toward: "cursor", // rosną litery po stronie kursora albo palca
+    byX: pion, // dwa wiersze: każdy kołysze się osobno
+    settle: pion || dotyk, // telefon: litery raz przechodzą z pełnej wysokości do bazowej
+    touchDrag: document.body, // palec w bok, gdziekolwiek w pokazie
+    idleSway: true, idleAfter: 1900,
+    intro: pierwszy, introDelay: 60, introFrom: "translateY(0) scaleY(.3)", // pierwsza klatka pokazu ma już litery
+  });
+  // góra wersalików tuż pod belką, niezależnie od pola kroju
+  h1.style.marginTop = odstep - parseFloat(h1.style.getPropertyValue("--lsw-oy")) * fs + "px";
+}
+
+const kroje = document.fonts && document.fonts.load
+  ? Promise.all(['900 40px "Archivo"', '400 20px "Archivo Black"', '700 30px "Caveat"', '500 20px "Inter"'].map((f) => document.fonts.load(f, "DOBRYWPIS"))).catch(() => {})
+  : Promise.resolve();
+Promise.race([kroje, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+  buduj(true);
+  document.getElementById("again").addEventListener("click", () => fx && fx.playIntro("translateY(-80%) scaleY(0)")); // wjazd jak na stronie: zza górnej krawędzi
+  let czekaj = 0;
+  addEventListener("resize", () => { clearTimeout(czekaj); czekaj = setTimeout(() => { if (uklad !== [innerWidth, innerHeight].join("x")) buduj(false); }, 120); });
+});
+</script>
+</body>
+</html>

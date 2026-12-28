@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zdjęcie odgina się</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;--piasek:#D9CFBF;
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);
+  --pas:52px;--okno:calc(100vh - var(--pas));--wstep:.4;
+  --szer:min(30vw,calc(var(--okno) * .56));--osx:71vw;--osy:calc(var(--okno) * .48)}
+@media (max-width:700px),(max-height:420px){:root{--pas:42px}}
+@media (max-aspect-ratio:1/1){:root{--wstep:.37;--szer:min(66vw,calc(var(--okno) * .39));--osx:50vw;--osy:calc(var(--okno) * .545)}}
+@media (prefers-reduced-motion:reduce){:root{--pas:0px}.pas{display:none!important}}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--papier);color:var(--tusz);font-family:Inter,Arial,sans-serif}
+/* prawdziwe przewijanie w środku pokazu: suwak ustawia scrollTop, komponent czyta je przez opcję `scroller` */
+.okno{position:absolute;inset:0 0 var(--pas);overflow:hidden}
+.wstep{box-sizing:border-box;height:calc(var(--okno) * var(--wstep));padding:calc(var(--okno) * .045) 3vw;background:var(--tusz);color:var(--papier);display:flex;flex-direction:column;justify-content:space-between}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(11px,1.5vw,16px)/1 "Archivo Black",sans-serif}
+.znak svg{width:1.8em;height:1.8em;display:block}
+.wstep p{margin:0;font:400 min(5vw,calc(var(--okno) * .085))/1.05 "Archivo Black",sans-serif;letter-spacing:-.02em}
+.wstep p span{display:block}
+#sekcja{height:calc(var(--okno) * 2.05);background-color:var(--papier);background-image:var(--kratka);background-size:32px 32px}
+#scena{position:sticky;top:0;height:var(--okno);overflow:hidden}
+/* własny kształt za obrazem: słupki zwisające od góry, jak w znaku */
+.slupki i{position:absolute;top:0;background:var(--pom);width:calc(var(--szer) * .3)}
+.slupki i:nth-child(1){left:calc(var(--osx) - var(--szer) * .74);height:calc(var(--okno) * .72)}
+.slupki i:nth-child(2){left:calc(var(--osx) - var(--szer) * .35);height:calc(var(--okno) * .95)}
+.slupki i:nth-child(3){left:calc(var(--osx) + var(--szer) * .05);height:calc(var(--okno) * .6)}
+.slupki i:nth-child(4){left:calc(var(--osx) + var(--szer) * .44);height:calc(var(--okno) * .86)}
+#okladka{position:absolute;left:calc(var(--osx) - var(--szer) / 2);top:calc(var(--osy) - var(--szer) * .587);width:var(--szer);height:calc(var(--szer) * 1.174)}
+#okladka canvas:first-child{display:block;width:100%;height:100%}
+.slowo{position:absolute;left:3vw;top:calc(var(--okno) * .08);margin:0;font:900 100px/1 Archivo,"Archivo Black",sans-serif;font-stretch:62%;text-transform:uppercase;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.slowo b{display:inline-block;font-weight:inherit;transform-origin:0 0;font-kerning:none;letter-spacing:.014em;margin-right:-.014em}
+.opis{position:absolute;left:3vw;top:calc(var(--okno) * .635);width:min(40vw,23em);font:600 clamp(13px,2.05vw,30px)/1.22 Inter,sans-serif;margin:0}
+.podpowiedz{position:absolute;left:3vw;bottom:calc(var(--okno) * .06);font:700 clamp(19px,2.5vw,32px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap;pointer-events:none}
+@media (max-aspect-ratio:1/1){.slupki i:nth-child(2){height:calc(var(--okno) * .85)}.slupki i:nth-child(4){height:calc(var(--okno) * .83)}.wstep p{font-size:min(8.4vw,calc(var(--okno) * .06))}.slowo{top:calc(var(--okno) * .045)}.opis{top:auto;bottom:calc(var(--okno) * .03);width:52vw;font-size:15px}.podpowiedz{left:auto;right:3vw;bottom:calc(var(--okno) * .035);white-space:normal;width:3.4em;text-align:right;font-size:24px;line-height:.95}}
+/* kursor pokazowy: widać, co wybrzusza okładkę; znika przy pierwszym ruchu prawdziwej myszy albo palca */
+#duch{position:fixed;z-index:5;left:0;top:0;width:26px;height:26px;margin:-13px;border-radius:50%;box-sizing:border-box;border:3px solid var(--tusz);background:rgba(250,248,244,.85);pointer-events:none;opacity:0;transition:opacity .25s}
+.pas{position:fixed;z-index:50;left:0;right:0;bottom:0;height:var(--pas);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px;background:var(--papier);border-top:1.5px solid var(--tusz);font:600 14px/1 Inter,sans-serif}
+.pas input{-webkit-appearance:none;appearance:none;width:clamp(170px,28vw,340px);height:28px;margin:0;background:none;cursor:grab;touch-action:none}
+.pas input:active{cursor:grabbing}
+.pas input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input::-moz-range-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input:focus-visible{outline:2px solid var(--pom);outline-offset:4px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="okno">
+  <section class="wstep">
+    <span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span>
+    <p><span>Co kwartał drukujemy</span><span>to, co zadziałało</span></p>
+  </section>
+  <section id="sekcja">
+    <div id="scena">
+      <div class="slupki" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h2 class="slowo"><b>Zeszyt</b></h2>
+      <p class="opis">Dwanaście stron o tym, kiedy wpis trafia do ludzi i&nbsp;co ich zatrzymuje.</p>
+      <div id="okladka"></div>
+      <div class="podpowiedz"></div>
+    </div>
+  </section>
+</div>
+<div id="duch"></div>
+<div class="pas"><span>przewijanie</span><input type="range" min="0" max="1" step="0.001" value="0" aria-label="Postęp przewijania"></div>
+<script src="zdjecie-odgina-sie.js"></script>
+<script>
+// ---------- okładka zeszytu rysowana w kodzie: linie, na których widać każde wygięcie ----------
+const k = { papier: "#FAF8F4", tusz: "#141414", pom: "#E8590C", piasek: "#D9CFBF" };
+function wielki(x, t, lx, gora, sz, wy, kolor) { // napis dopasowany do pola
+  x.save(); x.font = '400 200px "Archivo Black"'; const m = x.measureText(t), g = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight;
+  x.translate(lx, gora); x.scale(sz / (l + r), wy / (g + d)); x.fillStyle = kolor; x.fillText(t, l, g); x.restore();
+}
+function okladka(w = 1200, h = 1409) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Okładka zeszytu numer 12: Kto to czyta");
+  const x = c.getContext("2d"), P = w * 0.06, y0 = h * 0.3, y1 = h * 0.88, cx = w * 0.5, cy = h * 0.59, R = w * 0.37;
+  x.fillStyle = k.piasek; x.fillRect(0, 0, w, h);
+  x.fillStyle = k.tusz; x.fillRect(0, 0, w, h * 0.27);
+  x.font = `700 ${w * 0.036}px Inter`; x.fillStyle = k.papier; x.fillText("WPISOWNIA", P, h * 0.062); x.textAlign = "right"; x.fillText("numer 12", w - P, h * 0.062); x.textAlign = "left";
+  wielki(x, "KTO CZYTA", P, h * 0.095, w - P * 2, h * 0.14, k.papier);
+  x.fillStyle = k.pom; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+  x.fillStyle = k.tusz; const n = 26, krok = (y1 - y0) / n; // linia grubieje w cieniu kuli
+  for (let i = 0; i <= n; i++) {
+    const y = y0 + i * krok, gr = (a) => { const u = (a - cx) / R, v = (y - cy) / R, q = u * u + v * v; if (q >= 1) return krok * 0.1; const br = Math.min(1, (1 - q) / 0.14), z = Math.sqrt(1 - q); return krok * (0.1 + 0.72 * br * Math.max(0, Math.min(1, 0.52 - (-u * 0.55 - v * 0.6 + z * 0.58) * 0.62))); };
+    x.beginPath(); for (let a = 0; a <= w; a += 6) x.lineTo(a, y - gr(a) / 2); for (let a = w; a >= 0; a -= 6) x.lineTo(a, y + gr(a) / 2); x.fill();
+  }
+  x.fillStyle = k.piasek; x.fillRect(0, h * 0.905, w, h * 0.095);
+  x.fillStyle = k.tusz; x.font = `700 ${w * 0.04}px Inter`; x.fillText("Godziny, tematy, pierwsze zdania", P, h * 0.962); return c;
+}
+// rozciąga słowo do podanej szerokości i wysokości wersalików (px)
+const pioro = document.createElement("canvas").getContext("2d");
+function rozciagnij(b, szer, wys) {
+  b.style.transform = "none"; b.style.fontSize = "100px";
+  pioro.font = '900 100px Archivo, "Archivo Black"'; if ("fontStretch" in pioro) pioro.fontStretch = "extra-condensed";
+  const t = pioro.measureText(b.textContent.toUpperCase()), lewy = -t.actualBoundingBoxLeft, prawy = t.width - t.actualBoundingBoxRight; // puste pola z boków liter
+  const f = (100 * szer) / (b.getBoundingClientRect().width - lewy - prawy); b.style.fontSize = f + "px"; b.style.marginLeft = (-lewy * f) / 100 + "px";
+  pioro.font = `900 ${f}px Archivo, "Archivo Black"`;
+  const m = pioro.measureText("H"), cap = m.actualBoundingBoxAscent, asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+  const gora = (f - asc - desc) / 2 + asc - cap, s = wys / cap;
+  b.style.transform = `translateY(${-gora * s}px) scaleY(${s})`; b.parentElement.style.height = wys + "px";
+}
+const okno = document.querySelector(".okno"), bar = document.querySelector(".pas input"), pole = document.getElementById("okladka"), spokojnie = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const przewin = (p) => { okno.scrollTop = p * (okno.scrollHeight - okno.clientHeight); };
+function uklad() {
+  const w = okno.clientWidth, h = okno.clientHeight, pion = innerHeight > innerWidth;
+  rozciagnij(document.querySelector(".slowo b"), w * (pion ? 0.94 : 0.42), h * (pion ? 0.185 : 0.47));
+  const p = document.querySelector(".podpowiedz"); p.textContent = pion || matchMedia("(pointer: coarse)").matches ? "dotknij okładki" : "najedź na okładkę"; p.hidden = spokojnie;
+  przewin(spokojnie ? 0.4 : Number(bar.value)); // po zmianie wysokości treści przewinięcie ustawiamy od nowa
+}
+// suwak udaje przewijanie; gdy nikt go nie rusza, jedzie sam: rozkłada okładkę, stoi, odchyla ją i wraca
+function prowadz(render) {
+  let stop = 0, t0 = null;
+  const kroki = [[0, 0], [600, 0], [3400, 0.36], [8200, 0.42], [10800, 1], [11900, 1], [14400, 0.42], [16400, 0.36], [18600, 0]]; // czas w ms, postęp
+  const klatka = (now) => {
+    requestAnimationFrame(klatka);
+    if (now < stop) { t0 = null; return; }
+    if (t0 === null) { const v = Number(bar.value); let i = 1; while (i < 4 && kroki[i + 1][1] < v) i++; const [a, b] = [kroki[i], kroki[i + 1]]; t0 = now - (v <= 0 ? 0 : a[0] + ((b[0] - a[0]) * Math.min(1, (v - a[1]) / Math.max(1e-6, b[1] - a[1])))); }
+    const t = (now - t0) % kroki[kroki.length - 1][0]; let i = 0; while (kroki[i + 1][0] <= t) i++;
+    const [a, b] = [kroki[i], kroki[i + 1]], p = a[1] + (b[1] - a[1]) * ((t - a[0]) / (b[0] - a[0]));
+    bar.value = String(p); render(p);
+  };
+  const przerwa = () => { stop = performance.now() + 7000; };
+  ["pointerdown", "pointermove", "keydown", "input"].forEach((n) => bar.addEventListener(n, (e) => { if (n !== "pointermove" || e.buttons) przerwa(); }));
+  // gdy ktoś bawi się okładką, suwak też czeka
+  ["pointermove", "pointerdown"].forEach((n) => addEventListener(n, (e) => { if (!e.isTrusted) return; const r = pole.getBoundingClientRect(); if (e.clientX > r.left - 40 && e.clientX < r.right + 40 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40 && e.clientY < innerHeight - 52) przerwa(); }, { passive: true }));
+  bar.addEventListener("input", () => render(Number(bar.value)));
+  if (!spokojnie) { render(0); requestAnimationFrame(klatka); }
+}
+(async () => {
+  const pl = "ąćęłńóśżźĄĆĘŁŃÓŚŻŹ0123456789";
+  await Promise.all(['900 40px "Archivo"', '400 40px "Archivo Black"', '700 20px "Inter"', '700 30px "Caveat"'].map((f) => document.fonts.load(f, pl))).catch(() => {});
+  uklad(); addEventListener("resize", uklad); document.fonts.ready.then(uklad);
+  pole.append(okladka());
+  foldImage(pole, { track: document.getElementById("sekcja"), scroller: okno, hold: 0.35, exit: 0.7, exitAmount: 0.37, bulge: 0.45, shade: 0.75 });
+  prowadz(przewin);
+  // bez udziału użytkownika kursor pokazowy sam krąży po prostej okładce
+  const duch = document.getElementById("duch"); let start = null, koniec = spokojnie;
+  ["pointermove", "pointerdown"].forEach((n) => addEventListener(n, (e) => { if (!e.isTrusted) return; start = start || [e.clientX, e.clientY]; if (n === "pointerdown" ? e.target !== bar : Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 4) { koniec = true; duch.style.opacity = "0"; } }, { passive: true }));
+  let widac = false;
+  const krazy = (now) => {
+    if (koniec) return;
+    const v = Number(bar.value), r = pole.getBoundingClientRect(), stoi = v > 0.27 && v < 0.56;
+    if (stoi) {
+      const x = r.left + r.width * (0.5 + 0.4 * Math.cos(now / 900)), y = r.top + r.height * (0.5 + 0.38 * Math.sin(now / 640));
+      duch.style.transform = `translate(${x}px,${y}px)`; dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }));
+    } else if (widac) document.documentElement.dispatchEvent(new PointerEvent("pointerleave"));
+    if (stoi !== widac) { widac = stoi; duch.style.opacity = stoi ? "1" : "0"; }
+    requestAnimationFrame(krazy);
+  };
+  requestAnimationFrame(krazy);
+})();
+</script>
+</body>
+</html>

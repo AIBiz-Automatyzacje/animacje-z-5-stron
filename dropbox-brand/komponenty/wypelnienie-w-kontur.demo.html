@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wypełnienie w kontur</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh}
+  h1{margin:0;font:400 clamp(16px,3.4vw,40px)/1 "Archivo Black",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+  .row{display:flex;gap:clamp(6px,1vw,12px)}
+  .tile{position:relative;display:block;width:min(24vw,38vh);height:58vh;border-radius:12px;color:#141414;text-decoration:none;font:600 clamp(10px,1.5vw,17px)/1 Inter,sans-serif;overflow:hidden}
+  .tile span:first-child{position:absolute;left:clamp(8px,1.4vw,16px);top:clamp(8px,1.4vw,16px)}
+  .cream{background:#F6F3EC;box-shadow:inset 0 0 0 1px #E5E1D8}.orange{background:#E8590C}.white{background:#fff;box-shadow:inset 0 0 0 1px #E5E1D8}
+  .hint{position:absolute;right:5vw;bottom:5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg);pointer-events:none}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <h1>Kolor znika, zostaje kreska</h1>
+    <div class="row">
+      <a class="tile cream" href="#"><span>Znak</span></a>
+      <a class="tile orange" href="#"><span>Typografia</span></a>
+      <a class="tile white" href="#"><span>Ikony</span></a>
+    </div>
+  </div>
+  <div class="hint">najedź na kafle ↑</div>
+  <script src="wypelnienie-w-kontur.js"></script>
+  <script>
+    const [a, b, c] = document.querySelectorAll(".tile");
+    document.querySelectorAll(".tile").forEach((t) => t.addEventListener("click", (e) => e.preventDefault()));
+    const fx = [
+      fillToOutline(a, { mark: '<svg viewBox="0 0 100 100"><path d="M50 6 L84 28 L50 50 L16 28 Z"/><path d="M50 50 L84 72 L50 94 L16 72 Z"/></svg>', size: "52%" }),
+      fillToOutline(b, { text: "Aa", font: '"Archivo Black", sans-serif', fontSize: "min(8vw, 13vh)" }),
+      fillToOutline(c, { mark: '<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M30 44 V30 a20 20 0 0 1 40 0 V44 H62 V30 a12 12 0 0 0 -24 0 V44 Z M20 44 H80 V94 H20 Z M45 60 H55 V78 H45 Z"/></svg>', color: "#E8590C", size: "40%" }),
+    ];
+    // pokaz: kafle po kolei, dopóki ktoś nie najedzie
+    let user = false, i = -1;
+    document.querySelectorAll(".tile").forEach((t) => {
+      t.addEventListener("pointerenter", () => { user = true; fx.forEach((f) => f.hover(false)); });
+      t.addEventListener("pointerleave", () => setTimeout(() => (user = false), 1500));
+    });
+    setInterval(() => { if (user) return; fx.forEach((f) => f.hover(false)); i = (i + 1) % 4; if (i < 3) fx[i].hover(true); }, 1400);
+  </script>
+</body>
+</html>

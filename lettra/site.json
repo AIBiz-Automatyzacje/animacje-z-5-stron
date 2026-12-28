@@ -1,0 +1,182 @@
+{
+ "nazwa": "Lettra",
+ "url": "https://lettra.dev/",
+ "opis": "Strona biblioteki do tekstu w scenach trójwymiarowych, którą zrobiło studio JOYCO z Buenos Aires. To jedna ciągła podróż kamery od jesiennego drzewa przez niebo, staw i kartkę na brzegu aż do pokoju ze starymi telewizorami, a w każdej scenie napis jest częścią świata.",
+ "technologie_opis": "Next.js i three.js r187 rysujące przez WebGPU, z zastępczym WebGL 2. Nie ma GSAP ani biblioteki do płynnego przewijania: cały ruch liczy własny kod z położenia strony i kilku sprężyn.",
+ "technologie": [
+  {
+   "nazwa": "three.js",
+   "etykieta": "r187, WebGPU",
+   "opis": "Jedno płótno na cały ekran, shadery pisane w TSL i zamieniane na WGSL."
+  },
+  {
+   "nazwa": "Lettra",
+   "etykieta": "tekst MSDF",
+   "opis": "Własna biblioteka: litery jako mapa odległości od krawędzi, ostre pod każdym kątem."
+  },
+  {
+   "nazwa": "Symulacje na karcie graficznej",
+   "etykieta": "512 × 512, 60 na s",
+   "opis": "Fale na wodzie, atrament i rozmazywanie tytułu liczone w obrazach pomocniczych."
+  },
+  {
+   "nazwa": "CSS",
+   "etykieta": "4 krzywe w menu",
+   "opis": "Ekran ładowania, menu na telefonie, pasek rozdziałów i etykiety przy telewizorach."
+  },
+  {
+   "nazwa": "Własne sprężyny",
+   "etykieta": "bez GSAP",
+   "opis": "Pigułki i przyciski zmieniają kształt wektorowy przeliczany w każdej klatce."
+  }
+ ],
+ "mapa": [
+  {
+   "nazwa": "Ładowanie i otwarcie",
+   "klatka": "mapa/k1.jpg",
+   "punkty": [
+    {
+     "nr": 1,
+     "x": 50,
+     "y": 44
+    }
+   ]
+  },
+  {
+   "nazwa": "Ekran startowy",
+   "klatka": "mapa/k2.jpg",
+   "punkty": [
+    {
+     "nr": 3,
+     "x": 50,
+     "y": 5
+    },
+    {
+     "nr": 2,
+     "x": 62,
+     "y": 32
+    },
+    {
+     "nr": 6,
+     "x": 73,
+     "y": 42
+    },
+    {
+     "nr": 5,
+     "x": 3,
+     "y": 47
+    },
+    {
+     "nr": 4,
+     "x": 49,
+     "y": 95
+    }
+   ]
+  },
+  {
+   "nazwa": "Liść w powietrzu",
+   "klatka": "mapa/k3.jpg",
+   "punkty": [
+    {
+     "nr": 7,
+     "x": 47,
+     "y": 18
+    },
+    {
+     "nr": 8,
+     "x": 38,
+     "y": 47
+    },
+    {
+     "nr": 9,
+     "x": 70,
+     "y": 50
+    }
+   ]
+  },
+  {
+   "nazwa": "Staw",
+   "klatka": "mapa/k4.jpg",
+   "punkty": [
+    {
+     "nr": 11,
+     "x": 34,
+     "y": 45
+    },
+    {
+     "nr": 10,
+     "x": 64,
+     "y": 26
+    }
+   ]
+  },
+  {
+   "nazwa": "Kartka na brzegu",
+   "klatka": "mapa/k5.jpg",
+   "punkty": [
+    {
+     "nr": 13,
+     "x": 51,
+     "y": 62
+    },
+    {
+     "nr": 14,
+     "x": 50,
+     "y": 19
+    }
+   ]
+  },
+  {
+   "nazwa": "Telewizory",
+   "klatka": "mapa/k6.jpg",
+   "punkty": [
+    {
+     "nr": 16,
+     "x": 50,
+     "y": 26
+    },
+    {
+     "nr": 17,
+     "x": 36,
+     "y": 43
+    },
+    {
+     "nr": 18,
+     "x": 50,
+     "y": 62
+    },
+    {
+     "nr": 15,
+     "x": 76,
+     "y": 68
+    }
+   ]
+  },
+  {
+   "nazwa": "Stopka, dokumentacja, błąd 404 i menu na telefonie",
+   "klatka": "mapa/k7.jpg",
+   "punkty": [
+    {
+     "nr": 19,
+     "x": 25,
+     "y": 27
+    },
+    {
+     "nr": 12,
+     "x": 76,
+     "y": 29
+    },
+    {
+     "nr": 20,
+     "x": 34,
+     "y": 73
+    },
+    {
+     "nr": 21,
+     "x": 79,
+     "y": 70
+    }
+   ]
+  }
+ ]
+}

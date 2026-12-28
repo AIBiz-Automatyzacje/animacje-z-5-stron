@@ -1,0 +1,170 @@
+{
+ "nazwa": "follow.art",
+ "url": "https://follow.art/",
+ "opis": "Strona FOLLOW.ART, cyfrowej wizytówki dla artystów, kuratorów i innych twórców. Wyróżnia ją wielki napis z literami o różnej wysokości, pierścień kart krążący wokół niego i sekcje, które wjeżdżają przy przewijaniu jak przechylone kolorowe kartki.",
+ "technologie_opis": "Aplikacja Nuxt (Vue) z płynnym przewijaniem przez Lenis. Karty w 3D rysuje three.js na kilku osobnych płótnach, a napisy i przejścia sekcji to SVG i style liczone na bieżąco w JavaScripcie, bez GSAP.",
+ "technologie": [
+  {
+   "nazwa": "three.js",
+   "etykieta": "wersja r176",
+   "opis": "Pierścień kart, odginane zdjęcie, karty na walcu, karuzela opinii i ekran na kuli, każda sekcja z własnym płótnem."
+  },
+  {
+   "nazwa": "Shadery wyginające",
+   "etykieta": "6 programów",
+   "opis": "Karty wyginane wzdłuż okręgu, na walcu i na kuli, sterowane postępem przewijania."
+  },
+  {
+   "nazwa": "Lenis",
+   "etykieta": "płynne przewijanie",
+   "opis": "Przewijanie odbywa się w osobnym kontenerze wygładzanym przez Lenis, dokument ma wysokość okna."
+  },
+  {
+   "nazwa": "Napisy SVG",
+   "etykieta": "litery osobno",
+   "opis": "Każda litera nagłówka to osobny kształt z własnym rozciągnięciem w pionie, reagującym na mysz."
+  },
+  {
+   "nazwa": "Sticky i transform",
+   "etykieta": "bez GSAP",
+   "opis": "Sekcje przyklejone do góry okna i przykrywane następną, która obraca się i prostuje."
+  }
+ ],
+ "mapa": [
+  {
+   "nazwa": "Wejście",
+   "klatka": "mapa/k1.jpg",
+   "punkty": [
+    {
+     "nr": 4,
+     "x": 59,
+     "y": 50
+    }
+   ]
+  },
+  {
+   "nazwa": "Hero",
+   "klatka": "mapa/k2.jpg",
+   "punkty": [
+    {
+     "nr": 9,
+     "x": 43.7,
+     "y": 3
+    },
+    {
+     "nr": 2,
+     "x": 14,
+     "y": 32
+    },
+    {
+     "nr": 1,
+     "x": 56,
+     "y": 55
+    }
+   ]
+  },
+  {
+   "nazwa": "Przejście sekcji",
+   "klatka": "mapa/k3.jpg",
+   "punkty": [
+    {
+     "nr": 3,
+     "x": 60,
+     "y": 62
+    }
+   ]
+  },
+  {
+   "nazwa": "Hey Creatives",
+   "klatka": "mapa/k6.jpg",
+   "punkty": [
+    {
+     "nr": 7,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "nr": 11,
+     "x": 93,
+     "y": 36
+    }
+   ]
+  },
+  {
+   "nazwa": "THE CARD",
+   "klatka": "mapa/k4.jpg",
+   "punkty": [
+    {
+     "nr": 8,
+     "x": 11,
+     "y": 3
+    },
+    {
+     "nr": 6,
+     "x": 60,
+     "y": 49
+    }
+   ]
+  },
+  {
+   "nazwa": "Centralize",
+   "klatka": "mapa/k7.jpg",
+   "punkty": [
+    {
+     "nr": 10,
+     "x": 67,
+     "y": 38
+    }
+   ]
+  },
+  {
+   "nazwa": "Audience Support",
+   "klatka": "mapa/k8.jpg",
+   "punkty": [
+    {
+     "nr": 12,
+     "x": 54,
+     "y": 89
+    }
+   ]
+  },
+  {
+   "nazwa": "Opinie",
+   "klatka": "mapa/k5.jpg",
+   "punkty": [
+    {
+     "nr": 5,
+     "x": 21,
+     "y": 50
+    }
+   ]
+  },
+  {
+   "nazwa": "Connectory",
+   "klatka": "mapa/k9.jpg",
+   "punkty": [
+    {
+     "nr": 13,
+     "x": 50,
+     "y": 62
+    }
+   ]
+  },
+  {
+   "nazwa": "Join Us",
+   "klatka": "mapa/k10.jpg",
+   "punkty": [
+    {
+     "nr": 14,
+     "x": 13,
+     "y": 38
+    },
+    {
+     "nr": 15,
+     "x": 91,
+     "y": 81
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napis zdmuchiwany</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#1a86f0}
+#scena{position:relative;height:100%;overflow:hidden;color:#fff}
+.tlo{position:absolute;left:0;top:0;height:100%;display:block;will-change:transform}
+h1{position:absolute;margin:0;left:51.5%;top:26.5%;font:600 min(8.7vw,14.4vh)/.92 "Source Serif 4",Georgia,serif;letter-spacing:-.03em;white-space:nowrap}
+h1 span{display:block}
+h1 span+span{margin-left:.62em}
+p{position:absolute;margin:0;left:56.6%;top:56%;font:500 min(1.55vw,2.5vh)/1.24 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.pasek{position:absolute;left:50%;bottom:4.2vh;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:1em;padding:.75em 1.3em;border-radius:3em;background:rgba(20,20,20,.86);color:#fff;font:600 clamp(9px,1vw,13px)/1 Inter,sans-serif;white-space:nowrap}
+.pasek input{width:clamp(110px,20vw,280px);accent-color:#e8590c;margin:0}
+.hint{position:absolute;z-index:3;left:77.5%;top:57.5%;font:700 clamp(15px,2vw,29px)/1 Caveat,cursive;color:#fff;transform:rotate(-3deg);text-shadow:0 1px 3px rgba(0,50,130,.8),0 1px 10px rgba(0,60,150,.7);transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+<section id="scena">
+  <h1 data-blow><span>Jesienne</span><span>porządki.</span></h1>
+  <p data-blow>Zamiatamy liście, litery<br>i całe akapity. Wystarczy<br>jeden mocniejszy podmuch.</p>
+  <div class="hint">↖ przejedź kursorem<br>po literach</div>
+  <label class="pasek">Przewijanie <input type="range" min="0" max="1000" value="0" aria-label="Postęp przewijania"></label>
+</section>
+<script src="napis-zdmuchiwany.js"></script>
+<script>
+// ---------- malarnia pokazu: niebo i liście liczone raz na karcie graficznej, potem zwykłe płótna ----------
+const LISCIE = { // ziarno, trzy tony od jasnego, nerwy, (szerokość, ząbki, ile ząbków, udział jasnego)
+  ognisty: [1.3, [.97, .57, .08], [.96, .29, .07], [.80, .055, .045], [.42, .05, .03], [.86, .075, 15, .57]],
+  bordo: [4.1, [.86, .10, .09], [.78, .05, .07], [.55, .02, .06], [.30, .01, .04], [.66, .045, 22, .5]],
+  zloty: [7.7, [.98, .72, .12], [.96, .53, .08], [.86, .25, .05], [.55, .20, .03], [.74, .05, 19, .6]],
+  rudy: [12.4, [.95, .48, .10], [.90, .26, .07], [.70, .10, .05], [.40, .07, .03], [.70, .06, 17, .42]],
+};
+function malarnia(dodatek) { // dodatek: własna funkcja GLSL extra(uv, proporcje) dla tej jednej sceny
+  const c = document.createElement("canvas"), gl = c.getContext("webgl2", { preserveDrawingBuffer: true, premultipliedAlpha: true });
+  if (!gl) return null;
+  const FS = `#version 300 es
+  precision highp float; out vec4 o; uniform vec2 uR; uniform float uMode, uS; uniform vec3 uK[4]; uniform vec4 uSh;
+  float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    vec2 hash2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y) * 2. - 1.; }
+    float fbm(vec2 p, int n){ float a = .5, s = 0.; for (int i = 0; i < n; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s; }
+  // Liść: uv.x w poprzek (0..1), uv.y od ogonka (0) do czubka (1). Zwraca kolor i krycie.
+    // s: ziarno losowe, k0..k2: jasny, średni i ciemny ton, kv: nerwy, sh: (szerokość, ząbki, liczba ząbków, udział jasnego tonu)
+    vec4 leaf(vec2 uv, float s, vec3 k0, vec3 k1, vec3 k2, vec3 kv, vec4 sh, float px){
+      const float STEM = .14;
+      float t = (uv.y - STEM) / (1. - STEM);                    // 0 u nasady blaszki, 1 na czubku
+      float mid = .012 * sin(t * 5. + s) + .02 * (1. - t) * t;    // nerw główny jest lekko wygięty
+      float x = uv.x - .5 - mid, side = x < 0. ? -1. : 1., a = abs(x) * 2.;
+      float rnd = hash(vec2(s, side + 3.));
+      // obrys: jajowaty, zwężony przy nasadzie, z wyciągniętym czubkiem
+      float tt = clamp(t, 0., 1.);
+      float w = pow(sin(3.14159 * pow(tt, .70)), .66) * mix(.35, 1., smoothstep(-.03, .13, tt)) * mix(1., mix(.26, 1., smoothstep(1., .80, tt)), .80);
+      w *= sh.x * (1. + .06 * sin(tt * 9. + s * 3. + side));
+      w += .012 * smoothstep(1., .97, tt);
+      // ząbki: pochylone ku czubkowi, duże i drobne, każdy trochę inny
+      float ts = tt - a * .10;
+      float n1 = sh.z, p1 = ts * n1 + rnd * 7. + .35 * noise(vec2(tt * 9., s + side * 4.));
+      float c1 = floor(p1), f1 = p1 - c1, h1 = hash(vec2(c1, s * 1.7 + side));
+      float n2 = sh.z * 2.7, p2 = ts * n2 + rnd * 3., c2 = floor(p2), f2 = p2 - c2, h2 = hash(vec2(c2, s + side * 2.));
+      float edge = smoothstep(.02, .2, tt) * smoothstep(1., .9, tt);
+      float saw1 = pow(f1, 1.4) * smoothstep(1., .93, f1), saw2 = pow(f2, 1.3) * smoothstep(1., .9, f2);
+      w += edge * sh.y * (saw1 * (.45 + .75 * h1) - .45 + saw2 * (.35 + .45 * h2)) * mix(.55, 1., smoothstep(.0, .35, tt));
+      float tear = step(.9, h1) * smoothstep(.5, .0, abs(f1 - .1)) * edge; // co któryś ząbek głębiej naddarty
+      w -= tear * sh.y * 1.1;
+      float al = smoothstep(px, -px, a - w) * step(0., t) * step(t, 1.);
+
+      // nerwy boczne: ruszają z nerwu głównego i uginają się ku czubkowi
+      float rel = a / max(w, .02);
+      float N = 7.5;
+      float g = a * .30 + a * a * .20;                             // o ile nerw jest dalej niż miejsce, z którego wyszedł
+      float org = t - g + .012 * noise(vec2(a * 9. + s, t * 6. + side * 9.));
+      float vi = org * N + rnd * .7, vc = floor(vi), vf = vi - vc;
+      float vd = abs(vf - .5) / N * .78;
+      float alive = step(.03, org) * step(org, .86);
+      float lat = smoothstep(.0052 * (1. - rel * .75) + px, .0008, vd) * alive * (1. - smoothstep(.62, .96, rel));
+      // cienkie odnogi między nerwami
+      float bi = (t - g * .4) * N * 3.1 + a * 7. * side, bd = abs(fract(bi + .3 * noise(vec2(t * 30., a * 24.))) - .5);
+      float sub = smoothstep(.06, .0, bd) * smoothstep(.1, .3, rel) * (1. - smoothstep(.8, 1., rel)) * .35;
+      float mw = mix(.017, .0035, tt), mainV = smoothstep(mw + px, mw * .35, a) * step(0., t);
+
+      // plamy barw: szum rozciągnięty wzdłuż nerwów, z poszarpanym, pędzlowym brzegiem
+      vec2 q = vec2(vi * .62, a * 1.9 + side * 5.);
+      float jag = .15 * noise(uv * vec2(6., 10.) + s) + .060 * noise(uv * vec2(17., 31.)) + .022 * noise(uv * vec2(60., 110.));
+      float cell = hash(vec2(vc, side * 7. + s)) * 2. - 1.;
+      float f = .80 * noise(q * vec2(.72, .80) + s * 11.) + .24 * cell + .45 * noise(vec2(t * 2.4 + s * 5., side * 2. + rel * .7)) + jag; // kilka dużych plam zamiast wielu wysepek
+      float rim = smoothstep(.35, 1.05, rel + jag * .8) * .75 + smoothstep(.34, .0, t) * .55 * smoothstep(.0, .5, rel);
+      float light = f * .75 + (rim - .42) + (sh.w - .5) * 2.;
+      vec3 c = mix(k2, k1, smoothstep(-.20, -.17, light));
+      c = mix(c, k0, smoothstep(.30, .33, light));
+      c = mix(c, mix(k1, k2, .55), smoothstep(-.46, -.38, light) * (1. - smoothstep(-.26, -.20, light)) * .45); // ton pośredni przy szwie
+      // wewnątrz plam: przejście ku nerwom, prześwity między nerwami i drobne ziarno farby
+      float glow = sin(clamp(vf, 0., 1.) * 3.1416);
+      c *= .90 + .13 * glow * smoothstep(.02, .3, rel);
+      c = mix(c, c * vec3(1.10, 1.16, 1.12) + vec3(.035, .02, 0.), smoothstep(.0, .8, noise(uv * vec2(5., 8.) + s * 3.)) * .5);
+      c *= 1. + .05 * noise(uv * vec2(140., 260.)) + .035 * noise(vec2(vi * 40., rel * 5.));
+      c *= mix(1., .80, smoothstep(.35, .0, rel) * smoothstep(1.1, .2, t) * .5);
+      c = mix(c, kv, clamp(lat * .62 + sub * .30, 0., 1.));
+      c = mix(c, kv * 1.5, smoothstep(.022, .008, abs(vd - .009)) * lat * .2);
+      c = mix(c, kv, mainV * .92);
+      c *= 1. - .16 * smoothstep(.90, 1.0, rel);
+
+      // ogonek
+      float sx = uv.x - .5 - .012 * sin(s) + .10 * pow(max(0., STEM - uv.y) / STEM, 1.7) * (hash(vec2(s, 2.)) > .5 ? 1. : -1.);
+      float sw = mix(.0045, .0088, smoothstep(0., STEM, uv.y)) + .004 * smoothstep(.02, .0, uv.y);
+      float st = smoothstep(px * .5 + .001, -px * .5, abs(sx) - sw) * step(.004, uv.y) * step(uv.y, STEM + .02);
+      c = mix(c, kv * (1.05 + .8 * smoothstep(-sw, sw, -sx)), st * (1. - al));
+      return vec4(clamp(c, 0., 1.), max(al, st));
+    }
+  // Malowane niebo: dużo czystego błękitu, kłęby w kilku planach z mgiełką u podstawy, wąskie postrzępione smugi.
+    // p: x w wysokościach kadru (0..proporcje), y od dołu (0..1)
+    float puff(vec2 p){ vec2 i = floor(p); float m = 0.;               // największa z kul w okolicy: stąd kalafiorowy brzeg
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = i + vec2(x, y); vec2 h = hash2(c + 3.7); float r = .42 + .36 * h.x;
+        vec2 d = p - c - .5 - (h - .5) * .7; m = max(m, sqrt(max(0., r * r - dot(d, d)))); } return m; }
+    // kłęby: środek podstawy x i y, pół szerokości, wysokość (x w skali kadru 1,6)
+    const vec4 M[31] = vec4[31](
+      vec4(.02, .53, .10, .40), vec4(.13, .55, .09, .24), vec4(.23, .50, .08, .20), vec4(.29, .52, .035, .09), vec4(-.02, .40, .08, .10),                       // lewa góra, 0..4
+      vec4(.31, .345, .075, .075), vec4(.42, .30, .08, .09), vec4(.51, .265, .07, .07), vec4(.60, .235, .05, .04), vec4(.21, .36, .05, .04), vec4(.80, .19, .07, .05), vec4(.99, .185, .085, .11), vec4(1.09, .165, .07, .06), vec4(1.24, .17, .05, .045), vec4(1.41, .175, .09, .085), vec4(1.53, .205, .07, .07), vec4(1.62, .22, .07, .14), // środkowy pas, 5..16
+      vec4(.02, .17, .09, .14), vec4(.18, .15, .11, .12), vec4(.30, .13, .06, .07), vec4(.44, .115, .06, .07), vec4(.59, .11, .10, .12), vec4(.72, .10, .08, .07), vec4(.88, .095, .10, .06),                                                                             // dolny pas, 17..23
+      vec4(1.05, .09, .09, .035), vec4(1.30, .10, .08, .03), vec4(1.52, .11, .10, .045), vec4(.10, .055, .12, .06), vec4(.36, .05, .11, .05), vec4(.70, .045, .13, .05), vec4(1.0, .04, .12, .035));   // najbliższe strzępy przy ziemi, 24..30
+    float smax(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return max(a, b) + h * h * k * .25; }
+    vec2 heap(vec2 p, int a, int b, float sx){ // x: zasięg (> 0 to chmura), y: wypukłość do światła
+      vec2 q = p + vec2(noise(p * 6.), noise(p * 6. + 9.)) * .012; float cov = -9., z = 0.;
+      for (int i = a; i <= b; i++) { vec4 m = M[i]; m.x *= sx; if (abs(q.x - m.x) > m.z * 1.9 + .03 || q.y > m.y + m.w * 1.6 + .03 || q.y < m.y - .09) continue;
+        for (int j = 0; j < 11; j++) { vec2 h = hash2(vec2(float(i) * 7.1, float(j) * 3.3)); float u = (float(j) + .5) / 11. * 2. - 1. + (h.x - .5) * .2, top = pow(1. - u * u, .55), k = hash(vec2(float(j), float(i) + 50.));
+          float R = m.w * (.24 + .24 * k) * (.55 + .45 * top) + m.z * .10; vec2 c = vec2(m.x + u * m.z, m.y + top * m.w * (.25 + .60 * h.y)); vec2 d = q - c; float l = length(d);
+          cov = max(cov, R - l); if (l < R) z = smax(z, sqrt(R * R - l * l) + (c.y - m.y) * .10 * smoothstep(R, R * .7, l), .030); } }
+      float e = smoothstep(-.03, .05, cov), n1 = puff(p * 13.) - .31, n2 = puff(p * 29. + 5.) - .29, n3 = puff(p * 63.) - .27;
+      float rim = smoothstep(.055, .0, cov);                                            // drobne kłębki tylko przy obrysie, środek zostaje gładki
+      return vec2(cov + n1 * .046 + n2 * .024 + n3 * .011, z + (n1 * .012 + rim * (n1 * .022 + n2 * .010))); }
+    vec3 plane(vec3 c, vec2 p, int a, int b, float sx, float far){
+      vec2 d = heap(p, a, b, sx); if (d.x < -.004) return c;
+      const float e = .0035; vec2 g = vec2(heap(p + vec2(e, 0.), a, b, sx).y - d.y, heap(p + vec2(0., e), a, b, sx).y - d.y) / e;
+      vec3 n = normalize(vec3(-g, 1.05)); float low = 9.; for (int i = a; i <= b; i++) { vec4 m = M[i]; m.x *= sx; float w = abs(p.x - m.x) / (m.z * 1.25); low = min(low, (p.y - m.y) / m.w + w * w * .5 + 4. * max(0., w - .75)); }
+      float l = dot(n, normalize(vec3(-.42, .66, .62))) + .16 * noise(p * 11.) + .07 * noise(p * 37.) + .04 * noise(p * 90.) - .34 * smoothstep(.55, -.05, low) + .10;
+      vec3 k = mix(vec3(.74, .82, .965), vec3(.87, .90, .975), smoothstep(.05, .20, l));          // cień: chłodny liliowy błękit
+      k = mix(k, vec3(.985, .945, .90), smoothstep(.30, .38, l)); k = mix(k, vec3(1., .985, .925), smoothstep(.44, .52, l)); k = mix(k, vec3(1., 1., .985), smoothstep(.80, .92, l));
+      k = mix(k, vec3(.86, .93, 1.), far + .55 * smoothstep(.22, -.12, low + .10 * noise(p * vec2(14., 30.))));   // podstawa tonie w mgiełce
+      return mix(c, k, smoothstep(0., .0045, d.x) * smoothstep(-.16, .10, low + .16 * noise(p * vec2(8., 26.)) + .07 * noise(p * vec2(30., 80.)))); }
+    float dabs(vec2 q, float n){ return fbm(q * vec2(13., 78.) + n, 4) + .55 * noise(q * vec2(34., 120.) + n) + .35 * noise(q * vec2(5., 18.) + n); } // krótkie pociągnięcia pędzla wzdłuż x
+    vec3 sky(vec2 p, float ar){
+      if (ar < 1.3) { p.x += (1.3 - ar) * .62; ar = 1.3; }                       // pionowy ekran widzi wycinek szerokiego nieba
+      float y = p.y, x = p.x / ar, sx = ar / 1.6;
+      float g = y - .07 * (x - .5) + .025 * fbm(p * 1.7, 3);
+      vec3 c = mix(vec3(.60, .88, 1.), vec3(.10, .74, 1.), smoothstep(.10, .34, g));
+      c = mix(c, vec3(.03, .60, 1.), smoothstep(.28, .58, g)); c = mix(c, vec3(.04, .46, .965), smoothstep(.55, 1.02, g));
+      c += .010 * noise(p * vec2(5., 11.)) + .007 * noise(p * 55.);
+      // smuga: wąski ukośny pas z drobnych kawałków, szerszy u góry
+      for (int i = 0; i < 3; i++) { float fi = float(i); vec2 o = i == 0 ? vec2(.72, .32) : i == 1 ? vec2(1.13, .80) : vec2(.98, .86), dir = normalize(vec2(.70, .71)); vec2 r = p - vec2(o.x * sx, o.y); vec2 q = vec2(dot(r, dir), dot(r, vec2(-dir.y, dir.x)) + .012 * noise(vec2(dot(r, dir) * 5., fi)));
+        float len = i == 0 ? 1.05 : .34, t = q.x / len, w = i == 0 ? mix(.005, .034, smoothstep(.05, .85, t)) : .016;
+        float env = exp(-pow(q.y / w, 2.)) * smoothstep(-.02, .08, t) * smoothstep(1.02, .9, t), n = dabs(q, fi * 9.);
+        float s = n * .95 + env * .5 - (i == 0 ? mix(.34, .46, smoothstep(.1, .5, t)) : .42) - 1.6 * (1. - smoothstep(.0, .35, env));
+        c = mix(c, vec3(.36, .76, 1.), smoothstep(-.10, .02, s) * .55); c = mix(c, vec3(.72, .92, 1.), smoothstep(.04, .10, s) * .80); c = mix(c, vec3(.93, .985, 1.), smoothstep(.24, .34, s) * .55); }
+      // drobne strzępy ciągnące się za kłębami i nad horyzontem
+      { float line = .30 + (x < .55 ? 1.15 : .55) * (x - .55) * (x - .55); vec2 q = vec2(p.x, y + (x < .5 ? .42 : -.30) * (p.x - .5 * ar));
+        float near = exp(-pow((y - line + .01) / .055, 2.)) + .8 * exp(-pow((y - .20) / .05, 2.)) * smoothstep(.5, .75, x), s = near * .30 + dabs(q * .8, 20.) * .9 - .56 - 1.2 * (1. - smoothstep(.05, .45, near));
+        c = mix(c, vec3(.60, .86, 1.), smoothstep(-.12, .0, s) * .5); c = mix(c, vec3(.985, .995, 1.), smoothstep(.0, .05, s)); }
+      vec3 mist = vec3(.90, .95, 1.);
+      c = plane(c, p, 0, 4, sx, .0); c = mix(c, mist, .40 * smoothstep(.44, .30, y) * smoothstep(.42, .05, x));
+      c = plane(c, p, 5, 16, sx, .10); c = mix(c, mist, .62 * smoothstep(.235, .10, y + .02 * noise(p * vec2(4., 14.))) * smoothstep(1.4, .3, x + .25 * noise(p * 3.)));
+      c = plane(c, p, 17, 23, sx, .06); c = mix(c, vec3(.93, .955, 1.), .60 * smoothstep(.13, .02, y + .02 * noise(p * vec2(3., 16.))));
+      { float s = fbm(vec2(p.x * 3., y * 34.), 4) + .3 * noise(vec2(p.x * 8., y * 70.)) - .02; c = mix(c, vec3(1., .985, .95), smoothstep(.10, .22, s) * smoothstep(.15, .05, y) * .55); } // płaskie ławice przy horyzoncie
+      c = plane(c, p, 24, 30, sx, .12); c = mix(c, vec3(.95, .965, 1.), .75 * smoothstep(.075, .0, y));
+      return clamp(c, 0., 1.); }
+  ${dodatek || "vec3 extra(vec2 f, float ar){ return vec3(0.); }"}
+  void main(){ vec4 s = vec4(0.);
+    for (int k = 0; k < 4; k++) { vec2 f = gl_FragCoord.xy + (vec2(k & 1, k >> 1) - .5) * .5;
+      if (uMode < .5) s += vec4(sky(f / uR.y, uR.x / uR.y), 1.);
+      else if (uMode > 1.5) s += vec4(extra(f / uR, uR.x / uR.y), 1.);
+      else { vec4 q = leaf(vec2(f.x / uR.x, 1. - f.y / uR.y), uS, uK[0], uK[1], uK[2], uK[3], uSh, 1. / uR.x); s += vec4(q.rgb * q.a, q.a); } }
+    o = s / 4.; }`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){ vec2 a = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(a * 2. - 1., 0., 1.); }"));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+  const u = (n) => gl.getUniformLocation(p, n);
+  const maluj = (w, h, mode) => {
+    c.width = w; c.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(u("uR"), w, h); gl.uniform1f(u("uMode"), mode); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const k = document.createElement("canvas"); k.width = w; k.height = h; k.getContext("2d").drawImage(c, 0, 0); return k;
+  };
+  return {
+    niebo: (w, h) => maluj(Math.round(w), Math.round(h), 0),
+    dodatek: (w, h) => maluj(Math.round(w), Math.round(h), 2),
+    lisc(nazwa, h) { // ogonek na górze, czubek na dole
+      const [s, a, b, d, v, ksz] = LISCIE[nazwa];
+      gl.uniform1f(u("uS"), s); gl.uniform3fv(u("uK"), [...a, ...b, ...d, ...v]); gl.uniform4fv(u("uSh"), ksz);
+      return maluj(Math.round(h * .53), Math.round(h), 1);
+    },
+    koniec() { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); },
+  };
+}
+// ---------- klon na wzgórzu na przezroczystym płótnie (współrzędne kadru 1440 na 900) ----------
+function malujDrzewo(szer, wys) {
+// ---------- malarnia: wspólne narzędzia do malowania scen pokazu (nie są częścią komponentu) ----------
+const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const newCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const mixHex = (a, b, t) => { const A = rgb(a), B = rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
+const rampHex = (list, t) => { t = Math.max(0, Math.min(0.9999, t)) * (list.length - 1); const i = t | 0; return mixHex(list[i], list[i + 1], t - i); };
+
+// ---------- liść klonu ----------
+const maplePath = (x, r, seed) => { // środek w (0,0), czubek w górę, promień r
+  const rnd = rng(seed || 1), j = (a) => 1 + (rnd() - 0.5) * a;
+  const lobes = [[-2.05, 0.6, 0.8], [-1.0, 0.93, 1], [0, 1.06, 1.05], [1.0, 0.93, 1], [2.05, 0.6, 0.8]];
+  const pts = [];
+  lobes.forEach(([a, L, w], i) => {
+    L *= j(0.16); a += (rnd() - 0.5) * 0.12;
+    const at = (u, v) => { const X = v * w * j(0.14), Y = -u * L; pts.push([X * Math.cos(a) - Y * Math.sin(a), X * Math.sin(a) + Y * Math.cos(a)]); };
+    at(0.44, -0.17); at(0.58, -0.3); at(0.62, -0.15); at(0.78, -0.17); at(1, 0); at(0.78, 0.17); at(0.62, 0.15); at(0.58, 0.3); at(0.44, 0.17);
+    if (i < 4) { const m = (a + lobes[i + 1][0]) / 2, q = (i === 0 || i === 3 ? 0.27 : 0.34) * j(0.15); pts.push([Math.sin(m) * q, -Math.cos(m) * q]); }
+  });
+  pts.push([0.05, 0.2], [-0.05, 0.2]);
+  x.beginPath();
+  pts.forEach(([a, b], i) => { // lekko wklęsłe boki zębów zamiast prostych
+    const p = pts[(i - 1 + pts.length) % pts.length];
+    if (!i) x.moveTo(a * r, b * r); else x.quadraticCurveTo(((a + p[0]) / 2) * r * 0.965, ((b + p[1]) / 2) * r * 0.965, a * r, b * r);
+  });
+  x.closePath();
+  return lobes;
+};
+// ---------- skała ----------
+const rock = (x, cx, cy, r, warm, seed) => {
+  const rnd = rng(seed), n = 8, P = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd() * 0.4; const q = r * (0.8 + rnd() * 0.28); P.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.86]); }
+  const m = [cx + r * 0.14, cy + r * 0.12];
+  x.save(); x.shadowColor = "rgba(30,14,4,.55)"; x.shadowBlur = r * 0.3; x.shadowOffsetX = r * 0.12; x.shadowOffsetY = r * 0.16;
+  x.fillStyle = warm ? "#a27c50" : "#77767a"; x.beginPath(); P.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); x.fill(); x.restore();
+  x.save(); x.beginPath(); P.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); x.clip();
+  P.forEach((p, i) => { // ścianki: jaśniejsze od góry z lewej
+    const q = P[(i + 1) % n], ang = Math.atan2((p[1] + q[1]) / 2 - cy, (p[0] + q[0]) / 2 - cx), l = 0.5 - 0.5 * Math.sin(ang + 0.6);
+    x.fillStyle = rampHex(warm ? ["#7a4d26", "#b98d58", "#e6cf9e", "#f6ecc9"] : ["#5a5a60", "#8a888c", "#b5b2b3", "#cfccca"], Math.round(l * 3) / 3 + (rnd() - 0.5) * 0.1);
+    x.beginPath(); x.moveTo(m[0], m[1]); x.lineTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.closePath(); x.fill(); x.strokeStyle = x.fillStyle; x.stroke();
+  });
+  x.fillStyle = warm ? "#f3e6bf" : "#c4c1c0"; x.beginPath(); P.forEach((p, i) => { const X = m[0] - r * 0.1 + (p[0] - m[0]) * 0.68, Y = m[1] - r * 0.2 + (p[1] - m[1]) * 0.62; x[i ? "lineTo" : "moveTo"](X, Y); }); x.closePath(); x.fill();
+  for (let i = 0; i < 60; i++) { x.globalAlpha = 0.07; x.fillStyle = rnd() < 0.5 ? "#fff" : "#2a2018"; x.beginPath(); x.ellipse(cx + (rnd() - 0.5) * 2 * r, cy + (rnd() - 0.5) * 1.8 * r, r * (0.05 + rnd() * 0.16), r * 0.05, rnd() * 3, 0, 7); x.fill(); }
+  x.globalAlpha = 0.5; x.strokeStyle = warm ? "#fff6d8" : "#dcdad8"; x.lineWidth = Math.max(0.8, r * 0.02);
+  for (let i = 0; i < 3; i++) { const p = P[(i + 4) % n]; x.beginPath(); x.moveTo(m[0] - r * 0.1 + (p[0] - m[0]) * 0.68, m[1] - r * 0.2 + (p[1] - m[1]) * 0.62); x.lineTo(p[0], p[1]); x.stroke(); }
+  x.restore();
+};
+// ---------- klon na wzgórzu, układ 1440 na 900 ----------
+const TREE_RAMP = ["#2c0711", "#5a0b16", "#8f0f15", "#c1180f", "#e23a0d", "#f4650f", "#fb9320", "#ffbf3e", "#ffdc82"];
+const smallLeaves = (r, k) => { // sylwetki listków w kolejnych odcieniach
+  const S = [];
+  for (let t = 0; t < 18; t++) for (let v = 0; v < 3; v++) {
+    const c = newCanvas(r * 2.3 * k, r * 2.3 * k), x = c.getContext("2d"); x.scale(k, k); x.translate(r * 1.15, r * 1.15);
+    maplePath(x, r, v * 5 + 2); const g = x.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, rampHex(TREE_RAMP, t / 17 + 0.09)); g.addColorStop(0.55, rampHex(TREE_RAMP, t / 17)); g.addColorStop(1, rampHex(TREE_RAMP, t / 17 - 0.1)); x.fillStyle = g; x.fill();
+    x.strokeStyle = rampHex(TREE_RAMP, t / 17 - 0.14); x.globalAlpha = 0.6; x.lineWidth = r * 0.07; [-1, 0, 1].forEach((a) => { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.sin(a) * r * 0.8, -Math.cos(a) * r * 0.8); x.stroke(); });
+    S.push(c);
+  }
+  return S;
+};
+const paintTree = (x, k, ox, oy, s, seed) => { // (ox, oy) podstawa pnia, s skala
+  const rnd = rng(seed || 9), LV = smallLeaves(13, k * s), X = (v) => ox + v * s, Y = (v) => oy + v * s;
+  const leaf = (px, py, tone, size) => {
+    const c = LV[Math.max(0, Math.min(17, Math.round(tone * 17))) * 3 + ((rnd() * 3) | 0)], w = (c.width / k) * size, h = (c.height / k) * size;
+    x.save(); x.translate(X(px), Y(py)); x.rotate((rnd() - 0.5) * 5); x.scale(1, 0.62 + rnd() * 0.38); x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
+  };
+  // kępy: x, y, promień, jasność; od najdalszych
+  const B = [[60, -190, 135, 0.1], [-120, -165, 150, 0.12], [300, -175, 130, 0], [170, -135, 110, 0.02], [-260, -210, 135, 0.3], [-30, -290, 165, 0.3], [230, -240, 120, 0.1], [330, -130, 70, 0], [410, -165, 58, -0.02], [-320, -170, 110, 0.4], [-190, -330, 130, 0.42], [-60, -400, 105, 0.42], [60, -350, 110, 0.32], [-240, -110, 90, 0.2], [-300, -290, 105, 0.55], [150, -300, 85, 0.36], [-140, -240, 120, 0.36], [20, -230, 100, 0.26], [210, -175, 80, 0.12], [-30, -150, 80, 0.16], [-360, -230, 80, 0.6]];
+  const crown = (from, to) => B.slice(from, to).forEach(([bx, by, r, l0]) => {
+    const n = Math.round(r * 2.3);
+    for (let i = 0; i < n; i++) {
+      const f = i / n, a = rnd() * 6.283, d = Math.sqrt(rnd()) * (1.06 - f * 0.34);
+      const ux = Math.cos(a) * d - f * 0.2, uy = Math.sin(a) * d * 0.86 - f * 0.24;
+      const light = -ux * 0.36 - uy * 0.5;
+      leaf(bx + ux * r, by + uy * r, 0.02 + f * 0.3 + light * 0.56 + l0 * 0.68 + (rnd() - 0.5) * 0.16, 0.75 + rnd() * 0.65);
+    }
+  });
+  crown(0, 4);
+  // pień i konary
+  const limb = (pts, w0, w1) => {
+    const L = 40, at = (t) => { const a = 1 - t; return [a * a * a * pts[0] + 3 * a * a * t * pts[2] + 3 * a * t * t * pts[4] + t * t * t * pts[6], a * a * a * pts[1] + 3 * a * a * t * pts[3] + 3 * a * t * t * pts[5] + t * t * t * pts[7]]; };
+    const side = (o) => { const out = []; for (let i = 0; i <= L; i++) { const t = i / L, p = at(t), q = at(Math.min(1, t + 0.01)), e = at(Math.max(0, t - 0.01)), dx = q[0] - e[0], dy = q[1] - e[1], m = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * Math.pow(t, 0.7)) / 2 + (t < 0.18 && w0 > 40 ? (0.18 - t) * 130 : 0); out.push([X(p[0] - (dy / m) * w * o), Y(p[1] + (dx / m) * w * o)]); } return out; };
+    const a = side(1), b = side(-1);
+    x.beginPath(); a.concat(b.slice().reverse()).forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath();
+    x.fillStyle = "#4a3226"; x.fill(); x.save(); x.clip();
+    for (let i = 0; i < 26; i++) { const o = -1 + (i / 25) * 2, l = side(o * 0.98), light = 0.5 - o * 0.5; x.strokeStyle = rampHex(["#24161a", "#4b3327", "#7a5638", "#a87d50"], light * 0.85 + (rnd() - 0.5) * 0.4); x.globalAlpha = 0.6; x.lineWidth = s * (0.8 + rnd() * w0 * 0.05); x.beginPath(); l.forEach((p, q) => x[q ? "lineTo" : "moveTo"](p[0] + (rnd() - 0.5) * 2.4 * s, p[1])); x.stroke(); }
+    x.restore(); x.globalAlpha = 1;
+  };
+  limb([0, 14, -4, -50, 40, -90, 34, -150], 62, 40); limb([30, -90, 10, -140, -60, -130, -80, -200], 34, 10); limb([34, -120, 40, -170, 80, -180, 92, -240], 32, 9); limb([44, -84, 80, -106, 150, -70, 190, -92], 20, 5); limb([30, -130, 20, -180, 10, -200, 6, -250], 24, 8); limb([-26, -160, -60, -170, -110, -150, -150, -176], 14, 4);
+  crown(4, B.length);
+  for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, b = B[(rnd() * B.length) | 0]; leaf(b[0] + Math.cos(a) * b[2] * 1.12, b[1] + Math.sin(a) * b[2], 0.25 + b[3] * 0.8 + (rnd() - 0.5) * 0.3, 0.5 + rnd() * 0.5); }
+};
+// stok pokryty liśćmi: ridge(x) daje y grzbietu
+const paintHill = (x, k, W, H, ridge, seed) => {
+  const rnd = rng(seed || 5);
+  const shape = () => { x.beginPath(); x.moveTo(-5, H + 5); for (let i = 0; i <= 60; i++) x.lineTo((i / 60) * (W + 10) - 5, ridge((i / 60) * W)); x.lineTo(W + 5, H + 5); x.closePath(); };
+  const back = () => { for (let i = 0; i < W * 1.1; i++) { const px = rnd() * W, py = ridge(px) + 5, h = (5 + rnd() * 26) * (0.45 + 0.75 * Math.abs(Math.sin(px * 0.013) * Math.sin(px * 0.041 + 1))); x.strokeStyle = rampHex(["#8a3c0c", "#cf7a16", "#eeb545"], rnd()); x.lineWidth = 0.9 + rnd() * 1.4; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 1, py - h * 0.6, px + (rnd() - 0.25) * 13, py - h); x.stroke(); } };
+  back();
+  shape(); x.save(); x.clip();
+  const g = x.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, "#a8380a"); g.addColorStop(0.5, "#c44f0d"); g.addColorStop(1, "#b0430b"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const LV = smallLeaves(13, k * 2), pal = [3, 4, 4, 5, 5, 6, 7, 2, 1, 8, 9, 10, 9, 8, 11];
+  const n = 7000;
+  for (let i = 0; i < n; i++) {
+    const f = i / n, px = rnd() * W, top = ridge(px), py = top + 3 + Math.pow(f, 1.5) * (H + 30 - top), near = Math.max(0, (py - top) / (H * 0.42)), z = 0.5 + near * 1.5;
+    const tone = pal[(rnd() * pal.length) | 0] + 1, c = LV[tone * 3 + ((rnd() * 3) | 0)], w = 30 * z * (0.7 + rnd() * 0.6);
+    x.globalAlpha = 0.9; x.save(); x.translate(px, py); x.rotate((rnd() - 0.4) * 0.5); x.scale(1, 0.36 + rnd() * 0.14); x.rotate(rnd() * 6.28); x.drawImage(c, -w / 2, -w / 2, w, w); x.restore();
+  }
+  for (let i = 0; i < 60; i++) { const px = rnd() * W, py = ridge(px) + rnd() * H * 0.4, r = 40 + rnd() * 90; const q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, rnd() < 0.5 ? "rgba(90,20,0,.22)" : "rgba(255,170,60,.2)"); q.addColorStop(1, "rgba(200,80,0,0)"); x.globalAlpha = 1; x.save(); x.translate(px, py); x.scale(1.6, 0.4); x.fillStyle = q; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+  x.restore(); x.globalAlpha = 1;
+  return rnd;
+};
+const grassTuft = (x, cx, cy, n, h, rnd) => { for (let i = 0; i < n; i++) { const u = (rnd() - 0.5) * h * 2, q = h * (0.4 + rnd() * 0.7); x.strokeStyle = rampHex(["#7a3408", "#c56c12", "#f0b548"], rnd()); x.lineWidth = 1 + rnd() * h * 0.05; x.beginPath(); x.moveTo(cx + u, cy); x.quadraticCurveTo(cx + u + 1, cy - q * 0.6, cx + u + (rnd() - 0.4) * q * 0.6, cy - q); x.stroke(); } };
+
+  const c = newCanvas(szer, wys), x = c.getContext("2d"), k = wys / 900, W = szer / k, H = 900; x.scale(k, k);
+  const ridge = (v) => { const u = v / 1440; return 602 - 34 * Math.exp(-Math.pow((u - 0.2) / 0.16, 2)) + 262 * Math.pow(Math.max(0, u - 0.2), 1.05) / 0.78 + 5 * Math.sin(u * 23) + 3 * Math.sin(u * 61); };
+  const rnd = paintHill(x, k, W, H, ridge, 5);
+  [[95, 628, 60], [425, 668, 46], [706, 718, 50], [835, 814, 44], [430, 835, 62]].forEach(([a, b, r], i) => { x.save(); x.translate(a, b); x.scale(1.15, 0.6); rock(x, 0, 0, r, true, i + 21); x.restore(); grassTuft(x, a - r * 0.6, b + r * 0.5, 14, 15, rnd); grassTuft(x, a + r * 0.75, b + r * 0.45, 12, 18, rnd); });
+  paintTree(x, k, 345, 580, 1, 9); grassTuft(x, 345, 602, 60, 34, rnd);
+  return c;
+}
+// ---------- kilka małych liści opadających w tle pokazu ----------
+function opadajace(scena, przed, obrazki, ile) {
+  const c = document.createElement("canvas"), x = c.getContext("2d"), stan = { jazda: 0 }; Object.assign(c.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none" }); scena.insertBefore(c, przed);
+  const L = Array.from({ length: ile }, (_, i) => { const h = (n) => { const v = Math.sin(i * 12.99 + n * 78.2) * 43758.5; return v - Math.floor(v); }; return { x: h(1), y: h(2), s: 0.024 + h(3) * h(3) * 0.055, f: h(5) * 6.3, w: 0.7 + h(6), v: 0.02 + h(4) * 0.03, im: obrazki[i % obrazki.length] }; });
+  const rysuj = (n) => { requestAnimationFrame(rysuj); const k = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * k), H = Math.round(innerHeight * k), t = n / 1000; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } x.clearRect(0, 0, W, H);
+    for (const q of L) { const g = q.s * 14, px = ((((q.x + t * q.v * 0.7 - stan.jazda * (0.35 + g * 0.5)) % 1.2) + 1.2) % 1.2) - 0.1, py = ((q.y + t * q.v * 1.6) % 1.2) - 0.1, h = q.s * H, w = h * 0.53;
+      x.save(); x.translate(px * W + Math.sin(t * q.w + q.f) * 0.015 * W, py * H); x.rotate(q.f + Math.sin(t * q.w * 0.8 + q.f) * 0.9); x.scale(0.15 + 0.85 * Math.abs(Math.cos(t * q.w * 0.9 + q.f)), 1); x.drawImage(q.im, -w / 2, -h / 2, w, h); x.restore(); } };
+  requestAnimationFrame(rysuj); return stan;
+}
+
+(async () => {
+  const scena = document.getElementById("scena"), m = malarnia(), hint = document.querySelector(".hint"), W = innerWidth, H = innerHeight, k = Math.min(1.5, Math.max(1, 900 / H)) * Math.min(devicePixelRatio || 1, 1.5);
+  let niebo = null, wzgorze = null, male = null, listki = null;
+  const wstaw = (c, w) => { c.className = "tlo"; c.style.width = w + "vw"; scena.insertBefore(c, scena.querySelector("h1")); return c; };
+  if (m) { niebo = wstaw(m.niebo(W * 1.18 * k, H * 1.12 * k), 118); niebo.style.height = "112%"; male = ["rudy", "ognisty", "bordo"].map((n) => m.lisc(n, 200)); m.koniec(); }
+  // drzewo rysowane w proporcjach kadru 1440 na 900, przyklejone do dołu
+  wzgorze = wstaw(malujDrzewo(Math.round((H * 1.6 * 1.32) * k), Math.round(H * k)), 0); wzgorze.style.width = "auto";
+  try { await Promise.race([Promise.all([document.fonts.load('600 80px "Source Serif 4"', "Zażółć gęślą"), document.fonts.load("700 20px Caveat", "ąę")]), new Promise((r) => setTimeout(r, 1800))]); } catch (e) {}
+
+  if (male) listki = opadajace(scena, scena.querySelector("h1"), male, 16);
+  const fx = blownText(scena, { onProgress(p) { const e = 1 - Math.pow(1 - p, 3); if (niebo) niebo.style.transform = `translateX(${-e * 11}%)`; wzgorze.style.transform = `translateX(${-e * innerWidth * 0.52}px) scale(${1 + p * 0.10})`; if (listki) listki.jazda = e; hint.style.opacity = p < 0.03 ? 1 : 0; } });
+
+  const suwak = document.querySelector("input"); let sam = true, t0 = performance.now(), kursor = false;
+  suwak.addEventListener("pointerdown", () => { sam = false; }); suwak.addEventListener("keydown", () => { sam = false; });
+  suwak.addEventListener("input", () => { sam = false; fx.setProgress(suwak.value / 1000); });
+  scena.addEventListener("pointermove", (e) => { if (e.isTrusted) kursor = true; });
+  const petla = (now) => { // najpierw kursor-duch strąca pyłki, potem napis rozsypuje się i wraca
+    if (sam) { const t = ((now - t0) / 1000) % 12.5, q = Math.max(0, Math.min(1, (t - 3.2) / 6)), w = Math.max(0, (t - 10.6) / 1.9), p = w > 0 ? 1 - w * w * (3 - 2 * w) : q; suwak.value = p * 1000; fx.setProgress(p);
+      if (!kursor && t > 0.7 && t < 2.8) { const r = scena.querySelector("h1").getBoundingClientRect(), f = (t - 0.7) / 2.1; scena.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * f, clientY: r.top + r.height * (0.35 + 0.35 * Math.sin(f * 7)) })); }
+      else if (!kursor && t >= 2.8 && t < 2.9) scena.dispatchEvent(new PointerEvent("pointerleave")); }
+    requestAnimationFrame(petla); };
+  requestAnimationFrame(petla);
+})();
+</script>
+</body>
+</html>

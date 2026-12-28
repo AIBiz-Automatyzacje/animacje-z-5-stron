@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu kategorii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .wrap{position:absolute;inset:7vh 6vw 13vh}
+  h1{position:absolute;left:0;top:0;margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(14px,2.4vw,26px)}
+  h1 span{color:#E8590C}
+  .card{position:absolute;inset:clamp(30px,8vh,60px) 0 0 0;background:#141414;border-radius:14px;overflow:hidden;color:#F2F2EE;font:700 clamp(9px,1.4vw,15px)/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+  .side{position:absolute;left:clamp(14px,3vw,34px);bottom:clamp(14px,3.6vh,34px)}
+  .q{margin:0 0 1.3em;color:#F2F2EE}
+  #kat{gap:1em}
+  #pytanie{margin-top:1.9em;width:clamp(130px,21vw,240px);background:rgba(0,0,0,.2);color:rgba(255,255,255,.75);font:400 clamp(9px,1.3vw,14px)/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em;padding:.95em 1.6em}
+  #pytanie::placeholder{color:rgba(179,163,255,.6)}
+  .show{position:absolute;right:clamp(14px,3vw,34px);top:clamp(14px,3.6vh,34px);text-align:right}
+  .show small{display:block;color:#6E6A61;font-weight:400;margin-bottom:.8em}
+  #slowo{margin:0;font:400 clamp(26px,6vw,72px)/.95 "Archivo Black",sans-serif;color:#FAF8F4;transition:opacity .4s cubic-bezier(.17,.4,.02,.99),transform .4s cubic-bezier(.17,.4,.02,.99)}
+  #slowo.out{opacity:0;transform:translateY(8px)}
+  #slowo em{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;color:#E8590C;font-weight:400}
+  .hint{position:absolute;right:7vw;bottom:3.5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-3deg)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Menu <span>kategorii</span></h1>
+    <div class="card">
+      <div class="side">
+        <p class="q">Czego szukasz?</p>
+        <nav id="kat"><a href="#">Strony</a><a href="#">Instalacje</a><a href="#">XR / VR / AI</a><a href="#">Multiplayer</a><a href="#">Gry</a></nav>
+        <input id="pytanie" placeholder="Zapytaj o cokolwiek…">
+      </div>
+      <div class="show"><small>Wybrana kategoria</small><p id="slowo"><em>wszystko</em></p></div>
+    </div>
+  </div>
+  <div class="hint">← najedź i wybierz kategorię</div>
+  <script src="menu-kategorii.js"></script>
+  <script>
+    const slowo = document.getElementById("slowo");
+    const menu = categoryMenu(document.getElementById("kat"), {
+      field: document.getElementById("pytanie"),
+      onSelect(it) {
+        slowo.classList.add("out");
+        setTimeout(() => { slowo.textContent = it.textContent.replace("->", "").trim(); slowo.classList.remove("out"); }, 220);
+      },
+    });
+    document.querySelectorAll("#kat a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+    // zanim ktoś ruszy myszą, kursor „sam” przechodzi po liście i co chwilę coś wybiera
+    let user = false, k = 0;
+    addEventListener("pointermove", () => { user = true; menu.highlight(null); menu.highlightField(false); }, { once: true });
+    const steps = [0, 1, 2, "s2", 3, 4, "s4", "f", 1, "s1", 0, "s0"];
+    (function auto() {
+      if (user) return;
+      const s = steps[k++ % steps.length];
+      menu.highlightField(s === "f");
+      if (typeof s === "number") menu.highlight(s);
+      else if (s[0] === "s") { const i = +s.slice(1); menu.highlight(null); document.querySelectorAll("#kat a")[i].click(); }
+      else menu.highlight(null);
+      setTimeout(auto, typeof s === "number" ? 520 : 1100);
+    })();
+  </script>
+</body>
+</html>

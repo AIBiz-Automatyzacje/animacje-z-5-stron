@@ -1,0 +1,209 @@
+[
+ {
+  "nr": 1,
+  "klip": "01-pierscien-kart",
+  "nazwa": "Pierścień kart wokół napisu",
+  "komponent": "pierscien-kart",
+  "wyrozniony": 1,
+  "pasuje": [
+   "Hero",
+   "Karty i listy"
+  ],
+  "co": "Dziewięć czarnych kart z profilami twórców krąży powoli po pochylonym okręgu wokół wielkiego napisu FOLLOW.ART. Przednia połowa pierścienia przechodzi przed literami, tylna widać za nimi jako brązowe sylwetki kart. Ruch myszy w poziomie lekko przechyla cały pierścień.",
+  "jak": "Scena three.js rysowana na dwóch płótnach: tylne leży pod napisem i pokazuje tylko dalszą połowę okręgu jako brązowe kopie kart, przednie leży nad napisem i pokazuje bliższą połowę z obrazkami. Każda karta to prostokąt podzielony na 10 pasków, wyginany w shaderze wzdłuż okręgu, a przesuwanie punktu startu na okręgu daje obrót.",
+  "parametry": "9 kart 9 × 12,6 jednostki, okrąg o promieniu 15, karty rozstawione co 1/9 obwodu. Prędkość: przesunięcie o 0,00005 obwodu na milisekundę, pełne okrążenie w 20 s. Kamera: kąt widzenia 28°, pozycja (0, −14, −70), obrót X −192°, obrót Z −25° plus (mysz X − 0,5) × 0,2 rad. Granica płócien w odległości 69 od kamery. Kolor tylnych kopii #B05A2E."
+ },
+ {
+  "nr": 2,
+  "klip": "02-napis-hustawka",
+  "nazwa": "Napis z literami na huśtawce",
+  "komponent": "napis-hustawka",
+  "wyrozniony": 6,
+  "pasuje": [
+   "Hero",
+   "Napisy"
+  ],
+  "co": "Wielki napis, w którym każda litera ma trochę inną wysokość, jakby była rozciągnięta. Gdy kursor idzie w lewo, wydłużają się litery po lewej, a te po prawej skracają, i odwrotnie: napis jest zawsze dłuższy po stronie kursora. Ten sam efekt mają duże nagłówki sekcji THE CARD, TESTIMONIALS, CONNECTORY i JOIN.",
+  "jak": "Napis to grafika SVG, w której każda litera jest osobnym kształtem z zapisaną bazową wysokością. Skrypt rozciąga litery w pionie od górnej krawędzi i dodaje do bazowej wysokości przechył zależny od położenia myszy oraz od miejsca litery w słowie. Mysz jest wygładzana, więc litery dociągają płynnie.",
+  "parametry": "Bazowe rozciągnięcie liter od 0,68 do 0,99, punkt zaczepienia 50% 0 (góra litery). Przechył: siła |mysz X − 0,5| × 2, przyrost po stronie kursora, zmiana najwyżej min(1,5 − baza; 0,2), wynik ograniczony do 0,1 do 1. Kierunek zmierzony na nagraniu: litery w pliku SVG stoją od ostatniej do pierwszej, więc sam wzór z kodu czytany od lewej daje odwrotny wynik. Wygładzanie myszy 0,05 na klatkę 16 ms. Przy wjeździe sekcji nagłówek rozciąga się od 0,6 (albo 0,7) do 1 z wygładzaniem 0,175 (albo 0,1)."
+ },
+ {
+  "nr": 3,
+  "klip": "03-sekcje-przechylone",
+  "nazwa": "Sekcje wjeżdżające jak przechylone karty",
+  "komponent": "sekcje-przechylone",
+  "wyrozniony": 5,
+  "pasuje": [
+   "Przewijanie",
+   "Przejścia"
+  ],
+  "co": "Przy przewijaniu każda kolejna sekcja wjeżdża od dołu jak kolorowa kartka obrócona o kilkanaście stopni i przesunięta w prawo. Im wyżej dojeżdża, tym bardziej się prostuje, aż przykryje poprzednią sekcję, która w tym czasie stoi w miejscu.",
+  "jak": "Poprzednia sekcja jest przyklejona do góry okna, a następna przewija się nad nią. Skrypt liczy, jak daleko górna krawędź nowej sekcji jest od góry okna, podnosi tę wartość do kwadratu i na tej podstawie obraca i przesuwa sekcję. Całość przewijania wygładza biblioteka Lenis.",
+  "parametry": "Postęp n = położenie górnej krawędzi sekcji / wysokość okna, od 0 do 1, krzywa n². Obrót od 15° do 0°, przesunięcie w prawo od 8,61% szerokości do 0, punkt obrotu w lewym górnym rogu. Na telefonie przesunięcie w lewo do 12,82% i ruch tylko w zakresie postępu od 0,25 do 1."
+ },
+ {
+  "nr": 4,
+  "klip": "04-wejscie-strony",
+  "nazwa": "Wejście strony",
+  "komponent": "wejscie-z-rysunkow",
+  "wyrozniony": 9,
+  "pasuje": [
+   "Wejście strony"
+  ],
+  "co": "Na pomarańczowym tle migają małe rysowane ikonki (gwiazdka, zawijas, uśmiech, kwiatek). Potem wielki napis zjeżdża z góry i rozciąga się w pionie od zera do pełnej wysokości, a karty pierścienia dołączają do niego.",
+  "jak": "Ikonki ładowania to rysunki strony. Napis i stopka mają przejście CSS włączane klasą po załadowaniu: napis startuje przesunięty w górę i spłaszczony do zera. Pierścień kart podjeżdża od dołu sekundę później i dopiero wtedy przechyla się do właściwego położenia.",
+  "parametry": "Napis: od translateY(−80%) scaleY(0) do translateY(0) scaleY(1), 1,5 s, cubic-bezier(.55, 0, .1, 1). Stopka hero od translateY(120%) w tym samym czasie. Ozdobnik z opóźnieniem 1 s. Pięć ikonek (gwiazdka, wir, uśmiech, kwiatek, strzałki w pętli) w pętli 1,5 s, każda wchodzi 0,3 s po poprzedniej, pojawia się i gaśnie w ciągu 0,3 s."
+ },
+ {
+  "nr": 5,
+  "klip": "05-karuzela-opinii",
+  "nazwa": "Karuzela opinii na łuku",
+  "komponent": "karuzela-wygietych-kart",
+  "wyrozniony": 7,
+  "pasuje": [
+   "Karty i listy"
+  ],
+  "co": "Karty z opiniami ustawione w łuk: środkowa leży płasko na wprost, boczne odsuwają się w głąb i zawijają jak kartki na bębnie. Po kliknięciu Next albo przeciągnięciu karty przesuwają się po łuku, a nowa środkowa prostuje się.",
+  "jak": "Scena three.js. Każda karta to siatka wyginana w shaderze po kuli albo walcu, z płynnym przejściem między płaską a wygiętą wersją. Pozycje i pochylenia kart są zapisane dla siedmiu miejsc na łuku, a karta między miejscami jest liczona płynnie. Karta rusza od razu szybko i zwalnia przy celu, bez odbicia, a przeciąganie ma bezwładność.",
+  "parametry": "Miejsca na łuku (x, y, z) od −3 do 3: (−22, −4,1, −29), (−10,6, −2,3, −23), (−3,9, 2,5, −17), (0, 0, 0), (3,9, 2,5, −17), (9,2, −1,4, −23), (22, −4,1, −29). Pochylenie X: −0,8, 0,4, −0,6, 0, −0,6, 0,4, −0,8. Promień wygięcia: środkowa 4,24, boczne 2,07. Skala karty 3,2, kamera kąt 28°, pozycja (0, 0, 4), czyli 17,19 jednostki od środkowej karty. Dojazd do celu: po 1000 ms zostaje 0,2% drogi, w każdej klatce ubywa ta sama część pozostałej odległości. Przeciągnięcie krótsze niż 10 px liczy się jako kliknięcie."
+ },
+ {
+  "nr": 6,
+  "klip": "06-karta-rolowana",
+  "nazwa": "Karta zwijana przy przewijaniu",
+  "komponent": "karta-rolowana",
+  "wyrozniony": 3,
+  "pasuje": [
+   "Karty i listy",
+   "Przewijanie"
+  ],
+  "co": "Dwie karty w kształcie ekranu telefonu wjeżdżają od dołu przed napis THE CARD. Są wygięte jak kartki oparte o niewidoczny wałek i przy przewijaniu ślizgają się po nim, więc zagięcie wędruje wzdłuż karty. Potem odjeżdżają w górę razem z napisem, a ruch myszy lekko zmienia kąt, pod którym je widać.",
+  "jak": "Scena three.js. Karta to siatka nawijana w shaderze na walec, a postęp przewijania przesuwa miejsce nawinięcia. Kamera porusza się po kuli wokół kart zależnie od położenia myszy.",
+  "parametry": "Na nagraniu karta ani razu nie zwija się w rulon: widać tylko wędrujące zagięcie. Karta 1: promień walca 1,96, przesunięcie −0,48, skala 1,3. Karta 2: promień 0,87, przesunięcie −1,04, skala 1,8. Postęp z krzywą easeInOutSine przeskalowany na −0,25 do 1. Na ostatnich 20% obie karty jadą w górę o 1,1 jednostki. Proporcje karty 1 : 2. Kamera: kąt 30,65°, orbita o promieniu 8, wychylenie do ±0,2 rad za myszą."
+ },
+ {
+  "nr": 7,
+  "klip": "07-zdjecie-odgina-sie",
+  "nazwa": "Zdjęcie rozkłada się z rulonu i wypukla pod kursorem",
+  "komponent": "zdjecie-odgina-sie",
+  "wyrozniony": 2,
+  "pasuje": [
+   "Ilustracje i ikony",
+   "Przewijanie"
+  ],
+  "co": "Zdjęcie w sekcji Hey Creatives wjeżdża zwinięte: najpierw widać wąski pasek z odwróconym obrazem, potem górna część przewija się na wierzch i zdjęcie prostuje się na płasko. Gdy stoi, miejsce pod kursorem wybrzusza się w stronę widza i wygina najbliższy brzeg. Przy dalszym przewijaniu zdjęcie znowu odchyla się górą do tyłu i znika pod następną sekcją.",
+  "jak": "Zdjęcie to siatka w scenie three.js. Shader obraca jej punkty wokół poziomej osi, a każdy wiersz robi to z małym opóźnieniem względem niższego, stąd zagięcie zamiast sztywnego obrotu. Drugi etap przewijania odsyła zdjęcie w głąb, a mysz podnosi punkty leżące blisko niej. Cała ramka jest dodatkowo obracana stylem CSS.",
+  "parametry": "Siatka 20 × 20, proporcje 1 : 1,174. Rozkładanie na drodze górnej krawędzi sekcji od 75% wysokości okna do 0, krzywa easeInOutSine przeskalowana na −0,25 do 1, opóźnienie między dołem a górą zdjęcia 0,25 postępu, kąt (1 − postęp) × 180°. Wypukłość 0,2 jednostki w promieniu 0,9 (połowa okna to 1), wygładzanie myszy 0,2 na klatkę 16 ms. Ramka: od rotate3d(0, 1, 1, −35°) rotateX(−20°) do zera, wygładzanie 0,1, po dojeździe do +10° na jednej wysokości okna. Kamera: kąt 28°, odległość 2,04."
+ },
+ {
+  "nr": 8,
+  "klip": "08-naglowek-przejmuje-kolor",
+  "nazwa": "Nagłówek przejmuje kolor sekcji",
+  "komponent": "naglowek-przejmuje-kolor",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Menu",
+   "Przewijanie"
+  ],
+  "co": "Pasek nagłówka ma zawsze kolor sekcji, która pod nim leży. Gdy od dołu dojeżdża następna sekcja, granica dwóch kolorów przechodzi przez pasek od dołu do góry dokładnie razem z jej krawędzią, a napisy i cienka linia stoją w miejscu. Przy przewijaniu w górę stary kolor zjeżdża z powrotem.",
+  "jak": "Tło paska składa się z dwóch warstw. Pod spodem leży kolor nowej sekcji, a warstwa z kolorem poprzedniej jest przesuwana w górę o tyle, ile krawędź nowej sekcji weszła na pasek. Kolor każdej sekcji jest zapisany w jej atrybucie, a skrypt śledzi położenie wszystkich sekcji.",
+  "parametry": "Wysokość paska 60 px. Przesunięcie starej warstwy: położenie górnej krawędzi sekcji minus wysokość paska, od 0 do −60 px, bez czasu trwania i bez wygładzania. Kolory: pomarańczowy #F4793A, zielony #8E9487, różowy #C5939D, niebieski #8498AC. Napisy białe, linia pod paskiem 1 px."
+ },
+ {
+  "nr": 9,
+  "klip": "09-pociagniecie-pedzla",
+  "nazwa": "Pociągnięcie pędzla pod napisem i ikoną",
+  "komponent": "pociagniecie-pedzla",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Przyciski",
+   "Menu"
+  ],
+  "co": "Po najechaniu na link za napisem pojawia się poszarpana plama farby, która rośnie od lewej do prawej. Na linkach jest czarna, a na czarnych przyciskach i ikonach pomarańczowa. W tekstach sekcji tak samo rysuje się cienkie malowane podkreślenie dwóch słów, kiedy sekcja dojedzie na miejsce.",
+  "jak": "Plama to jeden rysunek SVG rozciągnięty na szerokość napisu, leżący pod literami. Najechanie zmienia przejściem CSS jego skalę w poziomie i krycie, a punkt zaczepienia jest na lewym brzegu. Podkreślenie jest odsłaniane przycięciem od prawej strony i chowa się po cofnięciu sekcji.",
+  "parametry": "Plama: krycie od 0 do 1 i scaleX od 0,23 (napisy) albo 0,5 (ikony) do 1, 0,3 s, cubic-bezier(.25, .74, .22, .99), tak samo przy zjeździe. Rysunek 173 × 22 px, wysokość 22 px, szerokość 100% napisu plus najwyżej 28 px, wysunięty w lewo o najwyżej 14 px. Podkreślenie: wysokość 4 px, clip-path od inset(0 100% 0 0) do inset(0), 0,4 s, cubic-bezier(.55, 0, .1, 1), 200 ms po dojechaniu sekcji do góry okna."
+ },
+ {
+  "nr": 10,
+  "klip": "10-kafle-wstaja-z-obrotu",
+  "nazwa": "Kafle wjeżdżają schodkami i odwracają się na drugą stronę",
+  "komponent": "kafle-wstaja-z-obrotu",
+  "wyrozniony": 8,
+  "pasuje": [
+   "Karty i listy",
+   "Przewijanie"
+  ],
+  "co": "Cztery czarne kafle w sekcji Centralize wjeżdżają razem z przewijaniem. Każdy startuje niżej i węższy, a po drodze rozszerza się i dogania swoje miejsce, więc na moment tworzą schodki. Gdy układ stoi, kafel pod kursorem obraca się jak karta i pokazuje opis na odwrocie.",
+  "jak": "Skrypt liczy, jak daleko sekcja dojechała, i dla każdego kafla z osobna wyznacza przesunięcie w dół oraz obrót wokół pionowej osi. Kolejne kafle ruszają później i ruch jest wygładzany. Odwracanie to zwykłe przejście CSS: przód i tył leżą na sobie, a tył jest od początku obrócony o 180 stopni.",
+  "parametry": "Start: translateY 100, 180, 180 i 200 px oraz rotateY 75°, koniec: 0. Postęp liczony na drodze 2/3 wysokości okna, opóźnienia kolejnych kafli 0,1, 0,3, 0,6 i 0,6 postępu, wygładzanie 0,1 na klatkę 16 ms. Przy wjeździe nie widać perspektywy: kafel tylko się zwęża (na nagraniu od ok. 65% szerokości), bo perspective: 1000px działa dopiero na jego wnętrze. Odwracanie: rotateY 180° w 0,8 s, cubic-bezier(.55, 0, .1, 1), ze skrótem perspektywicznym. Kafel 217 × 256 px, odstęp 20 px."
+ },
+ {
+  "nr": 11,
+  "klip": "11-rysunki-drza",
+  "nazwa": "Rysunki podrygują jak w starej kreskówce",
+  "komponent": null,
+  "wyrozniony": 0,
+  "pasuje": [
+   "Ilustracje i ikony",
+   "Napisy"
+  ],
+  "co": "Odręczna gwiazdka przy słowie Centralize, dwie iskry przy Hey Creatives i strzałka wskazująca przycisk nigdy nie stoją w miejscu. Co ułamek sekundy przeskakują między trzema pochyleniami, bez płynnego przejścia, jak rysunek z trzech klatek.",
+  "jak": "Zwykła animacja CSS ze skokową krzywą: rysunek ma trzy kąty i trzyma każdy z nich przez jedną trzecią cyklu. Część rysunków odtwarza ten sam cykl od tyłu, więc dwie iskry obok siebie ruszają się inaczej. Osobnego komponentu nie ma: zrób trzy kopie rysunku obrócone o 0, −5 i −10 stopni i pokazuj je na zmianę ok. 6,7 raza na sekundę.",
+  "parametry": "Kąty 0°, −5° i −10°, cykl 0,45 s, krzywa step-end, czyli zmiana co 0,15 s, bez końca. Druga wersja z animation-direction: reverse. Obrót wokół środka rysunku. Gwiazdka ma ok. 91 × 87 px, strzałka 89 × 35 px, iskry 64 × 94 px i 45 × 67 px razem z obrotem."
+ },
+ {
+  "nr": 12,
+  "klip": "12-tasma-z-wygaszaniem",
+  "nazwa": "Taśma zdjęć, która zatrzymuje się na wybranej osobie",
+  "komponent": "tasma-z-wygaszaniem",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Karty i listy"
+  ],
+  "co": "Na dole sekcji Audience Support kwadratowe zdjęcia suną powoli w prawo bez końca. Po najechaniu na jedno taśma staje, pozostałe zdjęcia bledną prawie do tła, a na wybranym pojawiają się dwie malowane plakietki: czarna z imieniem i pomarańczowa z rolą. Po zjechaniu wszystko wraca i taśma rusza dalej.",
+  "jak": "Dwie takie same grupy zdjęć jadą obok siebie jedną animacją CSS, więc pętla nie ma szwu. Zatrzymanie i wygaszanie robi sam CSS: selektor :has sprawdza, czy któreś zdjęcie jest pod kursorem, wstrzymuje animację i zmienia krycie reszty. Plakietki leżą na zdjęciu przez cały czas i tylko zmieniają krycie.",
+  "parametry": "Grupa 10 zdjęć 160 × 160 px z odstępem 20 px, przesunięcie od −100% do 0 w 50 s, ruch liniowy, czyli 36 px na sekundę. Krycie pozostałych zdjęć 10%, krycie plakietek od 0 do 100%, oba 0,3 s, cubic-bezier(.25, .74, .22, .99). Plakietka z imieniem wystaje 10 px w lewo u góry, z rolą 8 px w prawo na dole."
+ },
+ {
+  "nr": 13,
+  "klip": "13-karta-na-kuli",
+  "nazwa": "Ekran toczący się po wielkiej kuli",
+  "komponent": "karta-na-kuli",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Ilustracje i ikony",
+   "Przewijanie"
+  ],
+  "co": "Duży podgląd strony wjeżdża od dołu przed napis Connectory, przechylony prawą stroną w dół. Przy przewijaniu jego pochylenie i skrót zmieniają się tak, jakby toczył się po bardzo dużej kuli, i na końcu prawa krawędź jest wyraźnie dłuższa niż lewa. Ruch myszy lekko zmienia kąt patrzenia.",
+  "jak": "Scena three.js z jedną płaszczyzną ułożoną w shaderze na powierzchni kuli. Przewijanie przesuwa ją po tej powierzchni i jednocześnie podnosi. Kula jest tak duża, że na ekranie widać głównie zmianę pochylenia, a samo wygięcie jest ledwo zauważalne. Kamera krąży za myszą.",
+  "parametry": "Karta o proporcjach 1 : 0,534, siatka 30 × 30, kula o promieniu 6,3, przesunięcie −5,4 rad. Na drodze od jednej wysokości okna pod górną krawędzią do jednej nad nią postęp idzie od −0,75 do 0,75 (razy 0,87 rad), a wysokość od 4,4 do −11,6 jednostki. Skala 4, obrót (0,24; 1,95; −0,04) rad. Kamera: kąt 28°, orbita o promieniu 18, wychylenie do ±0,2 rad za myszą."
+ },
+ {
+  "nr": 14,
+  "klip": "14-zdjecia-za-kursorem",
+  "nazwa": "Zdjęcia sypią się za kursorem",
+  "komponent": "zdjecia-za-kursorem",
+  "wyrozniony": 4,
+  "pasuje": [
+   "Tło i kursor",
+   "Hero"
+  ],
+  "co": "Na wielkim słowie JOIN leżą trzy zdjęcia twórców. Kursor prowadzony po słowie zostawia za sobą kolejne portrety: najnowszy jest największy, dwa poprzednie wyraźnie mniejsze, a starsze kurczą się i gasną. Pół sekundy po odejściu kursora trzy następne zdjęcia pojawiają się w stałych miejscach.",
+  "jak": "Skrypt mierzy drogę kursora i co określony odcinek stawia w jego miejscu następne zdjęcie z zamkniętej listy. Zdjęcia się nie przesuwają: zmienia się tylko ich kolejność, a skala i krycie przechodzą płynnie w CSS. Po wyjściu kursora ta sama funkcja kładzie trzy zdjęcia na zapisanych pozycjach.",
+  "parametry": "18 zdjęć po ok. 158 px, nowe co 80 px drogi. Skale trzech ostatnich: 1, 0,636 i 0,545, pozostałe gasną do skali 0,4545 i krycia 0. Przejście 0,4 s, ease. Przy szybkim ruchu na ekranie widać naraz nawet 5 zdjęć, bo stare jeszcze gasną. Powrót: 500 ms po wyjściu kursora, trzy zdjęcia co 60 ms. Na ekranie dotykowym (według kodu) trzy zdjęcia leżą nieruchomo."
+ },
+ {
+  "nr": 15,
+  "klip": "15-przycisk-dokuje",
+  "nazwa": "Przypięty przycisk dokuje na końcu strony",
+  "komponent": "przycisk-dokuje",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Przyciski",
+   "Przewijanie"
+  ],
+  "co": "Czarny przycisk Join przez całą stronę stoi w prawym dolnym rogu, a sekcje przejeżdżają pod nim. W ostatniej sekcji czeka na niego miejsce obok rysunkowej strzałki. Gdy ono podjedzie na wysokość przycisku, przycisk rusza w górę razem z nim i zostaje nad stopką. Przy przewijaniu w górę wraca do rogu.",
+  "jak": "Przycisk jest przypięty do okna, a w ostatniej sekcji leży jego niewidoczny odpowiednik tej samej wielkości. Skrypt porównuje wysokość obu miejsc: dopóki odpowiednik jest niżej, przycisk stoi, a potem dostaje przesunięcie równe różnicy. W chwili zetknięcia przycisk przypięty znika, a pokazuje się ten z sekcji, więc zamiany nie widać.",
+  "parametry": "Przycisk 217 × 80 px, 20 px od prawej i dolnej krawędzi. Przesunięcie w górę zmierzone na nagraniu: od 0 do 113 px, dokładnie tyle, ile przejechała strona, bez wygładzania własnego (płynność daje samo przewijanie Lenis). Przy wejściu strony, według kodu, wjeżdża od translateY(500%) w 1,5 s, cubic-bezier(.55, 0, .1, 1)."
+ }
+]

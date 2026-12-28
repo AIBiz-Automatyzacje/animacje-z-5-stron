@@ -1,0 +1,176 @@
+{
+ "nazwa": "activetheory.net",
+ "url": "https://activetheory.net/",
+ "opis": "Studio z Los Angeles, Nowego Jorku i Amsterdamu, które robi strony, gry i instalacje w 3D. Cała strona to jedna przewijana scena ze szkłem, cząsteczkami i filmami z projektów.",
+ "technologie_opis": "Jedno płótno WebGL na cały ekran rysuje scenę, menu i napisy. HTML niesie tylko baner cookies, odtwarzacz muzyki, menu kategorii, pole czatu i niewidoczne linki dla wyszukiwarek.",
+ "technologie": [
+  {
+   "nazwa": "Hydra",
+   "etykieta": "własny silnik",
+   "opis": "Silnik 3D studia: scena, kamera, przejścia, animacje i bloom bez three.js."
+  },
+  {
+   "nazwa": "WebGL 2 i GLSL",
+   "etykieta": "334 shadery",
+   "opis": "167 programów na kartę graficzną, w tym 78 różnych: szkło, ciecz, cząsteczki, napisy, flary, woda."
+  },
+  {
+   "nazwa": "Cząsteczki na karcie graficznej",
+   "etykieta": "do 262 144 na warstwę",
+   "opis": "Kwiaty, pył i smuga za kursorem liczone w teksturach, odpychane przez ciecz spod kursora."
+  },
+  {
+   "nazwa": "Napisy MSDF",
+   "etykieta": "86 programów napisów",
+   "opis": "Litery rysowane w scenie z mapy odległości, z pikselowym wejściem i animacją litera po literze."
+  },
+  {
+   "nazwa": "CSS-in-JS (goober)",
+   "etykieta": "nakładki HTML",
+   "opis": "Baner cookies, odtwarzacz, menu kategorii i czat z przejściami CSS."
+  },
+  {
+   "nazwa": "Przewijanie natywne",
+   "etykieta": "20 079 px",
+   "opis": "Ukryty div z przewijaniem steruje kamerą. Podstrony projektów i kontakt bez przeładowania."
+  }
+ ],
+ "mapa": [
+  {
+   "nazwa": "Ładowanie",
+   "klatka": "mapa/k1.jpg",
+   "punkty": [
+    {
+     "nr": 1,
+     "x": 57,
+     "y": 40
+    }
+   ]
+  },
+  {
+   "nazwa": "Ekran startowy",
+   "klatka": "mapa/k2.jpg",
+   "punkty": [
+    {
+     "nr": 2,
+     "x": 43,
+     "y": 43
+    },
+    {
+     "nr": 3,
+     "x": 57,
+     "y": 58
+    },
+    {
+     "nr": 4,
+     "x": 22,
+     "y": 64
+    },
+    {
+     "nr": 5,
+     "x": 83,
+     "y": 14
+    },
+    {
+     "nr": 7,
+     "x": 79,
+     "y": 89
+    }
+   ]
+  },
+  {
+   "nazwa": "Przewijanie w dół",
+   "klatka": "mapa/k3.jpg",
+   "punkty": [
+    {
+     "nr": 6,
+     "x": 86,
+     "y": 15
+    },
+    {
+     "nr": 9,
+     "x": 22,
+     "y": 30
+    },
+    {
+     "nr": 8,
+     "x": 60,
+     "y": 76
+    },
+    {
+     "nr": 12,
+     "x": 18,
+     "y": 84
+    }
+   ]
+  },
+  {
+   "nazwa": "Lista projektów",
+   "klatka": "mapa/k4.jpg",
+   "punkty": [
+    {
+     "nr": 10,
+     "x": 47,
+     "y": 10
+    },
+    {
+     "nr": 13,
+     "x": 62,
+     "y": 38
+    },
+    {
+     "nr": 11,
+     "x": 76,
+     "y": 66
+    },
+    {
+     "nr": 14,
+     "x": 22,
+     "y": 66
+    },
+    {
+     "nr": 16,
+     "x": 22,
+     "y": 84
+    },
+    {
+     "nr": 15,
+     "x": 88,
+     "y": 22
+    }
+   ]
+  },
+  {
+   "nazwa": "Otwarty projekt",
+   "klatka": "mapa/k5.jpg",
+   "punkty": [
+    {
+     "nr": 17,
+     "x": 50,
+     "y": 56
+    },
+    {
+     "nr": 18,
+     "x": 50,
+     "y": 10
+    }
+   ]
+  },
+  {
+   "nazwa": "Kontakt",
+   "klatka": "mapa/k6.jpg",
+   "punkty": [
+    {
+     "nr": 19,
+     "x": 20,
+     "y": 22
+    },
+    {
+     "nr": 20,
+     "x": 50,
+     "y": 38
+    }
+   ]
+  }
+ ]
+}

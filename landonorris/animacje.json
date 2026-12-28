@@ -1,0 +1,305 @@
+[
+  {
+    "nr": 1,
+    "klip": "01-odslona-ciecza",
+    "nazwa": "Drugi obraz odsłaniany cieczą pod kursorem",
+    "komponent": "odslona-ciecza",
+    "wyrozniony": 1,
+    "pasuje": [
+      "Hero",
+      "Tło i kursor"
+    ],
+    "co": "Ruch myszy po portrecie odsłania założony kask, tylko w miejscu, przez które przeszedł kursor. Plama ma ostre brzegi, rozciąga się i zawija jak płyn, a po zatrzymaniu myszy znika w około sekundę. Gdy nikt nie rusza myszą, strona sama prowadzi niewidzialny kursor po twarzy. Wokół głowy co chwilę przesuwa się z góry na dół ledwie widoczna siatka kasku.",
+    "jak": "Karta graficzna liczy małą symulację cieczy, w którą kursor wpycha prędkość. Miejsca, gdzie ciecz płynie dość szybko, stają się maską bez półcieni i w nich zamiast portretu widać obraz drugiej sceny. Portret to płaskie zdjęcie lekko wypchnięte mapą głębi, a kask to osobny model 3D, i oba obracają się za myszą.",
+    "parametry": "Symulacja w jednej dziesiątej rozdzielczości okna (144 na 90), 4 powtórzenia ciśnienia, tłumienie 0,96 na krok, krok 0,014, siła myszy 50, pędzel o promieniu ok. 118 px. Próg maski 0,1. Obrót głowy do 0,075 radiana, wygładzanie 0,025. Sam z siebie rusza po 2,5 s, przejazd trwa 2,5 s. Kolory w shaderze: tło #F8F8F3, linie #CBCBB9, plama na tle #E8E8DF i #CFD2C5. Na ekranie wychodzą jaśniejsze: tło #FCFDF8, plama #F5F6F0 i #E9EAE4."
+  },
+  {
+    "nr": 2,
+    "klip": "02-przejscie-przez-znak",
+    "nazwa": "Wejście i przejście przez rosnący znak",
+    "komponent": "przejscie-przez-znak",
+    "wyrozniony": 6,
+    "pasuje": [
+      "Wejście strony",
+      "Przejścia"
+    ],
+    "co": "Na limonkowym ekranie mały znak rysuje się i ściera kreska po kresce. Potem staje się oknem, przez które widać stronę, i rośnie, aż limonka zniknie za krawędziami. Przy zmianie podstrony dzieje się to samo w obie strony: limonkowy znak wyrasta ze środka starej strony i zalewa ekran, a nowa pokazuje się przez wycięty znak.",
+    "jak": "W oryginale to rysunek z programu Rive rozciągnięty na cały ekran, z trzema stanami: czekanie, zakrywanie i odkrywanie. Ten sam ruch da się zbudować z kształtu wektorowego: raz jest on pełną figurą, a raz dziurą w kolorowej zasłonie.",
+    "parametry": "Limonka #D2FF00, znak #282C20. Zakrywanie ok. 0,4 s, odkrywanie ok. 0,35 s, nowa strona wstawiana po 1 s. Jeden obieg rysowania i ścierania znaku ok. 0,93 s. Czasy zakrywania, odkrywania i rysowania odczytane z klatek, więc przybliżone."
+  },
+  {
+    "nr": 3,
+    "klip": "03-warstwice-w-tle",
+    "nazwa": "Warstwice w tle zmieniające kolor",
+    "komponent": "warstwice-w-tle",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Tło i kursor",
+      "Przewijanie"
+    ],
+    "co": "Pod całą stroną leżą cienkie linie podobne do poziomic na mapie, które powoli płyną i zmieniają kształt. Przy przewijaniu tło przechodzi z ciemnej zieleni w złamaną biel, a linie razem z nim.",
+    "jak": "Shader liczy łagodny szum, dzieli go na trzy powtarzające się poziomy i rysuje kreskę tam, gdzie dwa sąsiednie piksele należą do różnych poziomów. Kolory są mieszane według postępu przewijania. Na nagraniu treść strony została ukryta, żeby było widać samo tło.",
+    "parametry": "Skala szumu 1, prędkość 0,1, zniekształcenie 0,5, 3 poziomy, linia 1 px w shaderze, na ekranie ok. 2 px. Kolory: #282C20 z linią #363B25, dalej #F4F4ED z linią #D4D7CA, na końcu linie znikają w #F4F4ED. Szybki ruch myszy lekko rozpycha linie."
+  },
+  {
+    "nr": 4,
+    "klip": "04-portret-w-kadr",
+    "nazwa": "Pełny ekran maleje do kadru na tle biegnących napisów",
+    "komponent": "portret-w-kadr",
+    "wyrozniony": 3,
+    "pasuje": [
+      "Hero",
+      "Przewijanie"
+    ],
+    "co": "Przy przewijaniu portret z pierwszego ekranu maleje do małego kadru na środku i traci kolory. Za nim odsłaniają się dwa wielkie wiersze tekstu, które biegną w przeciwne strony i przyspieszają razem z przewijaniem.",
+    "jak": "Postęp przewijania na długości jednej wysokości okna zmienia rozmiar kadru od całego okna do pustej ramki w układzie strony. Obraz w środku lekko się przy tym przybliża, więc postać maleje wolniej niż kadr. W tym czasie obraz przechodzi w szarość zabarwioną zielenią. Napisy to dwie kopie każdego wiersza, przesuwane w każdej klatce i zawracane po przejściu jednej szerokości.",
+    "parametry": "Droga: 1 wysokość okna, krzywa power1.inOut, przybliżenie obrazu względem kadru do ok. 1,5 raza. Filtr: szarość, kontrast 0,8, jasność 0,75, barwa #50593F nałożona trybem ostrego światła. Prędkość napisów: stała plus prędkość przewijania razy 0,001. Kolory napisów #B2C73A i #DDE1D2."
+  },
+  {
+    "nr": 5,
+    "klip": "05-pismo-odreczne",
+    "nazwa": "Odręczne pismo rysowane pociągnięciami",
+    "komponent": "pismo-odreczne",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Napisy",
+      "Przewijanie"
+    ],
+    "co": "Wielki limonkowy podpis rysuje się pociągnięcie po pociągnięciu w miarę przewijania i cofa się, gdy przewijasz w górę. W innych miejscach takie samo pismo pędzlem pisze się samo, gdy sekcja pojawi się na ekranie.",
+    "jak": "W oryginale to rysunki z programu Rive, w których postęp od 0 do 1000 odsłania kolejne pociągnięcia. To samo daje zestaw ścieżek wektorowych odsłanianych jedna po drugiej szeroką maską, dzięki czemu kreska ma zmienną grubość jak od pędzla.",
+    "parametry": "Kolor #D2FF00. Wersja z przewijaniem: od chwili, gdy sekcja dojdzie do środka okna, do 80% wysokości okna, z dogonieniem 0,5 s. Wersja samodzielna: start na środku okna, całość ok. 1,7 s (z klatek, w przybliżeniu)."
+  },
+  {
+    "nr": 6,
+    "klip": "06-wiersze-spod-paska",
+    "nazwa": "Wiersze odsłaniane spod kolorowego paska",
+    "komponent": "wiersze-spod-paska",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Napisy",
+      "Karty i listy"
+    ],
+    "co": "Każdy wiersz tekstu najpierw zakrywa się pełnym kolorowym paskiem, który wyjeżdża od lewej, a potem pasek zjeżdża w prawo i zostawia gotowy napis. Kolejne wiersze ruszają z małym opóźnieniem, więc powstają schodki. Tak samo wchodzą całe rzędy tabel.",
+    "jak": "Wiersz jest przycięty do zera i odsłaniany od lewej, a na nim leży pasek w kolorze akcentu. W połowie odsłaniania pasek zaczyna się zwężać do prawej krawędzi. Skrypt sam dzieli tekst na wiersze i uruchamia ruch raz, gdy blok wejdzie na ekran.",
+    "parametry": "Maska 0,6 s power2.out, pasek 0,6 s power2.inOut z opóźnieniem 0,3 s, kolejny wiersz co 0,15 s (rząd tabeli co 0,05 s). Start, gdy góra bloku dojdzie do 90% wysokości okna. Kolory paska #D2FF00, #B2C73A i #3B3C38, kierunek w prawo albo w lewo."
+  },
+  {
+    "nr": 7,
+    "klip": "07-kolaz-w-poziomie",
+    "nazwa": "Rozrzucony kolaż jadący w bok",
+    "komponent": "kolaz-w-poziomie",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Przewijanie",
+      "Karty i listy"
+    ],
+    "co": "Zwykłe przewijanie w dół przesuwa w bok kolaż zdjęć o różnych rozmiarach, rozrzuconych na różnych wysokościach. Zdjęcia w ramkach suną trochę wolniej niż ramki, podpisy odsłaniają się limonkowym paskiem, a tło w tym czasie jaśnieje.",
+    "jak": "Sekcja jest przypięta do okna, a szeroki rząd przesuwa się o tyle, o ile jest szerszy od ekranu. Ruch zaczyna się, zanim sekcja się przypnie, więc kolaż wjeżdża po skosie. Każde zdjęcie jest dodatkowo przesuwane wewnątrz swojej ramki.",
+    "parametry": "Wysokość sekcji równa szerokości toru minus szerokość okna, dogonienie 1 s, wolne miejsce na początku 75% szerokości okna, przesunięcie zdjęcia w ramce od 0 do 4 rem (53 px). Tło od #282C20 do #F4F4ED. Poniżej 992 px układ jest zwykły, pionowy."
+  },
+  {
+    "nr": 8,
+    "klip": "08-dwa-profile",
+    "nazwa": "Dwa obrazy zjeżdżające się z boków",
+    "komponent": "dwa-profile",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Przewijanie",
+      "Hero"
+    ],
+    "co": "Dwa duże wycięte obrazy wjeżdżają z lewej i z prawej krawędzi i zatrzymują się naprzeciw siebie. Między nimi zbliżają się do siebie dwie kolumny tekstu, każda z własnym przyciskiem. Potem sekcja stoi w miejscu, a następna najeżdża na nią od dołu.",
+    "jak": "Postęp przewijania sekcji przesuwa obrazy od mocnego odsunięcia do zera, a teksty od mniejszego. Obrazy hamują pod koniec, teksty jadą równo i kończą wcześniej. Gotowa sekcja jest przypięta do okna, dopóki nie przykryje jej kolejna.",
+    "parametry": "Obrazy od 20 rem (267 px) do 0, krzywa power2.out, cały przejazd sekcji. Teksty od 5 rem (67 px) do 0, liniowo, koniec przy 60% wysokości okna."
+  },
+  {
+    "nr": 9,
+    "klip": "09-siatka-z-elipsa",
+    "nazwa": "Siatka kafli z odsłoną łukiem",
+    "komponent": "siatka-z-elipsa",
+    "wyrozniony": 9,
+    "pasuje": [
+      "Karty i listy",
+      "Przewijanie"
+    ],
+    "co": "Co druga kolumna siatki stoi wyraźnie niżej i przy przewijaniu powoli wyrównuje się z sąsiednimi. Po najechaniu na kafel z góry spływa po łuku duże zdjęcie, ramka zapala się na limonkowo, a przedmiot lekko rośnie.",
+    "jak": "Druga i czwarta kolumna startują niżej niż pierwsza i trzecia, a różnica maleje do zera z postępem przewijania. Zdjęcie leży na kaflu przycięte elipsą o zerowej wysokości, a najechanie rozciąga ją poza kafel. Kształt kafla ze ściętym rogiem robi maska.",
+    "parametry": "Różnica między sąsiednimi kolumnami od 20 rem (267 px) do zera, zmierzona na klatkach. Najazd 0,75 s, cubic-bezier(0,65, 0,05, 0, 1), elipsa od 100% na 0% do 100% na 120% zaczepiona u góry, zdjęcie od skali 1,05 do 1, przedmiot do 1,1. Tło #111112, ramka #D2FF00."
+  },
+  {
+    "nr": 10,
+    "klip": "10-krawedz-luk",
+    "nazwa": "Dolna krawędź sekcji wyginająca się w łuk",
+    "komponent": "krawedz-luk",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Przewijanie",
+      "Przejścia"
+    ],
+    "co": "Ciemna sekcja kończy się krawędzią, która przy przewijaniu wybrzusza się coraz mocniej w dół, jak dolny brzeg osłony kasku, i zachodzi łukiem na jasną sekcję pod spodem.",
+    "jak": "Na początku następnej sekcji leży pas w kolorze poprzedniej, przycięty elipsą zaczepioną u góry. Przewijanie zwiększa jej wysokość od zera do pełnej.",
+    "parametry": "Pas ma 8 rem (107 px) wysokości, elipsa 70% szerokości, wysokość od 0% do 100%, liniowo z przewijaniem, od wejścia pasa na dół okna do połowy okna. Kolor #111112."
+  },
+  {
+    "nr": 11,
+    "klip": "11-naglowek-z-luku",
+    "nazwa": "Nagłówek wyłaniający się spod łuku",
+    "komponent": "naglowek-z-luku",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Napisy"
+    ],
+    "co": "Duży nagłówek odsłania się od góry, a granica odsłaniania jest wygięta, więc środkowe litery widać wcześniej niż skrajne. Litery w tym czasie zjeżdżają na swoje miejsce, a kolejne wiersze ruszają po sobie.",
+    "jak": "Każdy wiersz jest przycięty elipsą, która rośnie z małej i płaskiej do większej niż wiersz. Litery startują nieco wyżej i opadają falą od środka na boki.",
+    "parametry": "Elipsa od 20% na 0% do 100% na 120%, zaczepiona u góry na środku, 1,5 s, power2.inOut, wiersz co 0,15 s. Litery od minus 40% wysokości, rozłożenie 0,015 s razy liczba liter, od środka. Start przy 95% wysokości okna."
+  },
+  {
+    "nr": 12,
+    "klip": "12-wachlarz-kart",
+    "nazwa": "Wachlarz kart z rozpychaniem",
+    "komponent": "wachlarz-kart",
+    "wyrozniony": 5,
+    "pasuje": [
+      "Karty i listy"
+    ],
+    "co": "Stos siedmiu kart wjeżdża od dołu i rozkłada się w wachlarz ze sprężystym odbiciem. Karta pod kursorem unosi się, a sąsiednie odsuwają się na boki, najmocniej te najbliższe.",
+    "jak": "Każda karta ma zapisane miejsce w wachlarzu: przesunięcie, obrót i skalę. Najechanie wylicza nowe miejsca z odległości od wskazanej karty i wszystkie jadą tam na wspólnej sprężystej krzywej.",
+    "parametry": "Siedem kart, obrót od minus 21 do 21 stopni co 7, skala od 0,776 do 1, przesunięcia 11, 22 i 30 rem. Wjazd 0,8 s, rozłożenie 1,2 s, najazd 0,5 s, krzywa elastic.out(1, 0,75). Karta wskazana: 2,5 rem w górę i skala razy 1,08, sąsiedzi do 11,2 rem w bok i 1,5 stopnia obrotu. Karta 20 na 35 rem, róg 3,3 rem."
+  },
+  {
+    "nr": 13,
+    "klip": "13-menu-z-elipsy",
+    "nazwa": "Menu opadające łukiem",
+    "komponent": "menu-z-elipsy",
+    "wyrozniony": 8,
+    "pasuje": [
+      "Menu"
+    ],
+    "co": "Ciemne menu na cały ekran opada z góry wygiętą krawędzią. Zdjęcia, pozycje i drobne odnośniki wchodzą po kolei, każde na swój sposób. Najechanie na pozycję koloruje odpowiadające jej zdjęcie, a dwie kolumny zdjęć przesuwają się za myszą w przeciwne strony.",
+    "jak": "Jedna oś czasu odsłania tło, zdjęcia i pozycje rosnącymi elipsami, a drobne odnośniki spod kolorowych pasków. Zamknięcie to ta sama oś puszczona wstecz, szybciej. Zdjęcia mają kolorową kopię nad wersją przygaszoną trybami mieszania.",
+    "parametry": "Tło 0,8 s, zdjęcia 0,8 s co 0,06 s, pozycje 0,6 s co 0,08 s z lekkim odbiciem, zamykanie 1,5 raza szybciej. Elipsa od 120% na 0% do 120% na 100% z punktem 50% 20%. Kolumny do 6 rem w górę i w dół, 2 s, power2.out. Tło #282C20. W wąskim oknie zdjęć nie ma, zostają wyśrodkowane pozycje."
+  },
+  {
+    "nr": 14,
+    "klip": "14-przycisk-litery-strzalka",
+    "nazwa": "Przycisk z podmianą liter i rysowaną strzałką",
+    "komponent": null,
+    "wyrozniony": 0,
+    "pasuje": [
+      "Przyciski"
+    ],
+    "co": "Po najechaniu litery napisu po kolei uciekają w górę, a od dołu wjeżdża ich kopia. Strzałka obok ściera się od ogona i rysuje na nowo. Po zjechaniu litery wracają tą samą drogą.",
+    "jak": "Napis ma drugą kopię tuż pod spodem i jest pocięty na litery z rosnącym opóźnieniem. Strzałka to osobny mały rysunek Rive, a rysowanie kreską na najazd daje „szkic-po-najechaniu” z raportu Dropbox Brand.",
+    "parametry": "Przesunięcie o 100% wysokości, 0,6 s, litera co 0,02 s, power3.out. Przycisk #D2FF00, napis #282C20, róg 0,54 rem, wysokość 3 rem. Tak samo działają odnośniki w stopce i pozycje menu."
+  },
+  {
+    "nr": 15,
+    "klip": "15-stopka-z-tasma",
+    "nazwa": "Stopka z taśmą logotypów",
+    "komponent": null,
+    "wyrozniony": 0,
+    "pasuje": [
+      "Karty i listy",
+      "Przewijanie"
+    ],
+    "co": "Na końcu strony wjeżdża ciemna karta o wyciętym kształcie na tle limonkowej poświaty. Za postacią w środku przesuwa się w bok niekończący się rząd logotypów.",
+    "jak": "Rząd logotypów jest powielony i przesuwany o długość jednej kopii. W oryginale kierunek zmienia się razem z kierunkiem przewijania. Kształt karty daje maska z pliku graficznego.",
+    "parametry": "Prędkość z ustawień strony 30 i 40 (czas przejazdu rośnie z długością rzędu), dodatkowe przesunięcie z przewijania do 5% i 10% szerokości okna. Karta #282C20 w proporcjach 1688 na 896, poświata #D2FF00."
+  },
+  {
+    "nr": 16,
+    "klip": "16-bryla-po-krzywej",
+    "nazwa": "Bryła 3D lecąca między miejscami na stronie",
+    "komponent": "bryla-po-krzywej",
+    "wyrozniony": 4,
+    "pasuje": [
+      "Hero",
+      "Przewijanie"
+    ],
+    "co": "Wielki kask z nagłówka przy przewijaniu maleje, obraca się i leci łagodnym łukiem przed tekstem, aż trafia w małe miejsce między gałązkami znaku niżej na stronie. Przewijanie w górę cofa cały lot.",
+    "jak": "Na stronie stoją trzy puste ramki, które wyznaczają położenie i rozmiar bryły. Skrypt łączy je dwiema krzywymi, a postęp przewijania przesuwa po nich obraz sceny 3D i zmienia jego wielkość. Osobno prowadzony jest obrót.",
+    "parametry": "Trzy miejsca o boku 880, 368 i 67 px. Obrót wokół osi pionowej od 82 do 720 stopni, pochylenie od 15 do minus 18 i z powrotem do 9 stopni. Kamera 20 stopni z odległości 2. Brzegi obrazu wygaszone na ostatnich 10%. Materiał metaliczny z gładkością 0,05 i odbiciem otoczenia."
+  },
+  {
+    "nr": 17,
+    "klip": "17-kadr-po-krzywej",
+    "nazwa": "Kadr ze zmieniającymi się zdjęciami lecący po łuku",
+    "komponent": "kadr-po-krzywej",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Hero",
+      "Przewijanie"
+    ],
+    "co": "Duże zdjęcie z nagłówka przy przewijaniu maleje i leci po łuku przed tekstem do małego miejsca pod nim. Po drodze co chwilę przeskakuje na kolejne zdjęcie z zestawu.",
+    "jak": "Działa tak samo jak lot bryły: trzy puste ramki i dwie krzywe między nimi. Zdjęcia leżą jedno na drugim, a widoczne jest to, którego numer wynika z postępu przewijania, bez przenikania.",
+    "parametry": "Trzy miejsca o wysokości 800, 333 i 104 px. Zmiana zdjęcia co równą część drogi. Rozmiar zmienia się liniowo w dwóch odcinkach, od góry sekcji do chwili, gdy jej dół dojdzie do środka okna."
+  },
+  {
+    "nr": 18,
+    "klip": "18-tor-ze-swiatla",
+    "nazwa": "Świetlny tor 3D z biegnącym blaskiem",
+    "komponent": "tor-ze-swiatla",
+    "wyrozniony": 2,
+    "pasuje": [
+      "Ilustracje i ikony",
+      "Karty i listy"
+    ],
+    "co": "Na ciemnym tle powoli obraca się świecący tor zbudowany z niskiej ściany o jasnej górnej krawędzi, po której biegną jaśniejsze odcinki. Przyciski zmieniają tor: stary znika kawałkami z obrotem, nowy składa się z kawałków, a dane obok podmieniają się pod kolorowymi paskami. Tor można obracać myszą.",
+    "jak": "Linia toru jest zamieniona na pionową wstęgę, której shader rozjaśnia górny brzeg i puszcza po nim powtarzający się blask. Potem cały obraz dostaje poświatę. Przy zmianie wstęga jest wygaszana w ośmiu odcinkach naraz.",
+    "parametry": "Wysokość ściany 0,1, dwie ściany w odstępie 0,035, kolor #D2FF00, tło #121212. Blask: 5 odcinków, prędkość 1. Zmiana 1 s znikania (expo.in) i 1 s pojawiania (expo.out) z obrotem o 45 stopni. Poświata: siła 1,5, promień 0,5, próg 0,25. Samoczynny obrót 0,2, tylko w poziomie."
+  },
+  {
+    "nr": 19,
+    "klip": "19-podglad-przy-kursorze",
+    "nazwa": "Zdjęcie idące za kursorem",
+    "komponent": "podglad-przy-kursorze",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Karty i listy",
+      "Tło i kursor"
+    ],
+    "co": "Nad listą wyników przy kursorze pojawia się zdjęcie, które za nim podąża i zmienia się z każdym wierszem, a wiersz pod kursorem zapala się na limonkowo. Nad wielką liczbą zdjęcie zmienia się zależnie od tego, jak daleko w prawo jest kursor.",
+    "jak": "Jedna ramka leży nad listą i dogania mysz z opóźnieniem. Przy wejściu odsłania się elipsą od góry, najpierw jako limonkowa plansza, a potem zdjęcie. Wyjście to ten sam ruch wstecz, dwa razy szybciej.",
+    "parametry": "Ramka 20,6 na 24,6 rem, 20 px w prawo i 20 px w górę od kursora, pogoń 0,5 s power2.out. Odsłona 0,8 s, plansza schodzi w 0,6 s z zakładką 0,4 s. Wiersz podświetlony #D2FF00 z napisem #111112."
+  },
+  {
+    "nr": 20,
+    "klip": "20-przemiana-lustrzana",
+    "nazwa": "Przemiana w lustrzaną kulę",
+    "komponent": "przemiana-lustrzana",
+    "wyrozniony": 7,
+    "pasuje": [
+      "Hero",
+      "Ilustracje i ikony"
+    ],
+    "co": "Po wpisaniu na klawiaturze ukrytego słowa portret od góry zamienia się w postać w kasku, a sam kask pokrywa się lustrzanymi kafelkami z kolorowymi odblaskami. W miejscach zwróconych do widza zapalają się gwiazdki światła. Ponowne wpisanie cofa przemianę.",
+    "jak": "Granica przemiany schodzi z góry na dół z lekkim wygięciem, a dla kafelków druga granica idzie w układzie samej bryły. Kafelki biorą kolor z małego obrazka odbić dobieranego według kierunku powierzchni. Błyski to kwadraty z obrazem rozbłysku, widoczne tylko wtedy, gdy kafelek patrzy prosto w kamerę.",
+    "parametry": "Słowo trzeba wpisać bez przerw dłuższych niż 5 s. Kask 1,5 s, kafelki i błyski 2 s, powrót 1 s i 2 s, krzywa expo.inOut. Metaliczność 0,9, szorstkość 0. Błysk zapala się przy zgodności kierunków od 0,9 do 0,95, a wielkość każdego jest losowa od 0,5 do 1."
+  },
+  {
+    "nr": 21,
+    "klip": "21-bryla-w-napisie",
+    "nazwa": "Bryła w napisie do obracania",
+    "komponent": "bryla-w-napisie",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Hero",
+      "Ilustracje i ikony"
+    ],
+    "co": "Na stronie błędu 404 zero zastępuje kask 3D, który sam powoli się kręci między dwiema wielkimi cyframi. Można go złapać i obrócić myszą, a po puszczeniu jeszcze chwilę jedzie rozpędem.",
+    "jak": "Bryła i dwa płaskie znaki są w jednej scenie. Przeciąganie obraca kamerę wokół środka, a znaki zawsze odwracają się przodem do niej, więc wygląda to, jakby kręciła się tylko bryła. Zmiana wzoru idzie granicą z góry na dół w trakcie pełnego obrotu.",
+    "parametry": "Własny obrót ok. 0,25 radiana na sekundę (pełny obrót w ok. 25 s), pochylenie za myszą do 21 stopni w pionie i 10,5 w poziomie. Obrót tylko w poziomie, wygładzanie 0,05. Zmiana wzoru 2 s, expo.inOut, z pełnym obrotem na krzywej back.inOut. Tło #282C20, znaki #D2FF00."
+  },
+  {
+    "nr": 22,
+    "klip": "22-obrys-na-obrotnicy",
+    "nazwa": "Obrys kręcący się na obrotnicy",
+    "komponent": "obrys-na-obrotnicy",
+    "wyrozniony": 0,
+    "pasuje": [
+      "Ilustracje i ikony"
+    ],
+    "co": "Mały obrys trasy obraca się w miejscu przeciwnie do ruchu wskazówek zegara, jakby leżał na talerzu oglądanym z ukosa. Po najechaniu limonkowy kolor obiega całą linię, a po zjechaniu schodzi z niej tą samą drogą.",
+    "jak": "W oryginale to rysunek z programu Rive. Wystarczy obracać punkty obrysu na płasko, a potem spłaszczyć je w pionie, zostawiając stałą grubość kreski. Kolorowa linia to druga kopia obrysu odsłaniana po długości.",
+    "parametry": "Pełny obrót ok. 3,4 s, spłaszczenie ok. 0,45, kreska ok. 1 px przy szerokości 73 px, kolory ciemnoszary i #D2FF00, kolorowa linia ok. 1,6 raza grubsza, obiegnięcie koloru ok. 0,5 s. Wartości ruchu odczytane z klatek, w przybliżeniu."
+  }
+]

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stos kart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;display:flex;flex-direction:column;justify-content:center;gap:3.5vh;padding:0 5vw;box-sizing:border-box}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(18px,3.8vw,42px);line-height:1;margin:0}
+  p{margin:1vh 0 0;color:#6E6A61;font-size:clamp(11px,1.5vw,16px)}
+  .panel{background:#141414;border-radius:14px;height:52vh;display:flex;align-items:center;padding:0 3vw;overflow:hidden}
+  #stos{flex:1}
+  #stos .cst-root{--cst-w:clamp(110px,21vw,250px)}
+  .hint{position:absolute;right:5vw;top:8vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div><h1>Twoje stosy</h1><p>Każdy nowy projekt ląduje na wierzchu.</p></div>
+    <div class="panel"><div id="stos"></div></div>
+  </div>
+  <div class="hint">kliknij pomarańczowy ↓</div>
+  <script src="stos-kart.js"></script>
+  <script>
+    const w = Math.max(110, Math.min(250, innerWidth * 0.21));
+    const stack = cardStack(document.getElementById("stos"), {
+      spacing: w * 0.18,
+      titles: ["Kampania jesień", "Raporty miesięczne", "Materiały zespołu", "Lekcje do nagrania", "Grafiki do postów", "Umowy", "Zasoby marki", "Scenariusze live", "Faktury kosztowe"],
+    });
+    // pokaz sam: karta co 1,4 s, dopóki ktoś nie kliknie
+    let auto = setInterval(() => stack.add(), 1400);
+    setTimeout(() => stack.add(), 500);
+    addEventListener("pointerdown", () => clearInterval(auto), { capture: true, once: true });
+  </script>
+</body>
+</html>

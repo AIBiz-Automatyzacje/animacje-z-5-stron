@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pigułka nawigacji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .wrap{position:absolute;inset:7vh 6vw 13vh}
+  h1{position:absolute;left:0;top:0;margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(14px,2.4vw,26px);letter-spacing:.01em}
+  h1 span{color:#E8590C}
+  .card{position:absolute;inset:clamp(30px,8vh,60px) 0 0 0;background:#141414;border-radius:14px;overflow:hidden}
+  .logo{position:absolute;left:clamp(14px,2.6vw,30px);top:clamp(14px,3vh,28px);color:#FAF8F4;font:500 clamp(9px,1.2vw,13px)/1 "JetBrains Mono",monospace;letter-spacing:.18em}
+  #menu{position:absolute;right:clamp(14px,2.6vw,30px);top:clamp(12px,3vh,26px);color:#F2F2EE;font:500 clamp(10px,1.35vw,15px)/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+  .big{position:absolute;left:clamp(14px,2.6vw,30px);bottom:clamp(12px,3vh,26px);margin:0;color:#FAF8F4;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(22px,5.4vw,62px);line-height:.95;opacity:.92}
+  .big em{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;font-weight:400;color:#E8590C}
+  .hint{position:absolute;right:7vw;bottom:3.5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-3deg)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Menu <span>w pigułce</span></h1>
+    <div class="card">
+      <div class="logo">● STUDIO</div>
+      <nav id="menu"><a href="#prace">Prace</a><a href="#kontakt">Kontakt</a></nav>
+      <p class="big">Robimy<br><em>rzeczy,</em> które świecą</p>
+    </div>
+  </div>
+  <div class="hint">najedź na menu w karcie ↑</div>
+  <script src="nawigacja-pigulka.js"></script>
+  <script>
+    const pill = glowPill(document.getElementById("menu"));
+    document.querySelectorAll("#menu a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+    // zanim ktoś ruszy myszą, menu samo pokazuje najazd na zmianę
+    let user = false, k = 0;
+    addEventListener("pointermove", () => { if (!user) { user = true; pill.highlight(null); } }, { once: true });
+    (function auto() { if (user) return; pill.highlight([0, null, 1, null][k++ % 4]); setTimeout(auto, 1100); })();
+  </script>
+</body>
+</html>

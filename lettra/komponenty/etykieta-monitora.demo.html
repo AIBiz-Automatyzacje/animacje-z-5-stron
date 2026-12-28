@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etykieta monitora</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#030302}
+#pokoj{position:absolute;inset:0;overflow:hidden}
+.uklad{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+#sterta{position:absolute;left:-720px;top:-560px;width:1440px;height:900px;transform-origin:50% 66%}
+#sterta canvas{position:absolute;display:block;pointer-events:none}
+[data-tv]{position:absolute}
+[data-tv-screen]{position:absolute!important;display:block;overflow:hidden;background:#111;cursor:pointer;outline:none}
+[data-tv-screen] canvas:first-child{filter:brightness(1.22)}
+[data-tv-screen] canvas{left:0;top:0;width:100%;height:100%}
+#glowny{position:absolute;overflow:hidden;background:#1b2a33}
+#glowny p{position:absolute;left:14px;top:26px;margin:0;font:400 21px/1.05 "Instrument Serif",serif;color:#dfe3d6;letter-spacing:.005em;text-shadow:0 0 6px rgba(190,220,220,.5)}
+#glowny b{position:absolute;left:14px;top:82px;font:700 12px/1 "JetBrains Mono",monospace;color:#dfe3d6}#glowny b::after{content:"";display:inline-block;width:7px;height:12px;margin-left:5px;background:#dfe3d6;vertical-align:-2px;animation:mig 1.06s steps(1) infinite}@keyframes mig{50%{opacity:0}}
+.mtip-label{font:600 clamp(11px,1.25vw,17px)/1.5 "JetBrains Mono",monospace}
+#rada{position:fixed;left:3vw;bottom:4vh;font:700 clamp(17px,2.6vw,34px)/1 Caveat,cursive;color:#e8590c;text-shadow:0 1px 6px #000;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<div id="pokoj"><div class="uklad" id="uklad"><div id="sterta" data-tv-stack></div></div></div><div id="rada">najedź na mały ekran</div>
+
+<script src="etykieta-monitora.js"></script>
+<script>
+// ---------- malarnia: wspólne narzędzia do malowania scen pokazu (nie są częścią komponentu) ----------
+const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const newCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const mixHex = (a, b, t) => { const A = rgb(a), B = rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
+const rampHex = (list, t) => { t = Math.max(0, Math.min(0.9999, t)) * (list.length - 1); const i = t | 0; return mixHex(list[i], list[i + 1], t - i); };
+
+// jednorazowe malowanie shaderem: wynik jest zwykłym płótnem, kontekst zaraz znika
+const shaderPaint = (w, h, frag, uniforms) => {
+  const out = newCanvas(w, h), c = newCanvas(w, h);
+  const gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const NOISE = `precision highp float; uniform vec2 S; uniform float K;
+  float h1(vec2 p){ p = fract(p * vec2(.1031, .1030) + .137); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+  vec2 h2(vec2 p){ return vec2(h1(p + 3.1), h1(p + 71.7)); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s / .97; }
+  vec2 worley(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y); float d = length(g + h2(i + g) - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return vec2(a, b); }
+  float ss(float a, float b, float x){ return smoothstep(a, b, x); }
+  `;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }"));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, NOISE + frag));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(p, "a"), 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, c.width, c.height);
+  gl.uniform2f(gl.getUniformLocation(p, "S"), c.width, c.height);
+  for (const k in uniforms || {}) { const v = uniforms[k], l = gl.getUniformLocation(p, k); if (typeof v === "number") gl.uniform1f(l, v); else gl.uniform4fv(l, v); }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  out.getContext("2d").drawImage(c, 0, 0);
+  const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
+  return out;
+};
+
+// ---------- liść klonu ----------
+const maplePath = (x, r, seed) => { // środek w (0,0), czubek w górę, promień r
+  const rnd = rng(seed || 1), j = (a) => 1 + (rnd() - 0.5) * a;
+  const lobes = [[-2.05, 0.6, 0.8], [-1.0, 0.93, 1], [0, 1.06, 1.05], [1.0, 0.93, 1], [2.05, 0.6, 0.8]];
+  const pts = [];
+  lobes.forEach(([a, L, w], i) => {
+    L *= j(0.16); a += (rnd() - 0.5) * 0.12;
+    const at = (u, v) => { const X = v * w * j(0.14), Y = -u * L; pts.push([X * Math.cos(a) - Y * Math.sin(a), X * Math.sin(a) + Y * Math.cos(a)]); };
+    at(0.44, -0.17); at(0.58, -0.3); at(0.62, -0.15); at(0.78, -0.17); at(1, 0); at(0.78, 0.17); at(0.62, 0.15); at(0.58, 0.3); at(0.44, 0.17);
+    if (i < 4) { const m = (a + lobes[i + 1][0]) / 2, q = (i === 0 || i === 3 ? 0.27 : 0.34) * j(0.15); pts.push([Math.sin(m) * q, -Math.cos(m) * q]); }
+  });
+  pts.push([0.05, 0.2], [-0.05, 0.2]);
+  x.beginPath();
+  pts.forEach(([a, b], i) => { // lekko wklęsłe boki zębów zamiast prostych
+    const p = pts[(i - 1 + pts.length) % pts.length];
+    if (!i) x.moveTo(a * r, b * r); else x.quadraticCurveTo(((a + p[0]) / 2) * r * 0.965, ((b + p[1]) / 2) * r * 0.965, a * r, b * r);
+  });
+  x.closePath();
+  return lobes;
+};
+// duży liść z dwoma tonami, nerwami i światłem
+const mapleSprite = (r, dark, mid, light, seed) => {
+  const c = newCanvas(r * 2.5, r * 2.7), x = c.getContext("2d"), rnd = rng(seed * 7 + 3);
+  x.translate(r * 1.25, r * 1.32);
+  x.strokeStyle = dark; x.lineCap = "round"; x.lineWidth = r * 0.045;
+  x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(r * 0.02, r * 0.6, r * (0.1 + rnd() * 0.25), r * 1.12); x.stroke();
+  const lobes = maplePath(x, r, seed);
+  x.save(); x.clip();
+  const g = x.createLinearGradient(-r, -r, r * 0.8, r); g.addColorStop(0, light); g.addColorStop(0.45, mid); g.addColorStop(1, dark);
+  x.fillStyle = g; x.fillRect(-r * 2, -r * 2, r * 4, r * 4);
+  for (let i = 0; i < 26; i++) { // plamy farby
+    const a = rnd() * 6.28, d = rnd() * r, R = r * (0.12 + rnd() * 0.3);
+    x.globalAlpha = 0.1 + rnd() * 0.12; x.fillStyle = [dark, mid, light][(rnd() * 3) | 0];
+    x.beginPath(); x.ellipse(Math.cos(a) * d, Math.sin(a) * d, R, R * 0.6, rnd() * 3, 0, 7); x.fill();
+  }
+  lobes.forEach(([a, L]) => { // każdy płat: jedna połówka w cieniu, nerw i odnogi
+    x.save(); x.rotate(a);
+    x.globalAlpha = 0.2; x.fillStyle = dark; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -L * r); x.lineTo(r * 0.3, -L * r * 0.45); x.closePath(); x.fill();
+    x.strokeStyle = dark; x.globalAlpha = 0.55; x.lineWidth = r * 0.026; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -L * r * 0.93); x.stroke();
+    x.lineWidth = r * 0.013; x.globalAlpha = 0.42;
+    for (let k = 1; k < 5; k++) { const y = -L * r * (0.2 + k * 0.15), q = r * (0.24 - k * 0.032); x.beginPath(); x.moveTo(-q, y - q * 0.8); x.lineTo(0, y); x.lineTo(q, y - q * 0.8); x.stroke(); }
+    x.strokeStyle = light; x.globalAlpha = 0.35; x.lineWidth = r * 0.012; x.beginPath(); x.moveTo(-r * 0.018, -r * 0.05); x.lineTo(-r * 0.018, -L * r * 0.9); x.stroke();
+    x.restore();
+  });
+  x.restore();
+  x.globalAlpha = 0.5; x.strokeStyle = dark; x.lineWidth = r * 0.012; maplePath(x, r, seed); x.stroke();
+  return c;
+};
+const MAPLE = [["#5d0a10", "#c4160f", "#f04a1c"], ["#8a1208", "#e2300c", "#ff7a28"], ["#3c0a0c", "#7c1411", "#b52a18"], ["#a04a04", "#ef9310", "#ffd24a"], ["#9a2c04", "#ea5f0e", "#ffa53a"], ["#b98a06", "#f3c01a", "#ffe567"]];
+
+// ---------- skała ----------
+const rock = (x, cx, cy, r, warm, seed) => {
+  const rnd = rng(seed), n = 8, P = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd() * 0.4; const q = r * (0.8 + rnd() * 0.28); P.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.86]); }
+  const m = [cx + r * 0.14, cy + r * 0.12];
+  x.save(); x.shadowColor = "rgba(30,14,4,.55)"; x.shadowBlur = r * 0.3; x.shadowOffsetX = r * 0.12; x.shadowOffsetY = r * 0.16;
+  x.fillStyle = warm ? "#a27c50" : "#77767a"; x.beginPath(); P.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); x.fill(); x.restore();
+  x.save(); x.beginPath(); P.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); x.clip();
+  P.forEach((p, i) => { // ścianki: jaśniejsze od góry z lewej
+    const q = P[(i + 1) % n], ang = Math.atan2((p[1] + q[1]) / 2 - cy, (p[0] + q[0]) / 2 - cx), l = 0.5 - 0.5 * Math.sin(ang + 0.6);
+    x.fillStyle = rampHex(warm ? ["#7a4d26", "#b98d58", "#e6cf9e", "#f6ecc9"] : ["#5a5a60", "#8a888c", "#b5b2b3", "#cfccca"], Math.round(l * 3) / 3 + (rnd() - 0.5) * 0.1);
+    x.beginPath(); x.moveTo(m[0], m[1]); x.lineTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.closePath(); x.fill(); x.strokeStyle = x.fillStyle; x.stroke();
+  });
+  x.fillStyle = warm ? "#f3e6bf" : "#c4c1c0"; x.beginPath(); P.forEach((p, i) => { const X = m[0] - r * 0.1 + (p[0] - m[0]) * 0.68, Y = m[1] - r * 0.2 + (p[1] - m[1]) * 0.62; x[i ? "lineTo" : "moveTo"](X, Y); }); x.closePath(); x.fill();
+  for (let i = 0; i < 60; i++) { x.globalAlpha = 0.07; x.fillStyle = rnd() < 0.5 ? "#fff" : "#2a2018"; x.beginPath(); x.ellipse(cx + (rnd() - 0.5) * 2 * r, cy + (rnd() - 0.5) * 1.8 * r, r * (0.05 + rnd() * 0.16), r * 0.05, rnd() * 3, 0, 7); x.fill(); }
+  x.globalAlpha = 0.5; x.strokeStyle = warm ? "#fff6d8" : "#dcdad8"; x.lineWidth = Math.max(0.8, r * 0.02);
+  for (let i = 0; i < 3; i++) { const p = P[(i + 4) % n]; x.beginPath(); x.moveTo(m[0] - r * 0.1 + (p[0] - m[0]) * 0.68, m[1] - r * 0.2 + (p[1] - m[1]) * 0.62); x.lineTo(p[0], p[1]); x.stroke(); }
+  x.restore();
+};
+// ---------- niebo: gradient, kłębiaste chmury z kul i smugi ----------
+const SKY = `
+uniform vec4 P[110]; uniform float N;
+vec4 clouds(vec2 p){
+  float best = -9.; vec3 nb = vec3(0.); float cov = -9.; float base = 0.;
+  vec2 pw = p + (vec2(fbm(p * 11.), fbm(p * 11. + 4.)) - .5) * .05; float b1 = worley(pw * 15.).x, b2 = worley(pw * 34. + 5.).x, b3 = worley(pw * 80.).x;
+  float bump = (.5 - b1) * .5 + (.5 - b2) * .26 + (.5 - b3) * .13;
+  vec2 w = (vec2(fbm(p * 5.), fbm(p * 5. + 9.)) - .5) * .05;
+  for (int i = 0; i < 110; i++) {
+    if (float(i) >= N) break;
+    vec4 c = P[i]; vec2 d = (p + w - c.xy) / c.z; d.y *= 1. + .35 * step(0., d.y) * 0. + .5 * step(d.y, 0.);
+    float r = length(d) - bump * 1.05;
+    if (r < 1.) { float z = sqrt(1. - clamp(r, 0., 1.) * clamp(r, 0., 1.)) * c.z + c.w * .035; if (z > best) { best = z; nb = vec3(d, sqrt(max(0., 1. - r * r))); base = d.y; } }
+    cov = max(cov, (1. - r) * c.z);
+  }
+  float a = ss(0., .0035, cov);
+  vec2 g = vec2(bump - ((.5 - worley((pw + vec2(.005, 0.)) * 15.).x) * .5 + (.5 - worley((pw + vec2(.005, 0.)) * 34. + 5.).x) * .26), bump - ((.5 - worley((pw + vec2(0., .005)) * 15.).x) * .5 + (.5 - worley((pw + vec2(0., .005)) * 34. + 5.).x) * .26));
+  vec3 n = normalize(vec3(nb.xy * .9 + g * 4.2, nb.z + .25));
+  float l = dot(n, normalize(vec3(-.42, .8, .45))) * .5 + .5 + (fbm(p * 14.) - .5) * .22;
+  vec3 col = mix(vec3(.60, .76, .97), vec3(.80, .86, .97), ss(.32, .42, l));
+  col = mix(col, vec3(.97, .90, .88), ss(.46, .52, l));
+  col = mix(col, vec3(1., .985, .93), ss(.60, .66, l));
+  col = mix(col, vec3(1.), ss(.84, .9, l));
+  col = mix(col, vec3(.62, .84, 1.), .35 * ss(.02, -.3, base) );
+  return vec4(col, a);
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / S; vec2 p = vec2(uv.x * S.x / S.y, uv.y);
+  float t = uv.y + (uv.x - .5) * .1 + (fbm(p * 2.) - .5) * .06;
+  vec3 c = mix(vec3(.62, .90, 1.), vec3(.10, .72, 1.), ss(.05, .34, t));
+  c = mix(c, vec3(.03, .56, 1.), ss(.3, .6, t)); c = mix(c, vec3(.02, .42, .95), ss(.6, 1.05, t));
+  // smugi: wydłużony szum w pasie na ukos
+  vec2 q = mat2(.79, -.61, .61, .79) * (p - vec2(1.15, .62)); // oś pasa w prawo do góry
+  q = vec2(dot(p - vec2(1.05, .6), vec2(.79, .61)), dot(p - vec2(1.05, .6), vec2(-.61, .79)));
+  float n = fbm(vec2(q.x * 3.2, q.y * 26.)) * .62 + fbm(vec2(q.x * 11., q.y * 60.) + 3.) * .38;
+  float band = exp(-pow(q.y / .085, 2.)) * ss(-.75, -.2, q.x) + .75 * exp(-pow((q.y + .30) / .06, 2.)) * ss(-.5, .1, q.x) + .6 * exp(-pow((q.y - .33) / .05, 2.));
+  float st = ss(.60, .66, n + band * .2 - .06) * clamp(band * 1.5, 0., 1.);
+  c = mix(c, vec3(.55, .88, 1.), st * .75); c = mix(c, vec3(.93, .985, 1.), ss(.66, .74, n + band * .2 - .06) * clamp(band * 1.4, 0., 1.) * .9);
+  vec4 k = clouds(p);
+  // drobne oderwane obłoczki
+  float f = ss(.68, .72, fbm(vec2(p.x * 11. + p.y * 5., p.y * 46.) + (fbm(p * 30.) - .5) * .8) + .22 * exp(-pow((uv.y - .3) / .10, 2.)) - .075);
+  c = mix(c, vec3(.96, .985, 1.), f * .85 * ss(.62, .3, uv.y));
+  c = mix(c, k.rgb, k.a);
+  c = mix(c, vec3(.86, .95, 1.), .55 * ss(.16, .0, uv.y));
+  c += (h1(gl_FragCoord.xy) - .5) * .022;
+  gl_FragColor = vec4(c, 1.);
+}`;
+// kłęby: lista [x, y, szerokość, wysokość] w jednostkach wysokości obrazu, y od dołu
+const paintSky = (w, h, masses, seed) => {
+  const rnd = rng(seed || 4), P = [];
+  masses.forEach(([cx, cy, cw, ch, n]) => { for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, top = Math.pow(1 - u * u, 0.7), v = Math.pow(rnd(), 0.8); P.push(cx + u * cw, cy + v * top * ch, (0.3 + 0.7 * rnd()) * ch * (0.5 - 0.3 * v), 1 - v); } });
+  const N = Math.min(110, P.length / 4);
+  const c = shaderPaint(w, h, SKY, { "P[0]": new Float32Array(P.slice(0, 440).concat(Array(Math.max(0, 440 - P.length)).fill(0))), N });
+  if (c) return c;
+  const f = newCanvas(w, h), x = f.getContext("2d"), g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0a6cf2"); g.addColorStop(0.6, "#19a5ff"); g.addColorStop(1, "#dff4ff"); x.fillStyle = g; x.fillRect(0, 0, w, h); return f;
+};
+// ---------- klon na wzgórzu, układ 1440 na 900 ----------
+const TREE_RAMP = ["#2c0711", "#5a0b16", "#8f0f15", "#c1180f", "#e23a0d", "#f4650f", "#fb9320", "#ffbf3e", "#ffdc82"];
+const smallLeaves = (r, k) => { // sylwetki listków w kolejnych odcieniach
+  const S = [];
+  for (let t = 0; t < 18; t++) for (let v = 0; v < 3; v++) {
+    const c = newCanvas(r * 2.3 * k, r * 2.3 * k), x = c.getContext("2d"); x.scale(k, k); x.translate(r * 1.15, r * 1.15);
+    maplePath(x, r, v * 5 + 2); const g = x.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, rampHex(TREE_RAMP, t / 17 + 0.09)); g.addColorStop(0.55, rampHex(TREE_RAMP, t / 17)); g.addColorStop(1, rampHex(TREE_RAMP, t / 17 - 0.1)); x.fillStyle = g; x.fill();
+    x.strokeStyle = rampHex(TREE_RAMP, t / 17 - 0.14); x.globalAlpha = 0.6; x.lineWidth = r * 0.07; [-1, 0, 1].forEach((a) => { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.sin(a) * r * 0.8, -Math.cos(a) * r * 0.8); x.stroke(); });
+    S.push(c);
+  }
+  return S;
+};
+const paintTree = (x, k, ox, oy, s, seed) => { // (ox, oy) podstawa pnia, s skala
+  const rnd = rng(seed || 9), LV = smallLeaves(13, k * s), X = (v) => ox + v * s, Y = (v) => oy + v * s;
+  const leaf = (px, py, tone, size) => {
+    const c = LV[Math.max(0, Math.min(17, Math.round(tone * 17))) * 3 + ((rnd() * 3) | 0)], w = (c.width / k) * size, h = (c.height / k) * size;
+    x.save(); x.translate(X(px), Y(py)); x.rotate((rnd() - 0.5) * 5); x.scale(1, 0.62 + rnd() * 0.38); x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
+  };
+  // kępy: x, y, promień, jasność; od najdalszych
+  const B = [[60, -190, 135, 0.1], [-120, -165, 150, 0.12], [300, -175, 130, 0], [170, -135, 110, 0.02], [-260, -210, 135, 0.3], [-30, -290, 165, 0.3], [230, -240, 120, 0.1], [330, -130, 70, 0], [410, -165, 58, -0.02], [-320, -170, 110, 0.4], [-190, -330, 130, 0.42], [-60, -400, 105, 0.42], [60, -350, 110, 0.32], [-240, -110, 90, 0.2], [-300, -290, 105, 0.55], [150, -300, 85, 0.36], [-140, -240, 120, 0.36], [20, -230, 100, 0.26], [210, -175, 80, 0.12], [-30, -150, 80, 0.16], [-360, -230, 80, 0.6]];
+  const crown = (from, to) => B.slice(from, to).forEach(([bx, by, r, l0]) => {
+    const n = Math.round(r * 2.3);
+    for (let i = 0; i < n; i++) {
+      const f = i / n, a = rnd() * 6.283, d = Math.sqrt(rnd()) * (1.06 - f * 0.34);
+      const ux = Math.cos(a) * d - f * 0.2, uy = Math.sin(a) * d * 0.86 - f * 0.24;
+      const light = -ux * 0.36 - uy * 0.5;
+      leaf(bx + ux * r, by + uy * r, 0.02 + f * 0.3 + light * 0.56 + l0 * 0.68 + (rnd() - 0.5) * 0.16, 0.75 + rnd() * 0.65);
+    }
+  });
+  crown(0, 4);
+  // pień i konary
+  const limb = (pts, w0, w1) => {
+    const L = 40, at = (t) => { const a = 1 - t; return [a * a * a * pts[0] + 3 * a * a * t * pts[2] + 3 * a * t * t * pts[4] + t * t * t * pts[6], a * a * a * pts[1] + 3 * a * a * t * pts[3] + 3 * a * t * t * pts[5] + t * t * t * pts[7]]; };
+    const side = (o) => { const out = []; for (let i = 0; i <= L; i++) { const t = i / L, p = at(t), q = at(Math.min(1, t + 0.01)), e = at(Math.max(0, t - 0.01)), dx = q[0] - e[0], dy = q[1] - e[1], m = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * Math.pow(t, 0.7)) / 2 + (t < 0.18 && w0 > 40 ? (0.18 - t) * 130 : 0); out.push([X(p[0] - (dy / m) * w * o), Y(p[1] + (dx / m) * w * o)]); } return out; };
+    const a = side(1), b = side(-1);
+    x.beginPath(); a.concat(b.slice().reverse()).forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath();
+    x.fillStyle = "#4a3226"; x.fill(); x.save(); x.clip();
+    for (let i = 0; i < 26; i++) { const o = -1 + (i / 25) * 2, l = side(o * 0.98), light = 0.5 - o * 0.5; x.strokeStyle = rampHex(["#24161a", "#4b3327", "#7a5638", "#a87d50"], light * 0.85 + (rnd() - 0.5) * 0.4); x.globalAlpha = 0.6; x.lineWidth = s * (0.8 + rnd() * w0 * 0.05); x.beginPath(); l.forEach((p, q) => x[q ? "lineTo" : "moveTo"](p[0] + (rnd() - 0.5) * 2.4 * s, p[1])); x.stroke(); }
+    x.restore(); x.globalAlpha = 1;
+  };
+  limb([0, 14, -4, -50, 40, -90, 34, -150], 62, 40); limb([30, -90, 10, -140, -60, -130, -80, -200], 34, 10); limb([34, -120, 40, -170, 80, -180, 92, -240], 32, 9); limb([44, -84, 80, -106, 150, -70, 190, -92], 20, 5); limb([30, -130, 20, -180, 10, -200, 6, -250], 24, 8); limb([-26, -160, -60, -170, -110, -150, -150, -176], 14, 4);
+  crown(4, B.length);
+  for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, b = B[(rnd() * B.length) | 0]; leaf(b[0] + Math.cos(a) * b[2] * 1.12, b[1] + Math.sin(a) * b[2], 0.25 + b[3] * 0.8 + (rnd() - 0.5) * 0.3, 0.5 + rnd() * 0.5); }
+};
+// stok pokryty liśćmi: ridge(x) daje y grzbietu
+const paintHill = (x, k, W, H, ridge, seed) => {
+  const rnd = rng(seed || 5);
+  const shape = () => { x.beginPath(); x.moveTo(-5, H + 5); for (let i = 0; i <= 60; i++) x.lineTo((i / 60) * (W + 10) - 5, ridge((i / 60) * W)); x.lineTo(W + 5, H + 5); x.closePath(); };
+  const back = () => { for (let i = 0; i < W * 1.1; i++) { const px = rnd() * W, py = ridge(px) + 5, h = (5 + rnd() * 26) * (0.45 + 0.75 * Math.abs(Math.sin(px * 0.013) * Math.sin(px * 0.041 + 1))); x.strokeStyle = rampHex(["#8a3c0c", "#cf7a16", "#eeb545"], rnd()); x.lineWidth = 0.9 + rnd() * 1.4; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 1, py - h * 0.6, px + (rnd() - 0.25) * 13, py - h); x.stroke(); } };
+  back();
+  shape(); x.save(); x.clip();
+  const g = x.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, "#a8380a"); g.addColorStop(0.5, "#c44f0d"); g.addColorStop(1, "#b0430b"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const LV = smallLeaves(13, k * 2), pal = [3, 4, 4, 5, 5, 6, 7, 2, 1, 8, 9, 10, 9, 8, 11];
+  const n = 7000;
+  for (let i = 0; i < n; i++) {
+    const f = i / n, px = rnd() * W, top = ridge(px), py = top + 3 + Math.pow(f, 1.5) * (H + 30 - top), near = Math.max(0, (py - top) / (H * 0.42)), z = 0.5 + near * 1.5;
+    const tone = pal[(rnd() * pal.length) | 0] + 1, c = LV[tone * 3 + ((rnd() * 3) | 0)], w = 30 * z * (0.7 + rnd() * 0.6);
+    x.globalAlpha = 0.9; x.save(); x.translate(px, py); x.rotate((rnd() - 0.4) * 0.5); x.scale(1, 0.36 + rnd() * 0.14); x.rotate(rnd() * 6.28); x.drawImage(c, -w / 2, -w / 2, w, w); x.restore();
+  }
+  for (let i = 0; i < 60; i++) { const px = rnd() * W, py = ridge(px) + rnd() * H * 0.4, r = 40 + rnd() * 90; const q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, rnd() < 0.5 ? "rgba(90,20,0,.22)" : "rgba(255,170,60,.2)"); q.addColorStop(1, "rgba(200,80,0,0)"); x.globalAlpha = 1; x.save(); x.translate(px, py); x.scale(1.6, 0.4); x.fillStyle = q; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+  x.restore(); x.globalAlpha = 1;
+  return rnd;
+};
+const grassTuft = (x, cx, cy, n, h, rnd) => { for (let i = 0; i < n; i++) { const u = (rnd() - 0.5) * h * 2, q = h * (0.4 + rnd() * 0.7); x.strokeStyle = rampHex(["#7a3408", "#c56c12", "#f0b548"], rnd()); x.lineWidth = 1 + rnd() * h * 0.05; x.beginPath(); x.moveTo(cx + u, cy); x.quadraticCurveTo(cx + u + 1, cy - q * 0.6, cx + u + (rnd() - 0.4) * q * 0.6, cy - q); x.stroke(); } };
+// cała scena: niebo, klon, stok, kamienie; oddaje płótno 1440 na 900 w skali k
+const paintTreeScene = (k, opt) => {
+  const o = Object.assign({ treeX: 345, treeY: 580, treeS: 1, clouds: [[-0.02, 0.62, 0.17, 0.36, 22], [0.12, 0.2, 0.34, 0.26, 20], [0.62, 0.14, 0.26, 0.17, 18], [1.04, 0.06, 0.2, 0.27, 20], [1.5, 0.02, 0.26, 0.33, 28]] }, opt);
+  const W = o.W || 1440, H = o.H || 900, sky = paintSky(W * k, H * k, o.clouds, 4), x = sky.getContext("2d");
+  x.scale(k, k);
+  const ridge = o.ridge || ((v) => { const u = v / 1440; return 602 - 34 * Math.exp(-Math.pow((u - 0.2) / 0.16, 2)) + 262 * Math.pow(Math.max(0, u - 0.2), 1.05) / 0.78 + 5 * Math.sin(u * 23) + 3 * Math.sin(u * 61); });
+  const rnd = paintHill(x, k, W, H, ridge, 5);
+  if (o.rocks !== false) [[95, 628, 60], [425, 668, 46], [706, 718, 50], [835, 814, 44], [430, 835, 62]].forEach(([a, b, r], i) => { x.save(); x.translate(a, b); x.scale(1.15, 0.6); rock(x, 0, 0, r, true, i + 21); x.restore(); grassTuft(x, a - r * 0.6, b + r * 0.5, 14, 15, rnd); grassTuft(x, a + r * 0.75, b + r * 0.45, 12, 18, rnd); });
+  paintTree(x, k, o.treeX, o.treeY, o.treeS, 9);
+  grassTuft(x, o.treeX, o.treeY + 22, 60, 34, rnd);
+  // nieostry pierwszy plan
+  const c = newCanvas(W * k, H * k), y = c.getContext("2d"); y.filter = `blur(${3.2 * k}px)`; y.drawImage(sky, 0, 0); y.filter = "none";
+  y.globalCompositeOperation = "destination-in"; const g = y.createLinearGradient(0, H * k * 0.74, -H * k * 0.12, H * k * 0.98); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000"); y.fillStyle = g; y.fillRect(0, 0, W * k, H * k);
+  x.save(); x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= 40; i++) x.lineTo((i / 40) * W, ridge((i / 40) * W) + 40); x.lineTo(W, H); x.clip(); x.drawImage(c, 0, 0, W, H); x.restore();
+  return sky;
+};
+// liście niesione wiatrem przed sceną
+const windLeaves = (canvas, n, seed) => {
+  const rnd = rng(seed || 3), x = canvas.getContext("2d"), SP = [0, 1, 4, 1, 3].map((m, i) => mapleSprite(46, ...MAPLE[m], i + 2));
+  const L = Array.from({ length: n }, (_, i) => ({ s: SP[i % SP.length], x: rnd(), y: rnd(), z: 0.12 + Math.pow(rnd(), 2.4) * 0.8, a: rnd() * 6, b: rnd() * 6, p: rnd() * 6 }));
+  let W = 1, H = 1, raf = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * d; canvas.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+  new ResizeObserver(size).observe(canvas); size();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const draw = (now) => {
+    const t = still ? 4 : now / 1000; x.clearRect(0, 0, W, H); const u = Math.max(W / 1440, H / 900);
+    L.forEach((l) => { const v = 0.03 + l.z * 0.09, px = (((l.x + t * v * 0.9) % 1.2) - 0.1) * W, py = (((l.y + t * v) % 1.25) - 0.12) * H + Math.sin(t * 1.3 + l.p) * 14 * u, q = l.z * u * 1.15; x.save(); x.translate(px, py); x.rotate(l.a + Math.sin(t * 0.9 + l.p) * 0.9); x.scale(q, q * (0.25 + 0.75 * Math.abs(Math.cos(t * 1.4 + l.b)))); x.drawImage(l.s, -l.s.width / 2, -l.s.height / 2); x.restore(); });
+    if (!still) raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+};
+// ---------- brzeg stawu z góry: woda, piach, liście, kamienie. Środek (0,0) to środek kartki ----------
+const GROUND = `
+uniform float X0, Y0, U;
+float shore(float y){ return -395. + y * .115 + (fbm(vec2(y * .006, 2.)) - .5) * 120. + (fbm(vec2(y * .04, 8.)) - .5) * 16.; }
+void main(){
+  vec2 p = vec2(X0, Y0) + vec2(gl_FragCoord.x, S.y - gl_FragCoord.y) / U; // jednostki jak piksele układu 1440 na 900
+  float d = p.x - shore(p.y);
+  // piach
+  float n = fbm(p * .006), m = fbm(p * .03 + 5.), g = fbm(p * vec2(.09, .16));
+  vec3 sand = mix(vec3(.47, .20, .045), vec3(.80, .43, .12), ss(.25, .75, n * .7 + m * .3));
+  sand *= .84 + .32 * g; sand = mix(sand, vec3(.93, .60, .24), .35 * ss(.62, .8, m)); sand = mix(sand, vec3(.70, .34, .09), .45);
+  float rut = fbm(vec2(d * .05, p.y * .008)); sand *= .96 + .07 * ss(.4, .6, rut);
+  // woda: ciemna zieleń, przy brzegu oliwkowe dno, na wierzchu jasne plamy światła o malowanym brzegu
+  float depth = ss(0., -430., d + (n - .5) * 260.);
+  vec3 bed = mix(vec3(.46, .36, .10), vec3(.045, .30, .17), depth); bed = mix(bed, vec3(.10, .22, .09), .5 * ss(.45, .7, m) * (1. - depth));
+  bed *= .78 + .44 * fbm(p * .018 + 3.);
+  vec2 q = p * .0062 + (vec2(fbm(p * .007), fbm(p * .007 + 6.)) - .5) * 1.7; q += (vec2(vn(p * .06), vn(p * .06 + 4.)) - .5) * .05;
+  vec2 w = worley(q); float e = w.y - w.x;
+  float thr = .055 + .11 * ss(-430., -40., d) + .20 * (fbm(p * .0045 + 11.) - .42);
+  float lit = ss(thr + .012, thr, e);
+  vec3 water = bed * (1. - .28 * ss(thr + .10, thr, e) * (1. - lit));
+  vec3 lite = mix(vec3(.56, .74, .36), vec3(.80, .86, .58), ss(.3, .7, fbm(p * .012 + 20.)));
+  water = mix(water, lite, lit * .93);
+  // brzeg: jasny pas mokrego światła i cień
+  vec3 c = mix(water, sand, ss(-3., 3., d));
+  c = mix(c, vec3(.83, .84, .58), ss(-46., -30., d + (m - .5) * 40.) * ss(5., 0., d) * .9);
+  c *= 1. - .42 * ss(40., 0., d) * ss(-1., 3., d);
+  // cienie gałęzi
+  float sh = ss(.42, .66, fbm(p * vec2(.0042, .0062) + 30.)) ; c *= 1. - .42 * sh; c += vec3(.10, .055, .01) * (1. - sh) * ss(.5, .8, fbm(p * .003 + 50.));
+  c += (h1(gl_FragCoord.xy) - .5) * .035;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const FLOWER = (x, cx, cy, r, a) => { x.save(); x.translate(cx, cy); x.rotate(a); x.shadowColor = "rgba(10,30,10,.5)"; x.shadowBlur = r * 0.3; x.shadowOffsetY = r * 0.2; for (let i = 0; i < 5; i++) { x.save(); x.rotate((i / 5) * 6.283); const g = x.createLinearGradient(0, 0, 0, -r); g.addColorStop(0, "#f0dfae"); g.addColorStop(0.4, "#fffaf0"); g.addColorStop(1, "#fffdf8"); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-r * 0.62, -r * 0.4, -r * 0.42, -r * 1.05, -r * 0.05, -r * 0.92); x.bezierCurveTo(r * 0.42, -r * 1.05, r * 0.62, -r * 0.4, 0, 0); x.fill(); x.restore(); } x.shadowColor = "transparent"; for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? "#e8a21c" : "#c96a12"; x.beginPath(); x.arc(Math.cos(i * 0.7) * r * 0.2, Math.sin(i * 0.7) * r * 0.2, r * 0.055, 0, 7); x.fill(); } x.restore(); };
+// (X0, Y0) lewy górny róg w układzie kartki, W i H w jednostkach układu, k gęstość
+const paintGround = (X0, Y0, W, H, k, opt) => {
+  const o = Object.assign({ paper: [-300, -445, 600, 890] }, opt), rnd = rng(17);
+  let c = shaderPaint(W * k, H * k, GROUND, { X0, Y0, U: k });
+  if (!c) { c = newCanvas(W * k, H * k); const f = c.getContext("2d"); f.fillStyle = "#9c4a14"; f.fillRect(0, 0, c.width, c.height); f.fillStyle = "#12633c"; f.fillRect(0, 0, (-395 - X0) * k, c.height); }
+  const x = c.getContext("2d"); x.scale(k, k); x.translate(-X0, -Y0);
+  const SP = []; MAPLE.forEach((m, i) => { for (let v = 0; v < 3; v++) SP.push(mapleSprite(56 * k, ...m, i * 9 + v + 1)); });
+  const put = (sp, px, py, r, a, lift, dark) => { const s = SP[sp], w = (s.width / k) * (r / 56), h = (s.height / k) * (r / 56); x.save(); x.translate(px, py); x.shadowColor = "rgba(28,8,2,.55)"; x.shadowBlur = lift * k; x.shadowOffsetX = lift * 0.7 * k; x.shadowOffsetY = lift * k; x.rotate(a); x.drawImage(s, -w / 2, -h * 0.49, w, h); if (dark) { x.globalCompositeOperation = "source-atop"; } x.restore(); };
+  const grass = (cx, cy, n, h) => { for (let i = 0; i < n; i++) { const a = -0.5 + rnd() * 1.3, l = h * (0.5 + rnd() * 0.7), bx = cx + (rnd() - 0.5) * h * 0.9, by = cy + (rnd() - 0.5) * h * 0.4; x.strokeStyle = rampHex(["#5a5a14", "#9a9a26", "#e0a83a", "#e2622a"], rnd()); x.lineWidth = 1.2 + rnd() * 2.6; x.lineCap = "round"; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(bx + a * l * 0.3, by - l * 0.6, bx + a * l, by - l * 0.85); x.stroke(); } };
+  // dywan liści gęstnieje w prawo i do góry
+  const N = Math.round((W * H) / 2600);
+  for (let i = 0; i < N; i++) {
+    const px = X0 + rnd() * W, py = Y0 + rnd() * H, dens = (px - 130) / 420 + (-py - 250) / 900 + Math.sin(px * 0.006 + 1) * Math.sin(py * 0.0075) * 0.75;
+    if ((px < 200 && py > -480) || dens < rnd() * 1.5 + 0.1) continue;
+    const far = i / N; put(((far < 0.45 ? [2, 2, 0, 1, 2, 4] : [0, 1, 0, 1, 2, 4, 3, 5])[(rnd() * (far < 0.45 ? 6 : 8)) | 0]) * 3 + ((rnd() * 3) | 0), px, py, 34 + rnd() * 42, rnd() * 6.28, 5 + rnd() * 4);
+  }
+  // własny układ przy kartce
+  [[2, 330, -110, 62, 0.6], [0, 365, 5, 66, -0.5], [1, 440, -40, 70, 0.9], [2, 455, 90, 66, 2.6], [0, 350, 130, 60, 0.2], [3, 640, -20, 62, 0.4], [0, 560, 60, 58, 2], [1, 395, 215, 54, 1.4], [2, 325, 310, 58, 0.1]].forEach(([m, a, b, r, q], i) => put(m * 3 + (i % 3), a, b, r, q, 8));
+  [[-505, -318, 60, 3, 0.35], [-672, -105, 66, 0, -0.5], [-590, 230, 62, 0, 0.3], [-840, -300, 52, 1, 1.2], [-930, 160, 56, 3, 2.4], [-760, 480, 58, 1, 0.7]].forEach(([a, b, r, m, q], i) => put(m * 3 + (i % 3), a, b, r, q, 9));
+  FLOWER(x, -578, -192, 46, 0.3); FLOWER(x, -800, 330, 44, 1); FLOWER(x, -900, -90, 34, 2);
+  [[548, -262, 128, 1], [520, 425, 118, 2], [-478, -405, 34, 3], [120, -640, 110, 4], [-300, -620, 84, 5], [800, 120, 118, 6], [-170, -590, 40, 7], [860, -470, 92, 8], [640, 690, 80, 9]].forEach(([a, b, r, s]) => { rock(x, a, b, r, false, s + 40); });
+  [[690, -300, 46, 95], [740, -130, 50, 100], [650, 380, 46, 92], [700, 470, 50, 100], [430, -560, 60, 90], [930, 240, 60, 100], [-60, -700, 40, 80], [960, -340, 60, 90]].forEach(([a, b, n, h]) => grass(a, b, n, h));
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  return { canvas: c, leaf: (m, v) => SP[m * 3 + v] };
+};
+// ---------- stary papier: plamy, zacieki, cienie, wydarty prawy brzeg ----------
+const PAPER = `
+uniform float U;
+float edge(vec2 p, vec2 s){
+  float l = p.x - 6. - 9. * fbm(vec2(p.y * .012, 1.)) - 3. * vn(vec2(p.y * .15, 3.));
+  float t = p.y - 7. - 10. * fbm(vec2(p.x * .01, 4.)) - 2.5 * vn(vec2(p.x * .2, 6.));
+  float b = s.y - p.y - 8. - 12. * fbm(vec2(p.x * .011, 7.)) - 3. * vn(vec2(p.x * .16, 8.));
+  float r = s.x - p.x - 10. - 78. * fbm(vec2(p.y * .008, 12.)) - 24. * vn(vec2(p.y * .038, 14.)) - 6. * vn(vec2(p.y * .19, 15.)) - 2.5 * vn(vec2(p.y * .6, 16.));
+  return min(min(l, t), min(b, r));
+}
+void main(){
+  vec2 s = S / U, p = vec2(gl_FragCoord.x, S.y - gl_FragCoord.y) / U;
+  float e = edge(p, s), r = s.x - p.x - 10. - 78. * fbm(vec2(p.y * .008, 12.)) - 24. * vn(vec2(p.y * .038, 14.)) - 6. * vn(vec2(p.y * .19, 15.)) - 2.5 * vn(vec2(p.y * .6, 16.));
+  float n = fbm(p * .0085 + 2.), f = fbm(p * vec2(.11, .16)), big = fbm(p * .0045 + 9.);
+  vec3 c = mix(vec3(.90, .80, .60), vec3(.985, .955, .87), ss(.32, .62, big * .55 + n * .45));
+  c *= .965 + .07 * f; c *= .985 + .03 * vn(p * vec2(.9, .25));
+  // zacieki: jaśniejsze środki, ciemniejsza obwódka
+  for (int i = 0; i < 2; i++) {
+    float fi = float(i), v = fbm(p * (.0042 + fi * .004) + 13. * fi + 5.) + (fbm(p * .045) - .5) * .07, h = .56 + fi * .05;
+    c = mix(c, c * vec3(1.02, .93, .74), .42 * ss(h, h + .05, v) * ss(h + .22, h + .05, v));
+    c = mix(c, vec3(.78, .58, .27), .34 * ss(h - .012, h, v) * ss(h + .02, h + .004, v));
+  }
+  float spot = ss(.86, .92, vn(p * .045 + 40.)) * ss(.5, .7, vn(p * .008 + 3.)); c = mix(c, vec3(.76, .53, .20), .5 * spot);
+  c = mix(c, vec3(.80, .60, .32), .55 * ss(34., 0., e)); // brzeg pożółkły
+  c = mix(c, vec3(1., .97, .88), ss(8. + 5. * f, 2., r) * step(r, e + 1.) * .9); // jasny włóknisty rozdarty brzeg
+  float sh = ss(.44, .64, fbm(p * vec2(.0052, .0075) + 31.)); c *= 1. - .17 * sh * vec3(.8, 1., 1.35); // cienie gałęzi
+  c = mix(c, vec3(1., .985, .92), .5 * (1. - sh) * ss(.5, .7, fbm(p * .004 + 61.)));
+  c += (h1(gl_FragCoord.xy) - .5) * .028;
+  gl_FragColor = vec4(c, ss(-.6, .6, e));
+}`;
+const paintPaper = (w, h, k) => {
+  const c = shaderPaint(w * k, h * k, PAPER, { U: k }); if (c) return c;
+  const f = newCanvas(w * k, h * k), x = f.getContext("2d"); x.fillStyle = "#f3e6c8"; x.fillRect(0, 0, f.width, f.height); return f;
+};
+// ---------- staw: ciemna zieleń i siatka światła ----------
+const POND = `
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, S.y - gl_FragCoord.y) / S.y;
+  vec3 c = mix(vec3(.015, .16, .15), vec3(.04, .30, .20), smoothstep(.35, .7, fbm(p * 2.6)));
+  c = mix(c, vec3(.05, .36, .19), .6 * smoothstep(.55, .8, fbm(p * 5. + 9.)));
+  c *= .82 + .36 * fbm(p * 13. + 3.);
+  for (int i = 0; i < 2; i++) { // głębsza, zamazana siatka i ostra na wierzchu
+    float f = float(i); vec2 q = p * (3.1 + 1.2 * f) + (vec2(fbm(p * 3.5 + f * 5.), fbm(p * 3.5 + 6. + f * 5.)) - .5) * 1.5; q += (vec2(vn(p * 34.), vn(p * 34. + 4.)) - .5) * .06;
+    vec2 w = worley(q); float e = w.y - w.x, on = smoothstep(.42, .62, fbm(p * 2.8 + 20. + f * 7.));
+    float thr = (.012 + .05 * f * on) * (.3 + on), l = smoothstep(thr + mix(.07, .010, f), thr, e) * on;
+    c = mix(c, mix(vec3(.07, .42, .25), mix(vec3(.13, .66, .27), vec3(.55, .84, .38), smoothstep(.4, .8, fbm(p * 9.))), f), l * mix(.45, .95, f));
+  }
+  float spots = smoothstep(.80, .86, vn(p * 17. + 40.)); c = mix(c, c * 1.35 + vec3(.0, .03, .02), spots * .5);
+  c *= 1. - .35 * smoothstep(.3, 1.2, distance(p, vec2(.8, .5)));
+  c += (h1(gl_FragCoord.xy) - .5) * .02;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const paintPond = (w, h) => { const c = shaderPaint(w, h, POND); if (c) return c; const f = newCanvas(w, h), x = f.getContext("2d"); x.fillStyle = "#0b4a37"; x.fillRect(0, 0, w, h); return f; };
+// ---------- wielki ząbkowany liść: czubek w dole z prawej, ogonek w górze z lewej ----------
+const BIGLEAF = `
+uniform float SEED, HOT, BEND;
+float prof(float t){ t = clamp(t, 0., 1.); return .435 * pow(max(0., sin(3.14159 * pow(t, .80))), .95) * (1.06 - .12 * t) + .012 * step(.001, t); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / S; uv.y = 1. - uv.y;
+  float t = (uv.y - .13) / .83, mid = .5 + BEND * (t - .5) * (t - .5) * 4. - BEND * .55 + .035 * sin(t * 4. + SEED);
+  float x = (uv.x - mid), side = sign(x), a = abs(x);
+  float W = prof(t) * .98, q0 = t * 11.5 - a * 6.5 + side * .23 + (vn(vec2(t * 7., side * 5. + SEED)) - .5) * .9, lob = fract(q0), saw = pow(lob, .8) * (1. - smoothstep(.86, 1., lob)) * (.55 + .9 * h1(vec2(floor(q0), side + SEED)));
+  float big = fbm(vec2(t * 5. + SEED, side * 3.));
+  float edge = W * (.83 + .15 * saw + .10 * big) + .010 * fract(q0 * 3.) * step(.03, W);
+  float inside = step(0., t) * step(t, 1.);
+  float d = edge - a; float alpha = inside * smoothstep(0., .0035, d);
+  // plamy barw o malowanych brzegach: żółty z jednego boku, przez pomarańcz do głębokiej czerwieni
+  vec2 p = vec2(x, t) * vec2(3.4, 3.9) + SEED * 3.7; vec2 w = vec2(fbm(p * 1.4), fbm(p * 1.4 + 8.)) - .5;
+  float h = fbm(p + w * 1.1) * 1.05 + x * -1.5 + .06 + (fbm(p * 7.) - .5) * .13 - HOT;
+  h += .12 * smoothstep(.10, 0., d) * step(x, 0.) - .16 * smoothstep(.08, 0., d) * step(0., x);
+  vec3 c = vec3(.60, .02, .05);
+  c = mix(c, vec3(.71, .03, .05), smoothstep(.30, .33, h)); c = mix(c, vec3(.88, .10, .04), smoothstep(.46, .49, h));
+  c = mix(c, vec3(.96, .26, .05), smoothstep(.60, .625, h)); c = mix(c, vec3(.98, .47, .06), smoothstep(.72, .745, h));
+  c = mix(c, vec3(1., .66, .10), smoothstep(.87, .90, h));
+  c *= .90 + .22 * fbm(vec2(x * 30., t * 34.) + SEED) ;
+  // nerwy
+  float k = t * 6.2 - (a * 5.6 - a * a * 5.5) + side * .19, v = abs(fract(k) - .5), wide = .030 * (1. - a / max(edge, .001)) + .007;
+  float vein = smoothstep(wide, wide * .25, abs(v - 0.)) * smoothstep(edge, edge * .55, a);
+  c = mix(c, c * vec3(.62, .45, .5), vein * .75);
+  float fold = fract(k); c *= 1. + .07 * (fold - .5) * smoothstep(0., .06, a); // wybrzuszenia między nerwami
+  float tiny = fbm(vec2(x * 90., t * 90.)); c *= .96 + .08 * tiny;
+  float rib = smoothstep(.010 - .006 * t, .002, a); c = mix(c, vec3(.36, .03, .05), rib * .85); c += vec3(.25, .09, .03) * smoothstep(.006, .0, abs(a - .011 + .005 * t)) * step(x, 0.) * .6;
+  // światło z góry z lewej, druga połówka w cieniu
+  c *= x > 0. ? .86 + .12 * smoothstep(.0, .35, a) : 1.05; c += vec3(.10, .05, .0) * smoothstep(.3, .0, abs(x + .16)) * smoothstep(.0, .3, t);
+  c = mix(c, c * .72, smoothstep(.02, 0., d));
+  // ogonek
+  float st = smoothstep(.009, .005, abs(uv.x - (mid + .012 + (t < 0. ? t * .5 : 0.)))) * step(t, .02) * step(-.15, t);
+  c = mix(c, vec3(.42, .05, .06), st * (1. - alpha)); alpha = max(alpha, st);
+  gl_FragColor = vec4(c, alpha);
+}`;
+const bigLeaf = (w, h, seed, hot, bend) => shaderPaint(w, h, BIGLEAF, { SEED: seed, HOT: hot || 0, BEND: bend === undefined ? 0.12 : bend }) || newCanvas(w, h);
+// ---------- ciemny pokój: tapeta z liści, blat, telewizory, lampy. Wszystko w układzie 1440 na 900 ----------
+const WALL = `
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, S.y - gl_FragCoord.y) / S.y * 9.; vec3 c = vec3(.022, .024, .014); float glow = 0.;
+  // światło lampy pada na ścianę szerokim pasem na ukos
+  vec2 q = p / 9.; float band = smoothstep(.40, .02, abs((q.y - .46) + (q.x - 1.0) * .30)) * smoothstep(.35, 1.15, q.x);
+  float lit = .045 + .85 * pow(band, 1.6) + .30 * smoothstep(.42, .0, distance(q, vec2(.42, .60)));
+  for (int i = 0; i < 9; i++) {
+    float f = float(i); vec2 g = p * vec2(1.75, 1.18) + vec2(f * 3.37 + (mod(f, 2.) * .5), f * 1.713); g.x += .3 * sin(floor(g.y) * 2.1 + f);
+    vec2 id = floor(g), u = fract(g) - vec2(.5, .5); float r = h1(id + f * 11.), r2 = h1(id + 40. + f);
+    u.x += (r - .5) * .35; u.x -= (r2 - .5) * .25 * u.y; float sz = .55 + .45 * r2;
+    float yy = (u.y + .46) / (.95 * sz), w = .30 * sz * pow(max(0., sin(3.1416 * pow(clamp(yy, 0., 1.), r > .45 ? .62 : .85))), .8); // kropla czubkiem do góry
+    float fuzz = (vn(g * 34.) - .5) * .05, d = w - abs(u.x) + fuzz; float a = step(0., yy) * step(yy, 1.) * smoothstep(0., .02, d);
+    if (a < .01) continue;
+    float depth = (f + 1.) / 9., rim = smoothstep(.13, .0, d), top = smoothstep(.75, .0, yy);
+    vec3 leaf = mix(vec3(.045, .050, .028), vec3(.185, .185, .115), depth * .75 + .25 * r); leaf = mix(leaf, leaf * vec3(1.25, 1.1, .8), r2 * .6);
+    leaf *= .42 + .75 * top + .55 * rim * (.4 + top); leaf *= .82 + .36 * vn(g * vec2(9., 5.)); leaf *= 1. - .35 * smoothstep(.02, .0, abs(u.x)) * step(yy, .9);
+    c = mix(c * (1. - .55 * a), leaf, a);
+  }
+  c *= lit * 1.5; c = mix(c, c * vec3(1.12, .98, .72), .5); c *= .86 + .28 * vn(gl_FragCoord.xy * .9);
+  c *= 1. - .85 * smoothstep(.62, .0, q.y + q.x * .22); // góra tonie w mroku
+  gl_FragColor = vec4(c, 1.);
+}`;
+const grain = (x, w, h, n, seed, a) => { const r = rng(seed); for (let i = 0; i < n; i++) { x.fillStyle = r() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,240,210,${a * 0.7})`; x.fillRect(r() * w, r() * h, 0.6 + r() * 1.6, 0.6 + r() * 1.2); } };
+const wood = (x, X, Y, W, H, cols, seed, horiz) => { // słoje na zadanym prostokącie (przycięte przez wywołującego)
+  const r = rng(seed), g = horiz ? x.createLinearGradient(X, Y, X + W, Y) : x.createLinearGradient(X, Y, X, Y + H); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g; x.fillRect(X, Y, W, H);
+  const n = Math.round((horiz ? H : W) / 1.3); for (let i = 0; i < n; i++) { const p = r(), l = 0.2 + r() * 0.8, o = r() * (1 - l); x.strokeStyle = r() < 0.6 ? `rgba(20,6,0,${0.05 + r() * 0.16})` : `rgba(255,190,110,${0.03 + r() * 0.09})`; x.lineWidth = 0.4 + r() * 1.7; x.beginPath(); if (horiz) { const y = Y + p * H; x.moveTo(X + o * W, y); x.bezierCurveTo(X + (o + l * 0.3) * W, y + (r() - 0.5) * 3, X + (o + l * 0.7) * W, y + (r() - 0.5) * 3, X + (o + l) * W, y); } else { const q = X + p * W; x.moveTo(q, Y + o * H); x.bezierCurveTo(q + (r() - 0.5) * 3, Y + (o + l * 0.3) * H, q + (r() - 0.5) * 3, Y + (o + l * 0.7) * H, q, Y + (o + l) * H); } x.stroke(); }
+};
+const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+// jeden telewizor: { w, h, top, depth, scr:[x,y,w,h,r], col:[cienie do światła], wood, knobs }
+const paintTv = (o, k) => {
+  const M = 70, c = newCanvas((o.w + M * 2) * k, (o.h + M * 2) * k), x = c.getContext("2d"), r = rng(o.seed), [sx, sy, sw, sh, sr] = o.scr, C = o.col; x.scale(k, k); x.translate(M, M);
+  // cień pod spodem
+  x.save(); x.shadowColor = "#000"; x.shadowBlur = 52 * k; x.shadowOffsetY = 10 * k; x.fillStyle = "#000"; rr(x, 0, 6, o.w, o.h - 4, 16); x.fill(); x.shadowBlur = 22 * k; x.fill(); x.restore();
+  // wierzch i bok (trochę perspektywy)
+  const [bx, by] = o.back || [0, 0], n = Math.round(Math.max(Math.abs(bx), by) * 1.6);
+  for (let i = n; i > 0; i--) { // bryła: kolejne przekroje obudowy cofają się i ciemnieją, wierzch łapie światło, bok tonie w cieniu
+    const t = i / n, s = 1 - t * 0.13, w = o.w * s, h = o.h * s, X = (o.w - w) / 2 + bx * t, Y = (o.h - h) * 0.8 - by * t, g = x.createLinearGradient(0, Y, 0, Y + h), seam = i % 13 === 4 ? 0.45 : 1, dim = (1 - t * 0.55) * seam;
+    g.addColorStop(0, mixHex("#000000", C[2], 0.95 * dim)); g.addColorStop(0.05, mixHex("#000000", C[2], 0.8 * dim)); g.addColorStop(0.11, mixHex("#000000", C[2], 0.62 * dim)); g.addColorStop(0.6, mixHex("#000000", C[2], 0.36 * dim)); g.addColorStop(1, "#050302");
+    x.fillStyle = g; rr(x, X, Y, w, h, (o.r || 18) * s); x.fill();
+  }
+  // front
+  x.save(); rr(x, 0, 0, o.w, o.h, o.r || 18); x.clip();
+  if (o.wood) wood(x, 0, 0, o.w, o.h, [C[3], C[2], C[1], C[0]], o.seed, true); else { const g = x.createLinearGradient(0, 0, o.w * 0.35, o.h); g.addColorStop(0, C[3]); g.addColorStop(0.4, C[2]); g.addColorStop(1, C[0]); x.fillStyle = g; x.fillRect(0, 0, o.w, o.h); }
+  let g = x.createLinearGradient(0, 0, 0, o.h); g.addColorStop(0, "rgba(255,190,110,.26)"); g.addColorStop(0.16, "rgba(255,170,90,.05)"); g.addColorStop(0.7, "rgba(0,0,0,.1)"); g.addColorStop(1, "rgba(0,0,0,.62)"); x.fillStyle = g; x.fillRect(0, 0, o.w, o.h);
+  g = x.createRadialGradient(o.w * (o.light || 0.25), 0, 10, o.w * (o.light || 0.25), 0, o.w); g.addColorStop(0, "rgba(255,205,140,.34)"); g.addColorStop(0.6, "rgba(255,160,80,0)"); x.fillStyle = g; x.fillRect(0, 0, o.w, o.h);
+  grain(x, o.w, o.h, (o.w * o.h) / 16, o.seed + 1, 0.09);
+  x.restore();
+  if (o.shade) { // cień rzucany przez sąsiedni telewizor: [kierunek, zasięg, siła]
+    x.save(); rr(x, 0, 0, o.w, o.h, o.r || 18); x.clip(); o.shade.forEach(([d, q, a]) => { const e = { l: [0, 0, o.w * q, 0], p: [o.w, 0, o.w * (1 - q), 0], d: [0, o.h, 0, o.h * (1 - q)] }[d], s = x.createLinearGradient(...e); s.addColorStop(0, `rgba(0,0,0,${a})`); s.addColorStop(0.45, `rgba(0,0,0,${a * 0.55})`); s.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = s; x.fillRect(0, 0, o.w, o.h); }); x.restore();
+  }
+  // światło na krawędziach
+  x.save(); rr(x, 0.9, 0.9, o.w - 1.8, o.h - 1.8, (o.r || 18) - 1); g = x.createLinearGradient(0, 0, 0, o.h); g.addColorStop(0, "rgba(255,214,160,.85)"); g.addColorStop(0.12, "rgba(255,200,140,.25)"); g.addColorStop(1, "rgba(0,0,0,.7)"); x.strokeStyle = g; x.lineWidth = 2; x.stroke(); x.restore();
+  // zagłębienie wokół ekranu: ścięta ramka w cieniu z góry, jasna z dołu
+  const b = o.bezel || 14;
+  rr(x, sx - b - 5, sy - b - 5, sw + b * 2 + 10, sh + b * 2 + 10, sr + b + 3); g = x.createLinearGradient(0, sy - b - 5, 0, sy + sh + b + 5); g.addColorStop(0, "rgba(0,0,0,.75)"); g.addColorStop(0.7, "rgba(0,0,0,.3)"); g.addColorStop(1, "rgba(255,190,120,.4)"); x.fillStyle = g; x.fill();
+  rr(x, sx - b, sy - b, sw + b * 2, sh + b * 2, sr + b); g = x.createLinearGradient(0, sy - b, 0, sy + sh + b); g.addColorStop(0, "#050807"); g.addColorStop(0.5, "#13211b"); g.addColorStop(1, "#24382c"); x.fillStyle = g; x.fill();
+  x.save(); rr(x, sx - b, sy - b, sw + b * 2, sh + b * 2, sr + b); x.clip(); x.strokeStyle = "rgba(0,0,0,.8)"; x.lineWidth = 12; x.shadowColor = "#000"; x.shadowBlur = 14 * k; rr(x, sx - b - 4, sy - b - 6, sw + b * 2 + 8, sh + b * 2 + 12, sr + b); x.stroke(); x.restore();
+  rr(x, sx - 3, sy - 3, sw + 6, sh + 6, sr + 3); x.strokeStyle = "rgba(120,190,150,.28)"; x.lineWidth = 1.6; x.stroke();
+  // detale pod ekranem
+  const dy = sy + sh + b + 12;
+  if (o.vents) for (let i = 0; i < o.vents; i++) { const q = sx + sw * 0.18 + (i * sw * 0.64) / o.vents; x.fillStyle = "rgba(0,0,0,.8)"; x.fillRect(q, dy - 6, (sw * 0.64) / o.vents - 2.4, 6); x.fillStyle = "rgba(255,190,120,.18)"; x.fillRect(q, dy, (sw * 0.64) / o.vents - 2.4, 1); }
+  (o.details || []).forEach(([kind, a, bb, w, h]) => {
+    if (kind === "knob") { g = x.createRadialGradient(a - w * 0.3, bb - w * 0.35, 1, a, bb, w); g.addColorStop(0, "#d8b98a"); g.addColorStop(0.5, "#6b4a2c"); g.addColorStop(1, "#160d07"); x.fillStyle = "rgba(0,0,0,.6)"; x.beginPath(); x.arc(a + 1.5, bb + 2.5, w + 1.5, 0, 7); x.fill(); x.fillStyle = g; x.beginPath(); x.arc(a, bb, w, 0, 7); x.fill(); x.strokeStyle = "rgba(0,0,0,.7)"; x.lineWidth = 1.6; x.beginPath(); x.moveTo(a, bb); x.lineTo(a + w * 0.6, bb - w * 0.6); x.stroke(); }
+    else if (kind === "slot") { x.fillStyle = "rgba(0,0,0,.72)"; rr(x, a, bb, w, h, 2); x.fill(); x.fillStyle = "rgba(255,200,130,.25)"; x.fillRect(a + 1, bb + h, w - 2, 1); }
+    else if (kind === "plate") { g = x.createLinearGradient(0, bb, 0, bb + h); g.addColorStop(0, h > 20 ? "#8a6238" : C[3]); g.addColorStop(1, h > 20 ? "#4c3018" : C[1]); x.fillStyle = "rgba(0,0,0,.55)"; rr(x, a - 1, bb - 1, w + 3, h + 4, 3); x.fill(); x.fillStyle = g; rr(x, a, bb, w, h, 2.5); x.fill(); if (h > 20) for (let i = 1; i < 7; i++) { x.fillStyle = "rgba(20,8,0,.75)"; x.fillRect(a + 5, bb + (h * i) / 7 - 1.4, w - 10, 2.8); } }
+    else if (kind === "led") { x.fillStyle = "#ffb04a"; x.shadowColor = "#ff8c1a"; x.shadowBlur = 8 * k; x.beginPath(); x.arc(a, bb, w, 0, 7); x.fill(); x.shadowBlur = 0; }
+  });
+  c.margin = M; return c;
+};
+// szkło kineskopu nad obrazem: winieta, linie i odblask
+const glassLayer = (w, h, k) => { const c = newCanvas(w * k, h * k), x = c.getContext("2d"); x.scale(k, k); x.fillStyle = "rgba(0,0,0,.12)"; for (let y = 0; y < h; y += 3) x.fillRect(0, y, w, 1.1); let g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.hypot(w, h) * 0.56); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,6,10,.62)"); x.fillStyle = g; x.fillRect(0, 0, w, h); g = x.createLinearGradient(0, 0, w * 0.55, h * 0.7); g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(0.35, "rgba(255,255,255,.05)"); g.addColorStop(0.36, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); return c; };
+const paintDesk = (k) => { const W = 1900, H = 190, c = newCanvas(W * k, H * k), x = c.getContext("2d"); x.scale(k, k); wood(x, 0, 0, W, 104, ["#120905", "#4a2814", "#8d5226", "#a4622f", "#7a4420", "#3a1d0d"], 31, true); let g = x.createLinearGradient(0, 0, 0, 104); g.addColorStop(0, "rgba(0,0,0,.86)"); g.addColorStop(0.45, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,.02)"); x.fillStyle = g; x.fillRect(0, 0, W, 104); x.fillStyle = "rgba(255,196,130,.5)"; x.fillRect(200, 101, W - 400, 1.6); wood(x, 0, 104, W, 86, ["#0a0503", "#2a1409", "#4a2510", "#3a1b0b", "#120804"], 32, true); g = x.createLinearGradient(0, 104, 0, 190); g.addColorStop(0, "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,.95)"); x.fillStyle = g; x.fillRect(0, 104, W, 86); grain(x, W, 190, 9000, 5, 0.07); return c; };
+const paintLamp = (k, col, flip) => { // lampa kreślarska: podstawa, dwa ramiona, klosz i żarówka
+  const c = newCanvas(280 * k, 330 * k), x = c.getContext("2d"); x.scale(k, k); if (flip) { x.translate(280, 0); x.scale(-1, 1); }
+  const bar = (a, b, d, e, w) => { x.lineCap = "round"; x.strokeStyle = "rgba(0,0,0,.6)"; x.lineWidth = w + 3; x.beginPath(); x.moveTo(a + 2, b + 2); x.lineTo(d + 2, e + 2); x.stroke(); x.strokeStyle = col[1]; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); x.strokeStyle = col[3]; x.lineWidth = w * 0.3; x.beginPath(); x.moveTo(a - w * 0.2, b); x.lineTo(d - w * 0.2, e); x.stroke(); };
+  let g = x.createLinearGradient(0, 292, 0, 322); g.addColorStop(0, col[2]); g.addColorStop(1, col[0]); x.fillStyle = "rgba(0,0,0,.6)"; x.beginPath(); x.ellipse(92, 316, 62, 13, 0, 0, 7); x.fill(); x.fillStyle = g; x.beginPath(); x.ellipse(90, 306, 52, 13, 0, 0, 7); x.fill();
+  bar(84, 300, 66, 178, 5); bar(96, 300, 78, 178, 5); bar(68, 180, 142, 62, 5); bar(80, 184, 152, 68, 4); g = x.createRadialGradient(70, 176, 1, 73, 180, 12); g.addColorStop(0, col[3]); g.addColorStop(1, col[0]); x.fillStyle = g; x.beginPath(); x.arc(73, 180, 11, 0, 7); x.fill();
+  x.save(); x.translate(168, 62); x.rotate(-0.42);
+  g = x.createLinearGradient(-40, -44, 40, 40); g.addColorStop(0, col[3]); g.addColorStop(0.35, col[2]); g.addColorStop(1, col[0]); x.fillStyle = g; x.beginPath(); x.moveTo(-20, -52); x.quadraticCurveTo(0, -62, 18, -50); x.quadraticCurveTo(66, -30, 66, 14); x.quadraticCurveTo(0, 30, -66, 14); x.quadraticCurveTo(-60, -30, -20, -52); x.fill(); x.fillStyle = col[1]; x.beginPath(); x.roundRect(-13, -72, 26, 20, 6); x.fill();
+  x.fillStyle = "#180a06"; x.beginPath(); x.ellipse(0, 14, 66, 12, 0, 0, 7); x.fill(); x.shadowColor = "#fff0c8"; x.shadowBlur = 34 * k; x.fillStyle = "#fffdf2"; x.beginPath(); x.ellipse(0, 17, 19, 13, 0, 0, 7); x.fill(); x.fill(); x.restore();
+  return c;
+};
+const paintKeyboard = (k) => { const c = newCanvas(320 * k, 120 * k), x = c.getContext("2d"), r = rng(4); x.scale(k, k); const P = (u, v) => [22 + u * 262 - v * 20 + u * v * 34, 16 + v * 60 + u * 4]; const quad = (a, b, d, e, f) => { x.fillStyle = f; x.beginPath(); [P(a, b), P(d, b), P(d, e), P(a, e)].forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); x.fill(); };
+  x.save(); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 20 * k; x.shadowOffsetY = 14 * k; quad(-0.03, -0.1, 1.03, 1.12, "#4b3d28"); x.restore(); x.fillStyle = "#3b2f1f"; const a = P(-0.03, 1.12), b = P(1.03, 1.12); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(b[0] - 2, b[1] + 17); x.lineTo(a[0] + 2, a[1] + 15); x.fill(); quad(-0.03, -0.1, 1.03, 1.12, "#8d7a55"); quad(0, 0, 1, 1, "#2a2116");
+  for (let j = 0; j < 5; j++) { const n = j === 4 ? 7 : 15; for (let i = 0; i < n; i++) { const w = 1 / n, u = i * w, v = j / 5, l = 0.55 + 0.45 * (1 - u) + (r() - 0.5) * 0.14; quad(u + 0.006, v + 0.03, u + w - 0.006, v + 0.185, "#1a130b"); quad(u + 0.008, v + 0.0, u + w - 0.01, v + 0.15, rampHex(["#4d3f29", "#8f7b54", "#cdb888"], l)); quad(u + 0.012, v + 0.0, u + w - 0.014, v + 0.02, "rgba(255,236,190,.4)"); } } return c; };
+const paintCup = (k) => { const c = newCanvas(110 * k, 160 * k), x = c.getContext("2d"), r = rng(8); x.scale(k, k); for (let i = 0; i < 11; i++) { const a = 28 + r() * 50, h = 40 + r() * 44, q = a + (r() - 0.5) * 22; const g = x.createLinearGradient(a, 0, a + 6, 0); const col = [["#c8772e", "#5c2c0e"], ["#d9a35a", "#6b4218"], ["#8d2b16", "#3a0f08"]][i % 3]; g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); x.strokeStyle = g; x.lineWidth = 4.6; x.beginPath(); x.moveTo(a, 100); x.lineTo(q, 92 - h); x.stroke(); x.fillStyle = "#e9c79a"; x.beginPath(); x.moveTo(q - 2.6, 92 - h); x.lineTo(q + 0.4, 82 - h); x.lineTo(q + 2.6, 92 - h); x.fill(); }
+  x.save(); x.shadowColor = "rgba(0,0,0,.85)"; x.shadowBlur = 14 * k; x.shadowOffsetY = 6 * k; x.fillStyle = "#7a3b1c"; x.beginPath(); x.moveTo(17, 86); x.lineTo(91, 90); x.lineTo(84, 152); x.lineTo(24, 152); x.closePath(); x.fill(); x.restore(); [["#c97a48", 17, 86, 46, 92, 40, 152, 24, 152], ["#9c5328", 46, 92, 72, 88, 66, 152, 40, 152], ["#5e2c12", 72, 88, 91, 90, 84, 152, 66, 152]].forEach(([f, ...p]) => { x.fillStyle = f; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[2], p[3]); x.lineTo(p[4], p[5]); x.lineTo(p[6], p[7]); x.fill(); }); return c; };
+const paintBooks = (k, list, w) => { const H = list.length * 17 + 14, c = newCanvas((w + 40) * k, (H + 14) * k), x = c.getContext("2d"), r = rng(list.length + 3); x.scale(k, k); list.forEach((col, i) => { const y = 8 + i * 17, a = 8 + r() * 14, b = w - r() * 16; x.fillStyle = "rgba(0,0,0,.75)"; x.fillRect(a, y + 13, b, 5); const g = x.createLinearGradient(0, y, 0, y + 16); g.addColorStop(0, col[1]); g.addColorStop(0.3, col[0]); g.addColorStop(1, "#0c0603"); x.fillStyle = g; rr(x, a, y, b, 16, 3); x.fill(); x.fillStyle = "#cbb58c"; x.fillRect(a + b * 0.72, y + 2.5, b * 0.28 - 1, 10.5); for (let q = 0; q < 6; q++) { x.fillStyle = "rgba(70,45,20,.35)"; x.fillRect(a + b * 0.72, y + 3.5 + q * 1.8, b * 0.28 - 1, 0.6); } }); return c; };
+const paintMug = (k) => { const c = newCanvas(110 * k, 110 * k), x = c.getContext("2d"); x.scale(k, k); x.strokeStyle = "#2c1a12"; x.lineWidth = 9; x.beginPath(); x.ellipse(26, 58, 14, 20, 0, 0, 7); x.stroke(); x.save(); x.shadowColor = "rgba(0,0,0,.85)"; x.shadowBlur = 16 * k; x.shadowOffsetY = 8 * k; const g = x.createLinearGradient(28, 0, 92, 0); g.addColorStop(0, "#7b4a30"); g.addColorStop(0.3, "#5a3322"); g.addColorStop(1, "#1a0d08"); x.fillStyle = g; rr(x, 28, 22, 62, 78, [4, 4, 10, 10]); x.fill(); x.restore(); x.fillStyle = "#8f5c3c"; x.beginPath(); x.ellipse(59, 23, 31, 7, 0, 0, 7); x.fill(); x.fillStyle = "#170a05"; x.beginPath(); x.ellipse(59, 24, 27, 5, 0, 0, 7); x.fill(); return c; };
+// ---------- litery wydarte z tapety: ciemna deska w dziurze, dookoła poszarpany jasny spód papieru ----------
+// rysuje na płótnie ściany (piksele), lines: [tekst, środek x, linia pisma], font bez rozmiaru
+const tearLetters = (wall, lines, size, font, k) => {
+  const y0 = Math.round((Math.min(...lines.map((l) => l[2])) - size * 1.15) * k), H = Math.min(wall.height - y0, Math.round((Math.max(...lines.map((l) => l[2])) + size * 0.55) * k) - y0), W0 = Math.round(size * 7.4 * k), x0 = Math.round(lines[0][1] * k - W0 / 2), W = W0;
+  const m = newCanvas(W, H), c = m.getContext("2d", { willReadFrequently: true }); c.font = `400 ${size * k}px ${font}`; c.textAlign = "center"; if ("letterSpacing" in c) c.letterSpacing = size * 0.14 * k + "px"; c.fillStyle = "#fff"; c.lineWidth = size * 0.008 * k; c.strokeStyle = "#fff"; lines.forEach(([t, a, b]) => { c.fillText(t, a * k - x0, b * k - y0); c.strokeText(t, a * k - x0, b * k - y0); });
+  const src = c.getImageData(0, 0, W, H).data, A = new Float32Array(W * H); for (let i = 0; i < A.length; i++) A[i] = src[i * 4 + 3] / 255;
+  const blur = (S, r) => { let a = S; r = Math.max(1, Math.round(r)); for (let q = 0; q < 3; q++) { const b = new Float32Array(W * H), d = new Float32Array(W * H), n = 2 * r + 1; for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * W + Math.max(0, Math.min(W - 1, x))]; for (let x = 0; x < W; x++) { b[y * W + x] = s / n; s += a[y * W + Math.min(W - 1, x + r + 1)] - a[y * W + Math.max(0, x - r)]; } } for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += b[Math.max(0, Math.min(H - 1, y)) * W + x]; for (let y = 0; y < H; y++) { d[y * W + x] = s / n; s += b[Math.min(H - 1, y + r + 1) * W + x] - b[Math.max(0, y - r) * W + x]; } } a = d; } return a; };
+  const N = (() => { const r = rng(77), T = Float32Array.from({ length: 65536 }, r); return (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => T[((a & 255) + (b & 255) * 256)]; return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }; })();
+  const near = blur(A, size * 0.012 * k), far = blur(A, size * 0.036 * k), hole = new Float32Array(W * H), rim = new Float32Array(W * H), st = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (far[i] < 0.004) continue; const X = x / k, Y = y / k, fine = N(X * 0.55, Y * 0.55) - 0.5, tiny = N(X * 1.5 + 9, Y * 1.5) - 0.5, big = N(X * 0.055 + 40, Y * 0.075), mid = N(X * 0.17 + 7, Y * 0.17 + 30) - 0.5;
+    hole[i] = st(0.45, 0.57, near[i] + fine * 0.42 + tiny * 0.22 - st(0.8, 0.94, big) * 0.22); // strzępy zostają gdzieniegdzie na literze
+    const thr = 0.06 + 0.5 * st(0.26, 0.58, big + mid * 0.7); // raz szeroki pas papieru, raz prawie nic
+    rim[i] = st(thr, thr + 0.03, far[i] + (fine * 0.55 + tiny * 0.3 + mid * 0.9) * 0.2);
+  }
+  const g = wall.getContext("2d"), out = g.getImageData(x0, y0, W, H), D = out.data, at = (P, x, y) => P[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))], e = Math.max(1, Math.round(1.5 * k)), sh = blur(rim, 2.6 * k), inner = blur(hole, 2.2 * k);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, j = i * 4, X = x / k, Y = y / k; let R = D[j], G = D[j + 1], B = D[j + 2];
+    const s = 1 - 0.72 * Math.min(1, at(sh, x - Math.round(2.6 * k), y - Math.round(4 * k)) * 1.25); R *= s; G *= s; B *= s; // podwinięty papier rzuca cień na tapetę
+    if (rim[i] > 0) {
+      const rel = (at(rim, x + e, y + e) - at(rim, x - e, y - e)) * 0.5 + (at(hole, x - e, y - e) - at(hole, x + e, y + e)) * 0.35, fib = N(X * 0.9, Y * 0.35) * 0.28 + N(X * 0.2, Y * 0.2) * 0.34, l = Math.max(0.14, 0.36 + fib + rel * 0.26), q = rim[i];
+      R += (166 * l - R) * q; G += (162 * l - G) * q; B += (143 * l - B) * q;
+    }
+    if (hole[i] > 0) {
+      const slat = Math.abs(((Y / 7.2) % 1) - 0.5) > 0.44 ? 0.35 : 1, gr = 0.62 + 0.5 * N(X * 0.05, Y * 1.9) + 0.22 * N(X * 0.3, Y * 0.9), deep = 0.45 + 0.75 * Math.max(0, at(inner, x - Math.round(2 * k), y - Math.round(4 * k)) - 0.25), l = gr * slat * deep, q = hole[i];
+      R += (50 * l - R) * q; G += (29 * l - G) * q; B += (18 * l - B) * q;
+    }
+    D[j] = R; D[j + 1] = G; D[j + 2] = B;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(out, x0, y0);
+};
+const $ = (id) => document.getElementById(id), sterta = $("sterta");
+const skala = () => (innerWidth < innerHeight ? innerWidth / 860 : Math.max(innerWidth / 1030, innerHeight / 644)); // kadr na stertę
+const gest = Math.min(2, skala() * (devicePixelRatio || 1));
+const ustaw = () => { $("uklad").style.transform = `scale(${skala()})`; }; ustaw(); addEventListener("resize", ustaw);
+const poloz = (c, x, y, w, h, t, z) => { Object.assign(c.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", transform: "translateZ(-150px) " + (t || "") }); if (z) c.style.zIndex = z; sterta.appendChild(c); return c; };
+
+// ściana z wydartym napisem i blat
+{ const s = shaderPaint(1900 * Math.max(1, gest * 0.8), 1140 * Math.max(1, gest * 0.8), WALL) || ((c) => { const y = c.getContext("2d"); y.fillStyle = "#15160c"; y.fillRect(0, 0, c.width, c.height); return c; })(newCanvas(1900 * Math.max(1, gest * 0.8), 1140 * Math.max(1, gest * 0.8))), k = Math.max(1, gest * 0.8);
+  // litery dopiero po wczytaniu kroju, a bez sieci najdalej po półtorej sekundy krojem zastępczym
+  Promise.race([document.fonts.load('400 80px "Archivo Black"', "HITY TV"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => tearLetters(s, [["HITY TV", 950, 488]], 76, '"Archivo Black", Arial Black, sans-serif', k));
+  poloz(s, -230, -150, 1900, 1140, "translateZ(-260px) scale(1.22)"); }
+poloz(paintDesk(gest * 0.8), -230, 728, 1900, 190, "translateZ(20px)");
+
+// ---------- żywe obrazy na ekranach ----------
+const obrazy = [];
+const ruchomy = (w, h, tlo, rysuj) => { const c = newCanvas(w * gest, h * gest), x = c.getContext("2d"); obrazy.push((t) => { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tlo, 0, 0, c.width, c.height); x.scale(gest, gest); rysuj(x, t, w, h); }); return c; };
+const klon = [0, 1, 4, 3].map((m, i) => mapleSprite(40, ...MAPLE[m], i + 2)), buk = [[2, 0], [3, 0.3], [5, -0.2]].map(([s, h]) => bigLeaf(120, 190, s, h, 0.1));
+const lisc = (x, s, a, b, r, o, f) => { x.save(); x.translate(a, b); x.rotate(o); x.scale(1, f); x.drawImage(s, -r, (-r * s.height) / s.width, r * 2, (r * 2 * s.height) / s.width); x.restore(); };
+const LOS = Array.from({ length: 40 }, ((r) => () => r())(rng(23))); // stałe losowe położenia
+const G = Math.max(0.35, gest * 0.5);
+const E = {
+  kartka: () => { const z = paintGround(-560, -420, 1120, 820, 0.5 * G), x = z.canvas.getContext("2d"), p = paintPaper(600, 890, 0.6 * G * 1.4), q = 0.5 * G; x.setTransform(q, 0, 0, q, 560 * q, 420 * q); x.rotate(-0.2); x.shadowColor = "#000"; x.shadowBlur = 20; x.drawImage(p, -235, -330, 470, 690); x.shadowBlur = 0; x.fillStyle = "#3d2c1c"; x.font = '400 62px "Instrument Serif", serif'; x.fillText("Racuchy", -170, -210); const r = rng(3); for (let i = 0; i < 17; i++) if (i % 6 !== 5) { x.globalAlpha = 0.75; x.fillRect(-170, -170 + i * 22, 200 + r() * 90, 4.5); } x.globalAlpha = 1; return ruchomy(130, 92, z.canvas, (c, t) => lisc(c, klon[0], 32 + Math.sin(t) * 1.5, 72, 13, 0.6 + Math.sin(t * 0.8) * 0.1, 1)); },
+  drzewo: () => ruchomy(116, 80, paintTreeScene(0.36 * G, { treeX: 700, treeY: 660, treeS: 1.3, rocks: false, ridge: (v) => 690 - 30 * Math.exp(-Math.pow((v - 700) / 300, 2)) + 5 * Math.sin(v * 0.02) }), (c, t, w, h) => { for (let i = 0; i < 7; i++) lisc(c, klon[i % 4], ((i * 23 + t * 7) % (w + 16)) - 8, ((i * 37 + t * 11) % (h + 16)) - 8, 2.6 + (i % 3), t + i, Math.abs(Math.cos(t * 1.6 + i))); }),
+  liscie: () => ruchomy(140, 122, paintSky(280 * G, 244 * G, [[0.05, 0.02, 0.3, 0.3, 26], [0.9, -0.05, 0.4, 0.18, 16]], 9), (c, t, w, h) => { for (let i = 0; i < 24; i++) { const z = 0.4 + ((i * 7) % 10) / 9, b = LOS[i] * (h + 40) + 20 - ((t * 13 * z) % (h + 40)); lisc(c, i % 3 ? klon[i % 4] : buk[(i / 3) % 3 | 0], LOS[i + 14] * w + Math.sin(t * 0.8 + i) * 9, b < -20 ? b + h + 40 : b, 4 + z * 6, t * 0.6 * (i % 2 ? 1 : -1) + i, 0.35 + 0.65 * Math.abs(Math.cos(t * 1.1 + i * 2))); } }),
+  staw: () => { const z = paintPond(330 * G, 230 * G), x = z.getContext("2d"); x.scale(G * 2, G * 2); FLOWER(x, 22, 72, 7, 0.4); FLOWER(x, 48, 108, 6, 1); return ruchomy(164, 114, z, (c, t, w, h) => { for (let i = 0; i < 30; i++) lisc(c, i % 2 ? buk[i % 3] : klon[i % 4], (LOS[i] * (w + 20) + t * 2.4 + Math.sin(t * 0.5 + i) * 3) % (w + 20) - 8, LOS[(i * 7 + 20) % 40] * h + Math.sin(t * 0.7 + i * 1.7) * 2.5, 3.6 + (i % 4), i * 1.9 + Math.sin(t * 0.4 + i) * 0.35, 0.9); }); },
+};
+
+// ---------- telewizory ----------
+const TV = [
+  { id: "kartka", label: "Wróć do kartki", x: 505, y: 350, w: 172, h: 122, a: 6, z: -60, seed: 3, r: 16, back: [-36, 18], shade: [["d", 0.55, 0.85]], light: 0.4, scr: [24, 17, 124, 84, 12], bezel: 7, col: ["#2c2518", "#62563c", "#a08f68", "#cfbd92"], details: [["led", 156, 110, 1.6]] },
+  { id: "drzewo", label: "Wróć pod klon", x: 822, y: 366, w: 164, h: 134, a: -3, z: -60, seed: 5, r: 12, back: [38, 20], shade: [["d", 0.5, 0.8], ["l", 0.4, 0.7]], light: 0.7, scr: [25, 19, 112, 78, 12], bezel: 9, col: ["#2c0703", "#7a1a0c", "#b5300f", "#dd5522"], vents: 9, details: [["slot", 20, 120, 26, 4], ["slot", 118, 120, 22, 4]] },
+  { id: "liscie", label: "Wróć do liści", x: 372, y: 552, w: 186, h: 204, a: 7, z: -10, seed: 7, r: 14, back: [-46, 27], shade: [["p", 0.5, 0.85], ["d", 0.35, 0.6]], light: 0.35, scr: [26, 24, 134, 120, 16], bezel: 11, col: ["#101107", "#2c2e18", "#55532e", "#807a50"], vents: 12, details: [["slot", 22, 184, 40, 5], ["knob", 142, 185, 6], ["knob", 160, 185, 6]] },
+  { id: "staw", label: "Wróć nad staw", x: 905, y: 532, w: 306, h: 206, a: -4, z: -10, seed: 9, r: 16, back: [54, 27], shade: [["l", 0.45, 0.85], ["d", 0.35, 0.6]], light: 0.6, wood: true, scr: [110, 28, 166, 114, 18], bezel: 12, col: ["#050302", "#120a07", "#211410", "#3a261d"], vents: 14, details: [["plate", 32, 62, 46, 62], ["knob", 44, 158, 8], ["knob", 68, 158, 8], ["slot", 140, 182, 9, 7], ["slot", 153, 182, 9, 7], ["slot", 166, 182, 9, 7]] },
+];
+poloz(paintBooks(gest, [["#6b2c14", "#a5522a"], ["#8a6a3a", "#c49a5a"], ["#3c1c10", "#7a3a1c"]], 150), 420, 500, 190, 79, "translateZ(-40px)"); poloz(paintBooks(gest, [["#7d4a1e", "#c07c36"], ["#4b2413", "#8a4a24"]], 190), 862, 502, 230, 62, "translateZ(-30px) rotate(-3deg)");
+{ const b = paintTv({ w: 60, h: 62, scr: [200, 200, 1, 1, 0], seed: 2, r: 5, back: [-18, 0], shade: [["p", 0.8, 0.9]], col: ["#2f2719", "#6b5c40", "#a08d67", "#cdbb90"], details: [["slot", 8, 14, 32, 4], ["slot", 8, 34, 32, 4], ["led", 50, 50, 1.5]] }, gest); poloz(b, 502 - 70, 474 - 70, 60 + 140, 62 + 140, "translateZ(-64px)"); }
+TV.forEach((o) => {
+  const m = 70, tv = document.createElement("div"), a = document.createElement("a"), [sx, sy, sw, sh, sr] = o.scr;
+  tv.dataset.tv = ""; tv.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;transform:translateZ(${o.z - 150}px) rotate(${o.a}deg)`;
+  const body = paintTv(o, gest); Object.assign(body.style, { left: -m + "px", top: -m + "px", width: o.w + m * 2 + "px", height: o.h + m * 2 + "px" });
+  a.dataset.tvScreen = ""; a.dataset.tvLabel = o.label; a.href = "#" + o.id; a.style.cssText = `left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px;border-radius:${sr}px/${sr * 0.9}px`; a.append(E[o.id](), glassLayer(sw, sh, gest)); a.addEventListener("click", (e) => e.preventDefault());
+  tv.append(body, a); sterta.appendChild(tv);
+});
+{ // główny telewizor z ciemnym ekranem i cieniem liścia
+  const o = { w: 326, h: 340, seed: 11, r: 22, back: [0, 15], shade: [["d", 0.4, 0.7]], light: 0.5, wood: true, scr: [44, 46, 238, 206, 22], bezel: 14, col: ["#1a0803", "#431a08", "#7c3511", "#ab501c"], vents: 18, details: [["plate", 26, 288, 90, 34 / 2], ["slot", 130, 292, 62, 26], ["plate", 208, 288, 92, 17], ["led", 288, 312, 2]] }, b = paintTv(o, gest);
+  poloz(b, 552 - 70, 428 - 70, o.w + 140, o.h + 140, "translateZ(34px)"); const e = document.createElement("div"); e.id = "glowny"; e.style.cssText = `left:${552 + 44}px;top:${428 + 46}px;width:238px;height:206px;border-radius:22px/19px;transform:translateZ(-116px)`;
+  const tlo = newCanvas(240, 206), t = tlo.getContext("2d"), g = t.createRadialGradient(120, 90, 10, 120, 100, 170); g.addColorStop(0, "#2c4350"); g.addColorStop(1, "#121e26"); t.fillStyle = g; t.fillRect(0, 0, 240, 206);
+  const cien = newCanvas(120, 180), y = cien.getContext("2d"); y.drawImage(bigLeaf(120, 180, 5, 0, 0.1), 0, 0); y.globalCompositeOperation = "source-in"; y.fillStyle = "#1a2831"; y.fillRect(0, 0, 120, 180);
+  const szum = rng(2), c = ruchomy(238, 206, tlo, (x, s) => { x.save(); x.beginPath(); x.roundRect(12, 100, 214, 106, 6); x.clip(); x.fillStyle = "rgba(96,122,136,.42)"; x.fillRect(12, 100, 214, 110); [[84, 0], [172, 1.7]].forEach(([a, f]) => { x.save(); x.translate(a + Math.sin(s * 0.5 + f) * 8, f ? 176 : 150); x.rotate((f ? 3.5 : 0.75) + Math.sin(s * 0.7 + f) * 0.14); x.scale(0.55 + 0.45 * Math.abs(Math.cos(s * 0.45 + f)), 1); x.drawImage(cien, -54, -84, 108, 160); x.restore(); }); for (let i = 0; i < 260; i++) { x.fillStyle = szum() < 0.5 ? "rgba(200,220,230,.10)" : "rgba(0,0,0,.14)"; x.fillRect(12 + szum() * 214, 100 + szum() * 106, 1.4, 1.2); } x.restore(); });
+  e.append(c, glassLayer(238, 206, gest)); const p = document.createElement("p"); p.innerHTML = "Woda wrze, kanały zapisane.<br>Wybierz, dokąd wracamy."; const q = document.createElement("b"); q.textContent = ">"; e.append(p, q); sterta.appendChild(e); [c, e.children[1]].forEach((n) => Object.assign(n.style, { left: 0, top: 0, width: "100%", height: "100%" }));
+}
+poloz(paintLamp(gest, ["#240503", "#7a160c", "#b32a16", "#f07a4a"]), 246, 452, 255, 300, "translateZ(20px)"); poloz(paintLamp(gest, ["#1a150c", "#5f5238", "#94845c", "#d9c795"], true), 1158, 470, 230, 272, "translateZ(20px)");
+poloz(paintBooks(gest, [["#2c4a2c", "#5a8050"]], 200), 800, 758, 240, 38, "translateZ(50px)"); poloz(paintKeyboard(gest), 752, 682, 320, 120, "translateZ(70px)").style.filter = "brightness(.74)"; poloz(paintMug(gest), 352, 672, 108, 108, "translateZ(50px)"); poloz(paintCup(gest), 1102, 626, 104, 151, "translateZ(56px)");
+{ const c = newCanvas(1100 * gest, 80 * gest), x = c.getContext("2d"), r = rng(12); x.scale(gest, gest); for (let i = 0; i < 9; i++) { const s = buk[i % 3], a = 40 + i * 118 + r() * 50, b = 24 + r() * 34; if (a > 500 && a < 800) continue; x.save(); x.translate(a, b); x.scale(1, 0.3); x.rotate(r() * 6); x.shadowColor = "#000"; x.shadowBlur = 8 * gest; x.shadowOffsetY = 5 * gest; x.drawImage(s, -20, -32, 40, 64); x.restore(); } poloz(c, 180, 744, 1100, 80, "translateZ(44px)"); }
+{ const c = newCanvas(720, 450), x = c.getContext("2d"); [[185, 262, 170, "255,190,110,.20"], [612, 262, 150, "255,214,150,.14"], [185, 262, 40, "255,240,200,.30"]].forEach(([a, b, r, q]) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${q})`); g.addColorStop(1, "rgba(255,150,60,0)"); x.fillStyle = g; x.fillRect(0, 0, 720, 450); }); c.style.mixBlendMode = "screen"; poloz(c, 0, 0, 1440, 900, "translateZ(60px)"); } // poświata lamp
+{ const c = newCanvas(480, 300), x = c.getContext("2d"); let g = x.createRadialGradient(238, 176, 60, 238, 190, 270); g.addColorStop(0, "#e9e4da"); g.addColorStop(0.42, "#a69d90"); g.addColorStop(1, "#171310"); x.fillStyle = g; x.fillRect(0, 0, 480, 300); c.style.mixBlendMode = "multiply"; poloz(c, -230, -150, 1900, 1140, "translateZ(80px)"); } // półmrok po bokach
+
+const wskazowki = monitorTips($("pokoj"), { onHover: () => {} });
+const spokoj = matchMedia("(prefers-reduced-motion: reduce)").matches; let ostatni = 0;
+const maluj = (t) => { if (t - ostatni > 30) { ostatni = t; obrazy.forEach((f) => f(t / 1000)); } if (!spokoj) requestAnimationFrame(maluj); }; maluj(2000);
+
+// pokaz bez udziału użytkownika: duch kursora odwiedza kolejne ekrany
+let reka = spokoj; addEventListener("pointermove", (e) => { if (e.isTrusted && !reka) { reka = true; wskazowki.hover(null); } }, { passive: true });
+const ekrany = [...document.querySelectorAll("[data-tv-screen]")]; let start = 0, byl = -1;
+const duch = (t) => {
+  if (reka) return; start = start || t; const s = ((t - start) / 1000 + 7.6) % 8, i = Math.floor(s / 2), f = s / 2 - i;
+  if (f > 0.35 && f < 0.95) { const r = ekrany[i].getBoundingClientRect(), u = (f - 0.35) / 0.6; wskazowki.hover(i, [r.left + r.width * (0.35 + 0.3 * u), r.top + r.height * (0.45 + 0.12 * Math.sin(u * 5))]); byl = i; } else if (byl >= 0) { wskazowki.hover(null); byl = -1; }
+  requestAnimationFrame(duch);
+};
+requestAnimationFrame(duch);
+</script>
+</body>
+</html>

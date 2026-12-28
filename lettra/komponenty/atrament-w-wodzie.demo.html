@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atrament w wodzie</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500;600;700&family=Vollkorn:wght@500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a3f36}
+#staw{height:100%;cursor:crosshair}
+#staw h1{position:absolute;left:19%;top:49%;transform:translateY(-54%);margin:0;font:500 min(16.5vh,17vw)/.78 Vollkorn,Georgia,serif;letter-spacing:-.03em;user-select:none}
+.hint{position:absolute;left:4vw;bottom:4.5vh;font:700 clamp(18px,3vw,30px)/1 Caveat,cursive;color:#ffb27a;text-shadow:0 1px 6px rgba(0,40,30,.7)}
+.sw{position:absolute;right:3vw;bottom:4vh;display:flex;gap:6px}
+.sw button{font:700 clamp(10px,1.3vw,13px)/1 Inter,sans-serif;padding:.75em 1em;border-radius:9px;border:0;background:#fff;color:#141414;cursor:pointer}
+</style>
+</head>
+<body>
+<section id="staw">
+  <h1 data-ink>Zostaw<br>ślad.</h1>
+  <div class="hint" data-ink-avoid>przejedź szybko po napisie, kliknij w wodę</div>
+  <div class="sw" data-ink-avoid><button id="zmien">Zmień napis</button></div>
+</section>
+<script src="atrament-w-wodzie.js"></script>
+<script>
+const staw = document.getElementById("staw"), h1 = staw.querySelector("h1");
+let fx = null, user = false;
+const start = () => { if (!fx) { fx = inkWater(staw); } };
+Promise.race([document.fonts.load('500 100px Vollkorn', "Zostawśąę"), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
+
+const napisy = ["Zostaw<br>ślad.", "Cicha<br>woda.", "Płyń<br>dalej."];
+let nr = 0;
+const btn = document.getElementById("zmien");
+btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+btn.addEventListener("click", () => { nr = (nr + 1) % napisy.length; h1.innerHTML = napisy[nr]; });
+
+// pokaz bez udziału użytkownika: kursor-duch przejeżdża po napisie, potem woda ma czas się uspokoić
+addEventListener("pointermove", (e) => { if (e.isTrusted) user = true; }, { passive: true });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let t0 = 0;
+  const duch = (now) => {
+    if (user) return;
+    requestAnimationFrame(duch);
+    if (!fx) return;
+    t0 = t0 || now;
+    const t = ((now - t0) / 1000) % 7.5 - 1.6;
+    if (t < 0 || t > 1.5) return;
+    const r = h1.getBoundingClientRect(), k = t / 1.5, e = k * k * (3 - 2 * k);
+    const x = r.left + r.width * (0.5 - 0.62 * Math.cos(e * Math.PI * 2)), y = r.top + r.height * (0.26 + 0.5 * k);
+    dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }));
+  };
+  requestAnimationFrame(duch);
+}
+</script>
+</body>
+</html>

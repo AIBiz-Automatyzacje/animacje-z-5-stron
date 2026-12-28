@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu z przewinięcia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #strona{position:absolute;inset:0;overflow:hidden;scrollbar-width:none}
+  #strona.live{overflow-y:auto}
+  #tresc{padding:0 12vw;transform-origin:50% 100%}
+  section{min-height:70vh;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #E5E1D8}
+  .kicker{font:600 clamp(10px,1.3vw,14px)/1 Inter,sans-serif;color:#6E6A61;letter-spacing:.08em;text-transform:uppercase}
+  h2{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(24px,6vw,72px);line-height:.92;margin:1.4vh 0 0}
+  .last h2 span{color:#E8590C}
+  footer{display:flex;gap:4vw;padding:5vh 12vw 6vh;font-size:clamp(9px,1.2vw,13px);color:#6E6A61}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:clamp(36px,5vw,60px);border-right:1px solid #E5E1D8;pointer-events:none}
+  .hint{position:absolute;right:5vw;top:6vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(4deg);text-align:right;z-index:2;pointer-events:none}
+  .smn-art svg{display:block;width:1em;height:1em}
+  @media (max-width:600px){.rail{width:58px}#tresc{padding:0 16px 0 78px}footer{padding-left:78px;padding-right:16px}}
+</style>
+</head>
+<body>
+  <div id="strona">
+    <div id="tresc">
+      <section><div class="kicker">Rozdział 1</div><h2>Zacznij<br>od procesu</h2></section>
+      <section><div class="kicker">Rozdział 2</div><h2>Potem<br>narzędzie</h2></section>
+      <section class="last"><div class="kicker">Koniec strony</div><h2>Kręć dalej,<br><span>otworzy się menu</span></h2></section>
+    </div>
+    <footer id="stopka"><span>Akademia Automatyzacji</span><span>Regulamin</span><span>Kontakt</span></footer>
+  </div>
+  <div class="rail"></div>
+  <div class="hint">kliknij, zjedź na dół<br>i kręć kółkiem szybko</div>
+  <script src="menu-sprezyste.js"></script>
+  <script src="menu-z-przewiniecia.js"></script>
+  <script>
+    const page = document.getElementById("strona");
+    const tile = (label, color, ink, art) => ({ label, color, ink, art });
+    const menu = springMenu({ tiles: [
+      tile("n8n", "#141414", "#FAF8F4", "01"), tile("Claude Code", "#E8590C", "#FAF8F4", "02"), tile("Make", "#F9BC93", "#141414", "03"), tile("Strony", "#E5E1D8", "#141414", "Aa"),
+      tile("Grafiki", "#6E6A61", "#FAF8F4", "05"), tile("Aplikacje", "#FFE3D1", "#C2410C", "06"), tile("Chatbot", "#2A2723", "#F9BC93", "→"), tile("Asystent", "#F1ECE3", "#E8590C", "08"),
+    ] });
+    // w pokazie próg jest łagodniejszy niż w oryginale, żeby zwykłe kółko myszy dało radę
+    const over = overscrollMenu({
+      scroller: page, content: document.getElementById("tresc"), footer: document.getElementById("stopka"),
+      button: menu.button, decayPerSecond: 700, when: () => !menu.isOpen, onOpen: () => menu.open(),
+    });
+
+    // pokaz sam: zjazd na dół, szybkie kręcenie, menu, powrót na górę
+    let auto = true;
+    const scrollTo = (y, ms, done) => {
+      const y0 = page.scrollTop, t0 = performance.now();
+      (function step(now) {
+        if (!auto) return;
+        const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        page.scrollTop = y0 + (y - y0) * e;
+        if (t < 1) requestAnimationFrame(step); else done && done();
+      })(performance.now());
+    };
+    const spin = () => {
+      if (!auto) return;
+      if (menu.isOpen) { setTimeout(() => { if (!auto) return; menu.close(); setTimeout(() => scrollTo(0, 900, () => setTimeout(cycle, 500)), 700); }, 1700); return; }
+      over.feed(30);
+      requestAnimationFrame(spin);
+    };
+    const cycle = () => { if (auto) scrollTo(page.scrollHeight - page.clientHeight, 1300, () => setTimeout(spin, 250)); };
+    setTimeout(cycle, 300);
+    addEventListener("pointerdown", () => { auto = false; page.classList.add("live"); }, { capture: true, once: true });
+  </script>
+</body>
+</html>

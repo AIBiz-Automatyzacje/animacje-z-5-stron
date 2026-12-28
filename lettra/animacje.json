@@ -1,0 +1,296 @@
+[
+ {
+  "nr": 1,
+  "klip": "01-loader-stempel",
+  "nazwa": "Pieczątka, która staje się oknem",
+  "komponent": "loader-stempel",
+  "wyrozniony": 8,
+  "pasuje": [
+   "Wejście strony",
+   "Przejścia"
+  ],
+  "co": "Na kremowym ekranie miga mała czarna pieczątka z kwiatkiem, a pod nią zmieniają się krótkie zdania o ładowaniu. Gdy strona jest gotowa, kwiatek znika, w kształcie pieczątki widać scenę, a okno z postrzępionym brzegiem rośnie, aż odsłoni cały ekran.",
+  "jak": "Pieczątka to pasek sześciu rysunków przesuwany skokowo. Na końcu ten sam obrys klatki staje się maską z dziurą w papierze, a CSS powiększa maskę tak, żeby dziura objęła cały ekran.",
+  "parametry": "6 klatek po 200 ms (pętla 1,2 s), pole 80 na 78 px, zdanie zmienia się co 700 ms, napis gaśnie w 200 ms, okno stoi 200 ms i rośnie 1200 ms z krzywą cubic-bezier(0.77, 0, 0.175, 1). Papier #f2eeea, tusz #1b1b1a, napis 21 px. Kamera w tym czasie dojeżdża o 2,6 jednostki, a kąt widzenia rośnie o 8 stopni i wraca do 42."
+ },
+ {
+  "nr": 2,
+  "klip": "02-napis-z-erozji",
+  "nazwa": "Napis wyrastający z cienkich kresek",
+  "komponent": "napis-z-erozji",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Hero",
+   "Napisy"
+  ],
+  "co": "Litery tytułu pojawiają się od lewej do prawej. Na czele fali widać tylko cienkie pionowe kreski, które grubieją, aż powstanie pełna litera. Znikanie działa odwrotnie: litery chudną od lewej, aż nic nie zostanie.",
+  "jak": "Litery są zapisane jako mapa odległości od krawędzi. Fala nie zasłania tekstu maską, tylko podnosi próg tej mapy, więc najpierw znikają cienkie fragmenty, a na końcu środki grubych kresek. Drugi wiersz rusza później.",
+  "parametry": "Tytuł 1,9 s na wiersz, drugi wiersz 0,35 s później, podpis po 1,6 s przez 1,15 s, wygładzenie smoothstep, pas przejścia 0,35 szerokości tekstu. Wiersz w tym czasie przysuwa się z głębi o 0,9 jednostki i podnosi o 0,35 wysokości liter. W dokumentacji 1,9 s z hamowaniem 1 - (1 - t)³. Litery #ffffff."
+ },
+ {
+  "nr": 3,
+  "klip": "03-pigulki-z-szyjka",
+  "nazwa": "Pigułki połączone szyjką",
+  "komponent": "pigulki-z-szyjka",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Menu",
+   "Przyciski"
+  ],
+  "co": "Przyciski w kształcie pigułek leżą na wspólnym półprzezroczystym tle, które między nimi ma wąskie przewężenie, jak dwie krople, które się zlały. Po najechaniu na przycisk kopiowania przewężenie prostuje się w równy pasek. Kliknięcie zamienia ikonę kopiowania w ptaszka, a słupki dźwięku po wyłączeniu opadają do czterech kropek.",
+  "jak": "Tło to jeden kształt wektorowy rysowany z krzywych. Głębokość przewężenia steruje sprężyna, która po najechaniu dąży do zera. Ikony przenikają się rozmyciem i skalą, a słupki dźwięku liczą dwie nałożone fale sinusoidalne.",
+  "parametry": "Wysokość 34,6 px, przewężenie szerokie na 32,5 px i głębokie na 8,1 px z każdej strony, sprężyna o czasie odpowiedzi 0,3 s bez odbicia, kolor po najechaniu w 150 ms (z #000 na #1f1f1f). Ikona 300 ms, krzywa cubic-bezier(0.2, 0, 0, 1), rozmycie 4 px, skala 0,25, powrót po 2,5 s. Naciśnięcie: skala 0,98 całości i 0,96 przycisku w 150 ms. Słupki dogaszane ze stałą 0,16 s."
+ },
+ {
+  "nr": 4,
+  "klip": "04-pigulka-przemiana",
+  "nazwa": "Pigułka zmieniająca się w inny przycisk",
+  "komponent": "pigulka-przemiana",
+  "wyrozniony": 9,
+  "pasuje": [
+   "Przyciski",
+   "Menu"
+  ],
+  "co": "Mały przycisk przewijania na dole ekranu po zjechaniu w dół rozszerza się w czarną pigułkę z komendą do skopiowania. Gdy włącza się edycja kartki, ta sama pigułka dzieli się na trzy części z ustawieniami i przyciskiem zakończenia.",
+  "jak": "Jeden kształt wektorowy jest przeliczany w każdej klatce z dwóch liczb: stopnia zadokowania i stopnia edycji, obie na sprężynach. Szerokość, miejsca podziału i odstęp są mieszane między stanami, a stara i nowa treść przenikają się rozmyciem.",
+  "parametry": "Szerokości 162,6 px, ok. 377 px i ok. 312 px (dwie ostatnie zmierzone), wysokość 34,6 px, sprężyna 0,55 s bez odbicia. Stara treść znika między 10 a 35% ruchu, nowa pojawia się między 25 a 100%, rozmycie do 4 px, ikony skalują się od 0,25 do 1. Odstęp przed ostatnią częścią 8 px. Zmiana motywu z jasnego na ciemny 300 ms."
+ },
+ {
+  "nr": 5,
+  "klip": "05-pasek-rozdzialow",
+  "nazwa": "Kropki rozdziałów z wypełnianą kapsułką",
+  "komponent": "pasek-rozdzialow",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Menu",
+   "Przewijanie"
+  ],
+  "co": "Przy lewej krawędzi stoi pionowy rząd pięciu kropek. Kropka bieżącego rozdziału jest wydłużona w kapsułkę, która wypełnia się w miarę przewijania. Przy zmianie rozdziału kapsułka przeskakuje na następną kropkę płynnym rozciągnięciem.",
+  "jak": "Każdy znacznik ma od razu wysokość kapsułki, ale jest przycięty do kropki. Zmiana rozdziału animuje tylko przycięcie, a wypełnienie w środku przesuwa się zgodnie z postępem przewijania sekcji.",
+  "parametry": "Kropka 9,4 px, kapsułka 48,3 px, odstęp 5,8 px, pasek 24 px szeroki, 16 px od krawędzi. Zmiana 400 ms, krzywa cubic-bezier(0.77, 0, 0.175, 1). Tor ma krycie 0,5 (0,75 po najechaniu), wypełnienie 0,5. Kliknięcie przewija od razu, a kamera dogania ze współczynnikiem 8 na sekundę."
+ },
+ {
+  "nr": 6,
+  "klip": "06-napis-zdmuchiwany",
+  "nazwa": "Napis zdmuchiwany w pył",
+  "komponent": "napis-zdmuchiwany",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Hero",
+   "Napisy"
+  ],
+  "co": "Przy przewijaniu tytuł odjeżdża w lewo, a jego litery rozsypują się od lewej strony. Brzeg rozpadu jest poszarpany i jaśnieje, a z liter odrywają się drobinki, które wirują i odlatują. Gdy kursor przejedzie po napisie, z liter lecą pojedyncze jasne pyłki.",
+  "jak": "Jedna liczba zależna od przewijania przesuwa przez tekst front rozpadu zmieszany z szumem. Litery za frontem są wycinane, a w tych samych miejscach startują cząstki, które wcześniej rozłożono na powierzchni liter.",
+  "parametry": "Rozpad między 0,005 a 0,26 pierwszej sekcji, czyli od 12 do 608 px. Front to 70% położenia i 30% szumu, poświata brzegu #efc7a2 i #fbf3e6. Do 3600 drobin na wiersz, 1,3 obrotu spirali, lot o 5 jednostek w prawo i 1,5 w górę. Pyłki pod kursorem: do 400, życie 2 s."
+ },
+ {
+  "nr": 7,
+  "klip": "07-poryw-lisci",
+  "nazwa": "Poryw liści przez ekran",
+  "komponent": "poryw-lisci",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Przewijanie",
+   "Tło i kursor"
+  ],
+  "co": "Po ruszeniu ze startu przez niebo przelatuje chmara jesiennych liści. Te blisko kamery są wielkie i szybkie, dalekie małe i niebieskawe. Kręcą się, zwijają na boki i przelatują szybciej, gdy szybciej przewijasz.",
+  "jak": "Wszystkie liście to jedna siatka powtórzona 320 razy. Położenie każdego wynika z postępu przewijania i jego własnych losowych liczb, więc przewinięcie w górę cofa cały poryw. Do tego dochodzi zegar, który ciągle kołysze i zwija blaszki.",
+  "parametry": "320 liści na głębokości od 1,6 do 22 jednostek (losowa liczba do potęgi 1,3), poryw trwa od 0,08 do 1,3 sekcji (od 187 do 2961 px). Każdy przelatuje w czasie od 14 do 34% porywu, 38% liści robi od 2 do 5 obrotów. Rozmiar od 0,24 do 0,48. Barwa oddalenia #9cc3ee, do 35%."
+ },
+ {
+  "nr": 8,
+  "klip": "08-lisc-z-napisem",
+  "nazwa": "Liść z napisem na blaszce",
+  "komponent": "lisc-z-napisem",
+  "wyrozniony": 4,
+  "pasuje": [
+   "Przewijanie",
+   "Hero"
+  ],
+  "co": "Duży pomarańczowoczerwony liść wlatuje z lewej, zwalnia na środku i pokazuje napis namalowany na blaszce. Litery wyginają się razem z liściem. Dalej liść odlatuje, obraca się, pokazuje tył bez napisu i spada, a kamera pochyla się z nieba nad wodę.",
+  "jak": "Napis jest raz wydrukowany do obrazu, a materiał liścia czyta go we współrzędnych blaszki, tylko od przodu. Tor lotu zależy od przewijania, które w środkowym odcinku jest spowolnione, dlatego liść zawisa, choć strona dalej jedzie.",
+  "parametry": "Lot od 0,36 do 1 sekcji, zwolnienie do 6% tempa wokół 0,68 (na odcinku ± 0,22). Potem spadek z dwoma i pół obrotu i zejściem na wodę do 1,5 sekcji (3375 px). Blaszka 1,75 na 3,1 jednostki, 60 na 110 pól siatki. Napis #fffaf0 przepuszcza 10% koloru liścia i ma poszarpany brzeg. W zawisie kołysze się ok. 0,2 raza na sekundę."
+ },
+ {
+  "nr": 9,
+  "klip": "09-akwarela-panel",
+  "nazwa": "Panel zamieniający obraz w akwarelę",
+  "komponent": "akwarela-panel",
+  "wyrozniony": 3,
+  "pasuje": [
+   "Przejścia",
+   "Tło i kursor"
+  ],
+  "co": "Po kliknięciu przycisku z plusem prawa strona ekranu zamienia się w czysty papier, a na nim pojawia się tekst. Sama scena po lewej zmienia się w akwarelę: kolory układają się w plamy z ciemniejszym brzegiem, a przy papierze farba się rozpływa i znika. Zamknięcie cofa farbę w prawo.",
+  "jak": "Ostatni krok rysowania strony dzieli gotowy obraz na cztery warstwy farby. Każda ma własny, poszarpany szumem brzeg, który cofa się w innym momencie. Kolory są liczone jak farba na papierze, więc cieńsza warstwa przepuszcza więcej papieru.",
+  "parametry": "Otwarcie 1 s z krzywą cubic-bezier(0.3, 0, 0.08, 1), zamknięcie 0,65 s. Tekst po 0,35 s przez 0,6 s, przesunięcie 14 px, znika w 0,2 s. Panel ma 547 px. Papier #f3ecdf w kodzie, na ekranie #f6f6f1, ziarno 0,11, brzegi plam w odległościach 0,55, 0,34, 0,15 i 0,02 wysokości ekranu. Ruch sceny zwalnia do 15%, a obraz przesuwa się o połowę szerokości panelu."
+ },
+ {
+  "nr": 10,
+  "klip": "10-staw-rysunkowy",
+  "nazwa": "Rysunkowa woda z liśćmi",
+  "komponent": "staw-rysunkowy",
+  "wyrozniony": 7,
+  "pasuje": [
+   "Tło i kursor",
+   "Hero"
+  ],
+  "co": "Ciemnozielona woda namalowana płaskimi plamami, po której wędruje jasna siatka światła. Kursor zostawia na niej ślad, a kliknięcie rozchodzi się kręgami. Liście spadają z góry na powierzchnię, a potem odsuwają się od kursora i kołyszą na falach.",
+  "jak": "Na karcie graficznej działa mała siatka fal, w której każdy punkt dąży do średniej sąsiadów. Jej nachylenie wygina rysunek wody złożony z komórek i kilku plam koloru o ostrych brzegach. Liście to osobne obrazki na sprężynach, popychane przez kursor i kręgi.",
+  "parametry": "Siatka fal 512 na 512, 60 kroków na sekundę, tłumienie 0,956. Ślad kursora od prędkości 1, pełny przy 6 jednostkach na sekundę. Druga kropla po 0,3 s z połową siły. Liście: 24 sztuki i 9 kwiatów, lądowanie między 1,3 a 2,07 sekcji, promień kursora 2,25, sprężyna 2,6, tłumienie 0,5, fala 4,2 na sekundę. Kolory od #044d3e przez #459f4c do #f9f2bc."
+ },
+ {
+  "nr": 11,
+  "klip": "11-atrament-w-wodzie",
+  "nazwa": "Napis jak atrament w wodzie",
+  "komponent": "atrament-w-wodzie",
+  "wyrozniony": 1,
+  "pasuje": [
+   "Napisy",
+   "Hero"
+  ],
+  "co": "Turkusowy napis leży pod powierzchnią stawu. Gdy kursor przejedzie po nim szybko, litery rozmazują się i rozpływają jak atrament. Po chwili woda się uspokaja, a atrament sam wraca na miejsce i napis znowu da się przeczytać.",
+  "jak": "Litery są raz wydrukowane do ukrytego obrazu, który służy jako wzór. Na ekranie widać drugi obraz z atramentem: ruch kursora, spadek fal i wiry przesuwają go w każdej klatce, a im spokojniejsza woda, tym mocniej wraca on do wzoru.",
+  "parametry": "Powrót 2,06 na sekundę, uspokajanie wody 1,26 na sekundę, promień kursora 1,12 jednostki, największa siła ciągnięcia 14, wpływ fal 1,54, wiry 2,5, rozlewanie 3,76. Najdłuższy krok 0,05 s. Kolor atramentu #e0e7d5 pochłaniany przez wodę do turkusu. Obraz do 2048 px, 110 punktów na jednostkę."
+ },
+ {
+  "nr": 12,
+  "klip": "12-karpie-w-wodzie",
+  "nazwa": "Karpie uciekające przed kursorem",
+  "komponent": "karpie-w-wodzie",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Tło i kursor",
+   "Ilustracje i ikony"
+  ],
+  "co": "Pod powierzchnią pływają cztery karpie, białe w czerwone łaty, złote i ciemne. Wolno zmieniają kierunek i omijają się nawzajem. Szybki ruch kursora albo kliknięcie je płoszy: przyspieszają i odpływają. W stopce dokumentacji pływają za linkami, w wodzie w kolorze strony.",
+  "jak": "Każda ryba sama wybiera cel i skręca do niego z ograniczoną zwrotnością, odpychając się od sąsiadów i brzegów. Ruch ogona zależy od prędkości, a skręt wygina kręgosłup. Kursor podsuwa rybom cel po przeciwnej stronie.",
+  "parametry": "4 ryby, długość 3 ± 30%, prędkość 2,4 ± 25%, skręt 0,8 rad na sekundę, odstęp 4. Ucieczka: promień od 3 do 6, przyspieszenie do 3,2 raza, gaśnie o 0,9 na sekundę. Kliknięcie płoszy w promieniu 6. Ogon 4 + 1,2 razy prędkość. Barwy #f3eee4, #e2461b, #bb8a32 i #1a1a1a."
+ },
+ {
+  "nr": 13,
+  "klip": "13-kartka-spada",
+  "nazwa": "Kartka spadająca na brzeg",
+  "komponent": "kartka-spada",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Przewijanie",
+   "Karty i listy"
+  ],
+  "co": "Kamera przesuwa się nad brzeg stawu, a z góry spada stara, naddarta kartka z tekstem. Kołysze się na boki, obraca i dopiero tuż nad ziemią kładzie się płasko, a jej cień robi się coraz mocniejszy. Potem lekko podskakuje, a mokry róg ciemnieje.",
+  "jak": "Przewijanie prowadzi kartkę po łagodnym łuku w dół. Kołysanie, pochylenie i skręt maleją wraz z wysokością, więc przy ziemi wszystko się prostuje. Wygięcie papieru liczy siatka punktów, a po lądowaniu przejmuje je sprężyna.",
+  "parametry": "Spadanie od 2,5 do 2,8 sekcji (od 5603 do 6317 px), pokazanie od 2,35. Start 29 jednostek z boku i 16,4 nad ziemią, 5 wahnięć po 2,2 jednostki, przechył 0,5, pochylenie 0,22 rad, skręt 1,6 rad do końcowego przechylenia, hamowanie z wykładnikiem 1,6. Sprężyna po lądowaniu: prędkość 1,4, sztywność 81, tłumienie 6,3."
+ },
+ {
+  "nr": 14,
+  "klip": "14-kartka-do-pisania",
+  "nazwa": "Kartka, na której można pisać",
+  "komponent": "kartka-do-pisania",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Karty i listy",
+   "Napisy"
+  ],
+  "co": "Leżąca krzywo kartka po kliknięciu przycisku edycji prostuje się przed widzem i przybliża. Można na niej pisać, zaznaczać słowa, pogrubiać je i pochylać, a przeciągając ikonę w pasku na dole zmieniać na żywo odstęp wierszy i liter. Zakończenie odkłada kartkę z powrotem.",
+  "jak": "Prostuje się kamera, a nie kartka: przejeżdża nad środek i obraca się do pionu. Tekst przyjmuje niewidoczne pole edycji, a skrypt rysuje litery, kursor i zaznaczenie na papierze. Przeciągnięcie ikony zamienia drogę myszy na kroki wartości.",
+  "parametry": "Prostowanie 0,9 s z wygładzeniem smoothstep w obie strony, zbliżenie do 0,82 odległości, pochylenie 6 stopni zostaje. Kursor miga co 0,53 s, start po 0,5 s. Odstęp wierszy od 0,8 do 3 co 0,05, liter od -10 do 50% co 1. Jeden krok na 4 px, z Shift dziesięć razy szybciej. Pasek B i I pojawia się w 150 ms."
+ },
+ {
+  "nr": 15,
+  "klip": "15-oddalenie-do-telewizora",
+  "nazwa": "Cała scena okazuje się ekranem telewizora",
+  "komponent": "oddalenie-do-telewizora",
+  "wyrozniony": 2,
+  "pasuje": [
+   "Przewijanie",
+   "Przejścia"
+  ],
+  "co": "Przy przewijaniu obraz na całym ekranie dostaje poziome linie i ziarno, a z boków wyłania się rama. Kamera cofa się i widać, że to był ekran starego telewizora. Dookoła zlatują się na biurko kolejne telewizory, lampki i klawiatura. Kliknięcie małego telewizora robi odwrotny ruch i wpada do jego sceny.",
+  "jak": "Poprzednia scena jest rysowana do obrazu i nakładana na szybę modelu. Na początku kamera stoi tak blisko, że szyba wypełnia okno. Przewijanie cofa ją po zapisanym torze, a w tym samym czasie rosną zakłócenia, beczkowate wygięcie i przyciemnienie rogów.",
+  "parametry": "Od 3 do 4 sekcji, czyli od 6795 do 9405 px. Do 3,55 kamera tylko się odrywa (1,31 odległości), potem rzeczy zlatują się do 4. Linie rosną między 3 a 3,3, ziarno między 3,04 a 3,4, wygięcie między 3,15 a 3,7. Zmiana obrazu na głównym ekranie przy 3,79, błysk szumu 0,22 s. Wejście w telewizor 1,2 s, podmiana obrazu w 45%, krzywa cubic-bezier(0.45, 0, 0.75, 0.55)."
+ },
+ {
+  "nr": 16,
+  "klip": "16-tapeta-zrywana",
+  "nazwa": "Napis wydarty z tapety",
+  "komponent": "tapeta-zrywana",
+  "wyrozniony": 5,
+  "pasuje": [
+   "Napisy",
+   "Tło i kursor"
+  ],
+  "co": "Napis na ścianie pojawia się tak, jakby ktoś wydarł go z tapety. Od środka każdej litery rozchodzi się dziura z poszarpanym, podwiniętym jasnym brzegiem, a pod spodem widać ciemne deski. W dokumentacji można też samemu zedrzeć tapetę, pocierając ją kursorem, i ułożyć ją z powrotem przyciskiem.",
+  "jak": "Odległość od krawędzi litery zmieszana z szumem wyznacza linię rozdarcia. Tuż za nią jest pas podwiniętego papieru ze światłem i cieniem, a głębiej deska. Pocieranie maluje drugie takie pole, które rwie się tym samym brzegiem.",
+  "parametry": "Czas wydarcia 1,2 s, start przy 3,86 sekcji (9040 px), krzywa cubic-bezier(0.81, 1.43, 0.45, 0.57), cofnięcie tą samą drogą. Papier #e9e1cf, deska #6f5035, pas brzegu 0,062, szorstkość 0,059, deski co 0,5. Pędzel 7,5% wysokości, od 0,4 do 0,95 tej wartości zależnie od prędkości ręki."
+ },
+ {
+  "nr": 17,
+  "klip": "17-etykieta-monitora",
+  "nazwa": "Etykieta przechylona jak monitor",
+  "komponent": "etykieta-monitora",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Karty i listy",
+   "Tło i kursor"
+  ],
+  "co": "Najechanie na mały telewizor rozjaśnia jego ekran i kładzie barwną łunę na obudowie. Przy kursorze wyskakuje szara etykieta z napisem, dokąd prowadzi, i z rozpędem przechyla się dokładnie tak jak ten telewizor. Etykieta jedzie za kursorem, a cała sterta lekko pochyla się za myszą.",
+  "jak": "Pole najechania ma kształt ekranu widzianego w perspektywie, a jego kąt jest co klatkę wpisywany do stylu etykiety. Animacja CSS obraca ją od zera do tego kąta krzywą, która wychodzi poza cel i wraca.",
+  "parametry": "Pojawienie 150 ms ease-out, skala od 0,92 do 1. Przechylenie 0,4 s, krzywa cubic-bezier(0.48, 0.3, 0.46, 2.06). Etykieta 32 px, tło rgba(181, 181, 181, 0.6), rozmycie 2 px, obwódka 4 px, rogi 20 px, 6 px nad kursorem. Rozjaśnienie ekranu o 29%, łuna 0,31, dochodzenie 12 na sekundę. Przechył sterty do 7 stopni."
+ },
+ {
+  "nr": 18,
+  "klip": "18-kineskop-z-komendami",
+  "nazwa": "Kineskop, na którym można pisać",
+  "komponent": "kineskop-z-komendami",
+  "wyrozniony": 6,
+  "pasuje": [
+   "Hero",
+   "Ilustracje i ikony"
+  ],
+  "co": "Na głównym telewizorze miga kursor i można pisać, a na modelu klawiatury wciskają się te same klawisze. Niektóre słowa wpisane z Enterem uruchamiają efekty: tęczowe pasy na wszystkich ekranach, drżenie obrazu, śnieg albo wyłączenie, przy którym obraz zwija się w białą kreskę i gaśnie.",
+  "jak": "Tekst jest rysowany na zwykłym płótnie i nakładany na wypukły ekran. Shader dodaje ziarno, linie, wędrujący jasny pas, wygięcie i ciemne rogi. Każda komenda to krótka krzywa w czasie, która chwilowo zmienia jedną z tych wartości.",
+  "parametry": "92 linie o sile 0,3, ziarno 166 komórek 5 razy na sekundę, pas szeroki na 0,32 z prędkością 0,28, wygięcie 0,088, winieta 1,09. Drżenie 1,2 s, tęcza 2 s, śnieg 0,8 s, wyłączenie 2 s (0,25 s do kreski, 0,2 s do punktu, przerwa, powrót od 1,05 s). Kursor co 0,5 s. Litery #ffedd2 z poświatą, klawisz wciśnięty 130 ms."
+ },
+ {
+  "nr": 19,
+  "klip": "19-rozmazany-tytul",
+  "nazwa": "Tytuł rozmazywany palcem",
+  "komponent": "rozmazany-tytul",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Napisy",
+   "Tło i kursor"
+  ],
+  "co": "Wielki biały napis w stopce zachowuje się jak mokra farba. Każde przejechanie kursorem lekko rozciera brzegi liter w stronę ruchu i zostawia ziarnisty, papierowy ślad. Rozmazanie zostaje na stałe i nakłada się przy każdym kolejnym ruchu.",
+  "jak": "Napis jest trzymany w obrazie, który w każdym kroku sam z siebie pobiera kolor przesunięty w stronę ruchu kursora, ale tylko w miękkim kole wokół niego. Szum papieru sprawia, że ślad jest nierówny. Pod spodem zostaje 30% czystego napisu.",
+  "parametry": "Koło o promieniu 0,25 wysokości napisu, przesunięcie 0,02 na ruch, do 4 kroków na klatkę, pełna siła po 100 px drogi. Najmniej 0,3 czystego napisu zostaje zawsze, zanikanie rozmazania poza literami do 0,4 na klatkę. Ziarno papieru 25 px. Napis 514 na 146 px przy oknie 1440 na 900."
+ },
+ {
+  "nr": 20,
+  "klip": "20-liscie-nad-strona",
+  "nazwa": "Liście spadające nad stroną",
+  "komponent": "liscie-nad-strona",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Tło i kursor",
+   "Ilustracje i ikony"
+  ],
+  "co": "Nad treścią strony co kilka sekund przelatuje jeden albo dwa liście. Kołyszą się, zwijają, a na stronie błędu rzucają miękki cień na tekst. Kursor je odpycha, a szybki ruch potrafi je podkręcić.",
+  "jak": "Przezroczyste płótno leży nad całą stroną i nie łapie kliknięć. Każdy liść ma własną prędkość, wahanie i losowy wiatr, a kursor w pobliżu dodaje mu pęd, który powoli gaśnie. Cień to ten sam liść odbity w bok, narysowany do osobnego obrazu.",
+  "parametry": "Pierwszy liść po 2,5 s, następne co 7 do 13 s, co czwarty raz w parze po 0,6 do 1,6 s, najwyżej 3 naraz. Długość od 110 do 170 px, spadanie od 110 do 160 px na sekundę, wahanie od 30 do 80 px, wiatr od 70 do 160 px na sekundę. Kursor działa w promieniu połowy liścia i 75 px, do 1100 px na sekundę. Cień #5a3a1e, krycie 0,22."
+ },
+ {
+  "nr": 21,
+  "klip": "21-menu-krzywe-karty",
+  "nazwa": "Menu z krzywych kart na telefonie",
+  "komponent": "menu-krzywe-karty",
+  "wyrozniony": 0,
+  "pasuje": [
+   "Menu",
+   "Karty i listy"
+  ],
+  "co": "Na telefonie menu składa się z kart, które nadlatują z dołu, każda obrócona, i kładą się lekko krzywo jak rzucone na stół. Na końcu z rogu wsuwa się papierowa kartka ze znaczkiem. Przy zamykaniu karty tracą oparcie z jednej strony i spadają kolejno od ostatniej.",
+  "jak": "Każda karta ma w stylach własny kąt, start i opóźnienie. Położenie i obrót idą osobnymi krzywymi, przy czym obrót kończy później z lekkim przekroczeniem. Zamykanie używa zewnętrznej ramki obracanej wokół lewego albo prawego rogu.",
+  "parametry": "Lot 800 ms, krzywa cubic-bezier(0.16, 1, 0.3, 1), obrót 1000 ms cubic-bezier(0.3, 1.2, 0.5, 1), krycie 300 ms. Opóźnienia 30, 80, 150, 180, 215, 250, 285 i 430 ms. Kąty końcowe od -15 do 7,37 stopnia. Zamykanie 290 ms, krzywa cubic-bezier(0.5, 0, 0.9, 0.5), co 16 ms od końca. Tło z rozmyciem 6 px, 450 ms."
+ }
+]

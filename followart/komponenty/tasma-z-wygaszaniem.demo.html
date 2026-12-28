@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taśma zdjęć, która zatrzymuje się na wybranej osobie</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--piasek:#D9CFBF;--m:3vw;--foto:26vh}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--tusz);color:var(--papier);font-family:Inter,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+.scena{position:absolute;inset:0;box-sizing:border-box;padding:var(--m) 0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(9px,2.1vw,30px)}
+.gora,.srodek,h1{margin:0 var(--m)}
+.gora,.srodek{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.srodek{align-items:end}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(12px,1.5vw,18px)/1 "Archivo Black",sans-serif}
+.znak svg{width:1.8em;height:1.8em;display:block}
+.nota{font:600 clamp(11px,1.35vw,16px)/1 Inter,sans-serif}
+h1{min-height:0}
+h1 svg{display:block;width:100%;height:100%;overflow:visible}
+h1 text{font:900 100px Archivo,"Archivo Black",sans-serif;font-stretch:62%;font-kerning:none;letter-spacing:2.6px;fill:var(--papier)}
+p{margin:0;font:500 clamp(13px,1.9vw,25px)/1.28 Inter,sans-serif;max-width:21em;text-wrap:balance}
+.podpowiedz{font:700 clamp(17px,2.4vw,30px)/1 Caveat,cursive;color:#FF8A4A;white-space:nowrap;pointer-events:none}
+.osoba{width:var(--foto);height:var(--foto)}
+/* plakietka: trzy pociągnięcia flamastrem o zaokrąglonych końcach, rozciągnięte do napisu */
+.osoba b,.osoba i{font:700 max(10px,calc(var(--foto)*.084))/1 Inter,sans-serif;padding:.72em 1.15em .74em;color:var(--tusz);background:center/100% 100% no-repeat}
+.osoba b{transform:rotate(-2.5deg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cg stroke='%23FAF8F4' stroke-linecap='round'%3E%3Cpath d='M15 10L104 7' stroke-width='13'/%3E%3Cpath d='M8 21L112 18' stroke-width='14'/%3E%3Cpath d='M19 32L97 30' stroke-width='14'/%3E%3C/g%3E%3C/svg%3E")}
+.osoba i{transform:rotate(2deg)}
+.osoba.pom i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cg stroke='%23D9CFBF' stroke-linecap='round'%3E%3Cpath d='M22 9L108 8' stroke-width='14'/%3E%3Cpath d='M9 20L101 21' stroke-width='14'/%3E%3Cpath d='M17 31L112 32' stroke-width='13'/%3E%3C/g%3E%3C/svg%3E")}
+.osoba.pia i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cg stroke='%23E8590C' stroke-linecap='round'%3E%3Cpath d='M22 9L108 8' stroke-width='14'/%3E%3Cpath d='M9 20L101 21' stroke-width='14'/%3E%3Cpath d='M17 31L112 32' stroke-width='13'/%3E%3C/g%3E%3C/svg%3E")}
+.pion{--m:16px;--foto:min(42.5vw,21.5vh)}
+.pion .scena{gap:16px}
+.pion .srodek{flex-direction:column;align-items:flex-start;gap:12px}
+.pion p{font-size:18px}
+.pion .podpowiedz{font-size:24px}
+.pion .osoba b,.pion .osoba i{font-size:14px}
+</style>
+</head>
+<body>
+<div class="scena">
+  <div class="gora"><span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span><span class="nota">dziesięć osób</span></div>
+  <h1 aria-label="Bywalcy"><svg preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0">BYWALCY</text></svg></h1>
+  <div class="srodek"><p>Wracają do&nbsp;każdego wpisu i&nbsp;to&nbsp;oni niosą go&nbsp;dalej.</p><span class="podpowiedz" id="hint"></span></div>
+  <div id="tasma"></div>
+</div>
+<script src="tasma-z-wygaszaniem.js"></script>
+<script>
+// Wspólne portrety czytelników WPISOWNI w stylu plakatu nr 6 (raster z kropek). Wklej funkcję do <script> pokazu.
+// portret(1..18, bok) zwraca kwadratowy <canvas>. Tła idą na zmianę:
+//   pomarańcz 1, 5, 9, 13, 16 · piasek 2, 6, 10, 14, 17 · tusz 3, 7, 11, 15 · papier 4, 8, 12, 18
+// Postacie są wymyślone. Na scenie w kolorze tuszu bierz tylko pomarańcz i piasek, na innych daj jasny brzeg.
+function portret(nr, bok = 480) {
+  const T = "#141414", O = "#E8590C", J = "#D9CFBF", P = "#FAF8F4";
+  const c = document.createElement("canvas"); c.width = c.height = Math.round(bok);
+  const x = c.getContext("2d"), z = c.width / 100; x.scale(z, z); x.lineCap = x.lineJoin = "round";
+  const test = document.createElement("canvas").getContext("2d"); // trafienie w kształt liczone w jednostkach 0..100
+  const kształt = (d) => (typeof d === "string" ? new Path2D(d) : d);
+  const elipsa = (a, b, r, q = r, kąt = 0) => { const p = new Path2D(); p.ellipse(a, b, r, q, kąt, 0, 7); return p; };
+  const razem = (...l) => { const p = new Path2D(); l.forEach((e) => p.addPath(kształt(e))); return p; };
+  const tło = (k) => { x.fillStyle = k; x.fillRect(0, 0, 100, 100); };
+  const pełny = (d, k) => { x.fillStyle = k; x.fill(kształt(d)); };
+  const kreska = (d, k, g) => { x.strokeStyle = k; x.lineWidth = g; x.stroke(kształt(d)); };
+  const kropki = (d, k, siła, krok = 2.3) => {
+    const p = kształt(d); x.fillStyle = k; let w = 0;
+    for (let b = 0; b <= 101; b += krok * 0.866, w++) for (let a = w % 2 ? krok / 2 : 0; a <= 101; a += krok) {
+      if (!test.isPointInPath(p, a, b)) continue;
+      const s = Math.max(0, Math.min(1, siła(a, b))); if (s < 0.05) continue;
+      x.beginPath(); x.arc(a, b, krok * 0.6 * Math.sqrt(s), 0, 7); x.fill();
+    }
+  };
+  const światło = (a, b) => 1.02 - (a - 32) / 46 - (b - 40) / 260; // światło z lewej: jasne kropki zlewają się w plamę
+  const cień = (a, b) => (a - 47) / 34 + (b - 40) / 300;           // cień z prawej: ciemne kropki na jasnej skórze
+  // głowa z szyją i uszami; jasna=null znaczy skóra z samych jasnych kropek na ciemnym tle
+  const głowa = (o) => {
+    const { baza, kropka, cx = 50, cy = 44, rx = 17, ry = 21, broda = 0.46, uszy = true } = o;
+    const g = `M${cx - rx} ${cy}C${cx - rx} ${cy - ry * 1.3} ${cx + rx} ${cy - ry * 1.3} ${cx + rx} ${cy}C${cx + rx} ${cy + ry * 0.75} ${cx + rx * broda} ${cy + ry * 1.12} ${cx} ${cy + ry * 1.12}C${cx - rx * broda} ${cy + ry * 1.12} ${cx - rx} ${cy + ry * 0.75} ${cx - rx} ${cy}Z`;
+    const szyja = `M${cx - 8} ${cy + ry * 0.6}H${cx + 8}V${cy + ry * 1.12 + 11}C${cx + 6} ${cy + ry * 1.12 + 17} ${cx - 6} ${cy + ry * 1.12 + 17} ${cx - 8} ${cy + ry * 1.12 + 11}Z`;
+    const u = razem(elipsa(cx - rx, cy + 3, 3.2, 5), elipsa(cx + rx, cy + 3, 3.2, 5));
+    if (baza) {
+      pełny(szyja, baza); kropki(szyja, kropka, (a, b) => 0.35 + cień(a, b) + (b < cy + ry * 1.12 + 5 ? 0.25 : 0));
+      if (uszy) { pełny(u, baza); kropki(u, kropka, (a, b) => cień(a, b) * 0.9); }
+      pełny(g, baza); kropki(g, kropka, cień);
+    } else {
+      kropki(szyja, kropka, (a, b) => światło(a, b) - (b < cy + ry * 1.12 + 6 ? 0.42 : 0.2));
+      if (uszy) kropki(u, kropka, światło);
+      kropki(g, kropka, światło);
+    }
+    return g;
+  };
+  // spuszczone powieki (czyta), nos i usta; k = kolor kreski
+  const rysy = (k, o = {}) => {
+    const { cx = 50, cy = 45, r = 7.5, brwi = true, oczy = true, usta = 1, nos = true, w = 1.5 } = o;
+    if (brwi) kreska(`M${cx - r - 4} ${cy - 5.6}Q${cx - r} ${cy - 8} ${cx - r + 4} ${cy - 5.8}M${cx + r - 4} ${cy - 5.8}Q${cx + r} ${cy - 8} ${cx + r + 4} ${cy - 5.6}`, k, w * 1.25);
+    if (oczy) kreska(`M${cx - r - 3} ${cy}Q${cx - r} ${cy + 2.6} ${cx - r + 3} ${cy}M${cx + r - 3} ${cy}Q${cx + r} ${cy + 2.6} ${cx + r + 3} ${cy}`, k, w);
+    if (nos) kreska(`M${cx + 0.6} ${cy + 1}L${cx + 2.6} ${cy + 8}Q${cx + 1} ${cy + 9.4} ${cx - 1.6} ${cy + 8.8}`, k, w * 0.9);
+    if (usta) kreska(`M${cx - 4.6} ${cy + 14.4}Q${cx} ${cy + 14.4 + 2.8 * usta} ${cx + 4.6} ${cy + 14.4}`, k, w * 1.15);
+  };
+  const tors = (l = 9, g = 76, p = 91) => `M${l} 101C${l} ${g + 9} ${l + 14} ${g + 3} 40 ${g - 3}Q50 ${g + 6} 60 ${g - 3}C${p - 14} ${g + 3} ${p} ${g + 9} ${p} 101Z`;
+  const okulary = (k, o = {}) => {
+    const { cx = 50, cy = 46, r = 6.4, d = 8, typ = "koło", g = 2, szkło } = o;
+    const s = typ === "koło" ? razem(elipsa(cx - d, cy, r), elipsa(cx + d, cy, r))
+      : typ === "kot" ? `M${cx - d - 8.5} ${cy - 6}L${cx - 1.8} ${cy - 3.4}Q${cx - 2} ${cy + 5} ${cx - d} ${cy + 5}Q${cx - d - 6} ${cy + 5} ${cx - d - 8.5} ${cy - 6}ZM${cx + d + 8.5} ${cy - 6}L${cx + 1.8} ${cy - 3.4}Q${cx + 2} ${cy + 5} ${cx + d} ${cy + 5}Q${cx + d + 6} ${cy + 5} ${cx + d + 8.5} ${cy - 6}Z`
+      : `M${cx - d - 7} ${cy - 5}H${cx - 1.6}V${cy + 5}H${cx - d - 7}ZM${cx + 1.6} ${cy - 5}H${cx + d + 7}V${cy + 5}H${cx + 1.6}Z`;
+    if (szkło) pełny(s, szkło); kreska(s, k, g); kreska(`M${cx - 2.4} ${cy - 0.8}H${cx + 2.4}`, k, g);
+  };
+
+  if (nr === 1) { // czapka z wywinięciem i broda
+    tło(O); pełny(tors(), T); kropki(tors(), O, (a, b) => (a - 58) / 60); głowa({ baza: P, kropka: T });
+    pełny("M33 48C34 73 42 76 50 76S66 73 67 48C63 57 58 57 50 57S37 57 33 48Z", T); kreska("M45 62.5Q50 65 55 62.5", P, 1.8);
+    pełny("M31 37C29 11 71 11 69 37Z", T); kropki("M31 37C29 11 71 11 69 37Z", O, (a, b) => (a - 52) / 34); pełny("M29 31H71Q73 31 73 33.5V38Q73 40.5 71 40.5H29Q27 40.5 27 38V33.5Q27 31 29 31Z", J); kreska("M34 32V39.5M40 32V39.5M46 32V39.5M52 32V39.5M58 32V39.5M64 32V39.5", T, 0.9);
+    rysy(T, { brwi: false, usta: 0, cy: 47 });
+  } else if (nr === 2) { // proste długie włosy z grzywką
+    tło(J); pełny("M27 100C22 70 22 12 50 12S78 70 73 100Z", T); pełny(tors(12, 80, 88), P); kropki(tors(12, 80, 88), T, (a) => (a - 60) / 50); pełny("M40 73Q50 86 60 73L62.5 76Q50 93 37.5 76Z", O);
+    głowa({ baza: P, kropka: T, uszy: false }); rysy(T, { brwi: false, cy: 48 });
+    pełny("M31 42C30 14 70 14 69 42Q50 36 31 42Z", T); pełny("M34 24C27 40 29 74 27 100H20C21 60 20 28 34 24ZM66 24C73 40 71 74 73 100H80C79 60 80 28 66 24Z", T);
+  } else if (nr === 3) { // kok i okrągłe okulary
+    tło(T); pełny(elipsa(50, 13.5, 9.5, 8.5), O); kropki(tors(), J, (a, b) => światło(a, b) * 0.8);
+    głowa({ kropka: P }); pełny("M31.6 43C30 14 70 14 68.4 43C66 32 59 27 50 27S34 32 31.6 43Z", O); kreska("M43 20.5Q50 23.5 57 20.5", T, 1.6);
+    rysy(T, { brwi: false, oczy: false, cy: 47 }); okulary(O, { cy: 47, r: 7, d: 8.6, g: 2.4, szkło: T });
+  } else if (nr === 4) { // afro i kanciaste okulary
+    tło(P); const a4 = razem(elipsa(50, 33, 31, 27), elipsa(27, 46, 12), elipsa(73, 46, 12)); pełny(a4, T); kropki(a4, P, (a, b) => 0.34 - Math.hypot(a - 34, b - 18) / 60);
+    pełny(tors(), T); głowa({ baza: O, kropka: T, cy: 47, ry: 20, uszy: false }); rysy(T, { brwi: false, oczy: false, cy: 49, usta: 1.3 });
+    pełny("M32 41C36 27 64 27 68 41Q50 34 32 41Z", T); okulary(T, { cy: 49, typ: "kwadrat", szkło: P }); rysy(T, { brwi: false, nos: false, usta: 1.3, cy: 49 }); kreska("M17 92Q50 82 83 92M13 100Q50 90 87 100", O, 2.6);
+  } else if (nr === 5) { // kapelusz z szerokim rondem
+    tło(O); pełny("M30 40C24 60 27 78 22 92H78C73 78 76 60 70 40Z", T); pełny(tors(10, 79, 90), P); kropki(tors(10, 79, 90), T, (a) => (a - 52) / 60);
+    głowa({ baza: J, kropka: T, uszy: false, cy: 47, ry: 19 }); rysy(T, { brwi: false, cy: 50 }); kropki("M33 37H67V48H33Z", T, (a, b) => 0.95 - (b - 37) / 11, 2);
+    pełny("M34 33C34 9 42 13 50 13S66 9 66 33Z", T); pełny(elipsa(50, 36, 37, 6.4, -0.06), T); pełny("M34 27.5Q50 31.5 66 27.5V32.5Q50 36 34 32.5Z", J);
+  } else if (nr === 6) { // czapka z daszkiem w bok i bluza
+    tło(J); pełny("M6 101C8 84 24 80 34 73Q50 86 66 73C76 80 92 84 94 101Z", P); kropki("M6 101C8 84 24 80 34 73Q50 86 66 73C76 80 92 84 94 101Z", T, (a, b) => (a - 50) / 58);
+    głowa({ baza: T, kropka: J, uszy: true }); kreska("M44 84V97M56 84V97", O, 1.8);
+    rysy(J, { brwi: true, cy: 48 }); pełny("M31 39C29 12 71 12 69 39Q50 33 31 39Z", O); pełny("M31 39Q50 32 62 36.5L20 45.5Q10 46 12 42Q18 37 31 34Z", O); kreska("M31 39Q46 33.5 60 36.2", T, 1.3); pełny(elipsa(50, 18, 2.4, 1.6), T);
+  } else if (nr === 7) { // łysy, słuchawki, siwa broda
+    tło(T); kropki(tors(6, 77, 94), O, (a, b) => światło(a, b) * 0.95); głowa({ kropka: P, uszy: false });
+    kropki("M33 47C33 72 42 78 50 78S67 72 67 47C64 58 58 56 50 56S36 58 33 47Z", T, () => 1, 2); kropki("M33 47C33 72 42 79 50 79S67 72 67 47C64 58 58 56 50 56S36 58 33 47Z", J, (a, b) => światło(a, b) * 0.62, 2.3);
+    kreska("M30 46C26 8 74 8 70 46", O, 4.4); pełny("M24 40H32Q34 40 34 42V56Q34 58 32 58H27Q23 58 23 54V44Q23 40 27 40ZM68 40H73Q77 40 77 44V54Q77 58 73 58H68Q66 58 66 56V42Q66 40 68 40Z", O); rysy(T, { usta: 0, cy: 46 }); kreska("M45 64Q50 66 55 64", T, 1.9);
+  } else if (nr === 8) { // profil z kucykiem
+    tło(P); pełny("M34 30C14 24 8 46 14 66C16 58 22 48 32 46Z", T); kropki("M34 30C14 24 8 46 14 66C16 58 22 48 32 46Z", P, (a, b) => 0.4 - Math.hypot(a - 18, b - 36) / 26);
+    pełny("M14 101C16 84 28 80 38 76L56 74C68 80 74 88 76 101Z", T);
+    const t8 = "M36 24C54 14 68 24 68 38L74 48Q75 50.5 71 51L71 56Q72 58 69.6 59.4Q71 62 68.4 63.4Q69 70 62 70L56 69V80L38 80V60C28 50 26 32 36 24Z"; pełny(t8, J); kropki(t8, T, (a, b) => (56 - a) / 32 + (b > 66 ? 0.4 : 0));
+    pełny("M66 30C66 14 46 10 34 20C24 28 26 46 34 56C40 54 41 46 44 40C52 40 62 38 66 30Z", T); pełny(elipsa(32, 37, 3.4, 5.4, 0.3), O); kreska("M61 45.5Q64 47.6 67 45.6M60 40.4Q64 38 67.4 39.8", T, 1.7); kreska("M66 63H70", T, 1.4);
+    pełny("M34 72Q48 80 60 71L63 80Q48 90 32 82Z", O);
+  } else if (nr === 9) { // jasny bob, ciemna skóra
+    tło(O); pełny("M24 62C18 10 82 10 76 62Q76 66 71 66H29Q24 66 24 62Z", J); kropki("M24 62C18 10 82 10 76 62Q76 66 71 66H29Q24 66 24 62Z", T, (a) => (a - 60) / 46);
+    pełny(tors(12, 78, 88), T); kropki(tors(12, 78, 88), O, (a) => (a - 56) / 60); kreska("M37 76.5Q50 90 63 76.5", P, 2.6); głowa({ baza: T, kropka: J, uszy: false, ry: 20 });
+    rysy(P, { cy: 47, usta: 1.4 }); pełny("M32 45C30 16 60 20 69 46C60 42 48 36 45 28C44 36 38 42 32 45Z", J); pełny(elipsa(32, 60, 2.4), P); pełny(elipsa(68, 60, 2.4), P);
+  } else if (nr === 10) { // przedziałek, wąsy, krawat
+    tło(J); pełny(tors(8, 76, 92), P); kropki(tors(8, 76, 92), T, (a) => (a - 60) / 56); głowa({ baza: P, kropka: T });
+    pełny("M46.5 79L50 76.5L53.5 79L52 84L55 101H45L48 84Z", O); kreska("M40 73L46 83L50 77L54 83L60 73", T, 1.5);
+    pełny("M31.5 42C27 16 46 12 57 15C72 16 72 32 68.6 42C67 36 65 32 62 29C52 32 44 30 41 25C40 32 34 35 31.5 42Z", T); rysy(T, { brwi: false, oczy: false, usta: 0, cy: 45 });
+    pełny("M50 56.6C54 54 60 56 63 61C58 62.5 53 62 50 60C47 62 42 62.5 37 61C40 56 46 54 50 56.6Z", T); okulary(O, { cy: 46.5, r: 6.6, d: 8.2, g: 2.3 }); rysy(T, { brwi: false, nos: false, usta: 0, cy: 46 });
+  } else if (nr === 11) { // burza loków
+    tło(T); const l11 = razem(...[[30, 30, 11], [40, 19, 11], [54, 16, 11], [67, 22, 11], [74, 35, 10], [76, 49, 9.5], [73, 62, 9], [25, 44, 10], [25, 58, 9.5], [29, 69, 8], [70, 72, 7]].map((q) => elipsa(...q)));
+    pełny(l11, J); [[30, 30, 6], [40, 19, 6], [54, 16, 6], [67, 22, 6], [74, 35, 5.4], [76, 49, 5], [73, 62, 4.6], [25, 44, 5.4], [25, 58, 5]].forEach(([a, b, r]) => kreska(`M${a - r} ${b}A${r} ${r} 0 1 1 ${a} ${b + r}`, T, 1.7));
+    kropki(tors(14, 82, 86), O, (a, b) => światło(a, b) + 0.1); pełny("M41 71H59V81Q50 86 41 81Z", O); głowa({ baza: P, kropka: T, uszy: false, cy: 46, ry: 20 }); kreska("M42 74H58M42 78H58", T, 1);
+    pełny("M41 72H59V80Q50 85 41 80Z", O); rysy(T, { cy: 48, usta: 1.5 }); pełny("M33 43C32 24 68 22 67 43C62 33 56 36 52 31C48 37 40 34 33 43Z", J); pełny(elipsa(41, 31, 5), J); pełny(elipsa(58, 30, 5), J); kreska("M38 33A4 4 0 1 1 43 34M55 32A4 4 0 1 1 60 33", T, 1.5);
+  } else if (nr === 12) { // chusta
+    tło(P); const h12 = "M50 9C24 9 23 34 25 50C26 64 20 82 11 101H89C80 82 74 64 75 50C77 34 76 9 50 9Z"; pełny(h12, O); kropki(h12, T, (a, b) => (a - 62) / 40);
+    const t12 = "M35 42C35 22 65 22 65 42C65 60 58 67 50 67S35 60 35 42Z"; pełny(t12, J); kropki(t12, T, cień); rysy(T, { cy: 45, r: 7, usta: 1.3 }); kreska("M30 66Q48 82 72 72M22 86Q46 96 70 80", T, 1.8);
+  } else if (nr === 13) { // wysoki irokez, kolczyk
+    tło(O); pełny(tors(8, 78, 92), P); głowa({ baza: J, kropka: T }); kropki("M32 41C32 20 68 20 68 41C64 34 60 30 50 30S36 34 32 41Z", T, (a, b) => 0.8, 2);
+    pełny("M41 31L37 14L44 18L46 5L52 14L58 6L58 18L64 13L59 31Q50 27 41 31Z", T); rysy(T, { cy: 47, usta: 0.7 }); pełny(elipsa(32, 53, 2), P); kreska("M34 81L50 92L66 81", T, 2); kreska(elipsa(50, 95, 3.4), T, 1.8); kropki(tors(8, 78, 92), T, (a) => (a - 68) / 50);
+  } else if (nr === 14) { // beret i rudy bob
+    tło(J); pełny("M27 66C24 30 34 24 50 24S76 30 73 66Q66 71 50 71T27 66Z", O); kropki("M27 66C24 30 34 24 50 24S76 30 73 66Q66 71 50 71T27 66Z", T, (a) => (a - 60) / 40);
+    pełny(tors(12, 78, 88), T); kreska("M20 90Q50 80 80 90M16 97Q50 87 84 97", P, 2.4); głowa({ baza: P, kropka: T, uszy: false, cy: 47, ry: 19, rx: 15.5 }); rysy(T, { cy: 49, usta: 1.2 }); pełny("M33 40Q50 32 67 40L68 48Q60 40 50 40T32 48Z", O);
+    pełny("M22 32C14 12 60 4 76 18C86 28 76 38 66 36C52 33 40 35 32 39C27 40 24 37 22 32Z", T); kreska("M50 12L53 6", T, 2.6); kropki("M22 32C14 12 60 4 76 18C86 28 76 38 66 36C52 33 40 35 32 39C27 40 24 37 22 32Z", J, (a, b) => 0.42 - Math.hypot(a - 34, b - 17) / 30);
+  } else if (nr === 15) { // dwa koki, koszulka w paski
+    tło(T); pełny(elipsa(29, 20, 10.5), P); pełny(elipsa(71, 20, 10.5), P); kreska("M24 18A5.5 5.5 0 1 1 31 25M66 18A5.5 5.5 0 1 1 73 25", T, 1.7); pełny(tors(), P); kreska("M19 85Q50 98 81 85M11 93Q50 108 89 93", O, 3.8);
+    głowa({ baza: O, kropka: T }); pełny("M31.6 43C29 14 71 14 68.4 43C66 34 58 30 50 23C42 30 34 34 31.6 43Z", P); kropki("M50 19C60 17 71 20 68.4 43C66 34 58 30 50 23Z", T, (a) => (a - 54) / 24); rysy(T, { cy: 47, usta: 1.6 });
+  } else if (nr === 16) { // starsza pani, kocie okulary, korale
+    tło(O); const w16 = razem(...[[30, 34, 9], [34, 23, 9], [44, 16, 9.5], [56, 16, 9.5], [66, 23, 9], [70, 34, 9], [71, 45, 7.5], [29, 45, 7.5]].map((q) => elipsa(...q))); pełny(w16, J); kropki(w16, T, (a, b) => (a - 56) / 40);
+    pełny(tors(), T); głowa({ baza: P, kropka: T, uszy: false }); pełny("M33 42C33 24 67 24 67 42C62 32 58 33 50 32S38 32 33 42Z", J); okulary(T, { cy: 47, typ: "kot", szkło: P, g: 2 }); rysy(T, { brwi: false, oczy: true, cy: 47, usta: 1.6, w: 1.3 });
+    [[36, 79], [41, 83.5], [47, 86], [53, 86], [59, 83.5], [64, 79]].forEach((q) => pełny(elipsa(...q, 2.9), P));
+  } else if (nr === 17) { // warkoczyki z opaską
+    tło(J); [22, 28.5, 71.5, 78].forEach((a, i) => { for (let q = 0; q < 9; q++) pełny(elipsa(a + (i < 2 ? -1 : 1) * Math.sin(q / 3) * 1.6, 36 + q * 6.1, 3.6, 3.9), T); });
+    pełny("M26 46C20 6 80 6 74 46Z", T); pełny(tors(14, 78, 86), P); kropki(tors(14, 78, 86), T, (a) => (a - 58) / 54); głowa({ baza: T, kropka: J, uszy: false }); kropki("M33 44C33 60 38 67 50 67V44Z", J, (a, b) => 0.5 - (a - 34) / 26);
+    pełny("M31 38C31 20 69 20 69 38Q50 30 31 38Z", T); pełny("M27.5 36Q50 23 72.5 36L73.5 29.5Q50 15 26.5 29.5Z", O); rysy(P, { cy: 47, usta: 1.3 });
+  } else { // 18: kaptur
+    tło(P); const k18 = "M50 6C22 8 19 40 22 60C14 72 6 84 4 101H96C94 84 86 72 78 60C81 40 78 8 50 6Z"; pełny(k18, T); kropki(k18, P, (a, b) => 0.5 - Math.hypot(a - 26, b - 40) / 44);
+    const t18 = "M33 42C33 16 67 16 67 42C67 62 59 69 50 69S33 62 33 42Z"; pełny(t18, O); kropki(t18, T, (a, b) => cień(a, b) + Math.max(0, 0.9 - (b - 22) / 14)); rysy(T, { cy: 47, usta: 0.8 }); kreska("M42 78C40 86 43 92 41 98M58 78C60 86 57 92 59 98", O, 2.2);
+  }
+  return c;
+}
+
+const tasma = document.getElementById("tasma");
+const pion = () => innerHeight > innerWidth;
+const dotyk = matchMedia("(pointer: coarse)").matches || pion();
+document.getElementById("hint").textContent = dotyk ? "dotknij zdjęcia" : "najedź na zdjęcie";
+// tła portretów tylko pomarańczowe i piaskowe: na czarnej scenie czarne zdjęcie nie miałoby brzegu
+[[1, "Tomek Dąb", "Zapisuje"], [2, "Ola Nowak", "Odpisuje"], [5, "Iga Sowa", "Podaje dalej"], [10, "Marek Lis", "Liczy zapisy"], [9, "Ewa Zając", "Poleca"],
+ [6, "Kuba Rój", "Czyta rano"], [13, "Olek Jeż", "Pyta"], [14, "Kasia Bór", "Notuje"], [16, "Halina Mak", "Cytuje"], [17, "Maja Kos", "Wraca co wtorek"]].forEach(([n, imie, rola]) => {
+  const d = document.createElement("div");
+  d.className = "osoba " + ([1, 5, 9, 13, 16].includes(n) ? "pom" : "pia");
+  const c = portret(n, 520); c.setAttribute("role", "img"); c.setAttribute("aria-label", "Portret: " + imie);
+  d.append(c); d.insertAdjacentHTML("beforeend", `<b data-label="name">${imie}</b><i data-label="role">${rola}</i>`);
+  tasma.append(d);
+});
+function slowo() {
+  const t = document.querySelector("h1 text");
+  t.parentNode.setAttribute("viewBox", `3.6 -69.6 ${t.getComputedTextLength() - 6.6} 70.4`);
+}
+const uklad = () => { document.documentElement.classList.toggle("pion", pion()); slowo(); };
+uklad();
+if (document.fonts) { document.fonts.load('900 40px "Archivo"', "BYWALCY").then(slowo, () => {}); document.fonts.ready.then(slowo); }
+const fx = focusMarquee(tasma, { mobileBreakpoint: 500 }); // małe okno ramki to nie telefon
+addEventListener("resize", () => { uklad(); fx.set({}); });
+
+// pokaz sam wybiera kogoś co kilka sekund, dopóki nikt nie ruszył myszą ani palcem; po 8 s spokoju wraca
+const spokoj = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ostatni = -1e9, mx = null, wybrany = false, od = performance.now() + 1500, nr = 0;
+const gdzie = [[0.36, 0.2], [0.7, 0.8], [0.5, 0.2], [0.22, 0.8], [0.8, 0.2]];
+// zdjęcie wybrane przez pokaz: pierwsze stuknięcie palcem przejmuje je i zostawia podświetlone, dopiero następne gasi
+let zPokazu = null, palec = false;
+const wybierz = (x, y) => { fx.selectAt(x, y); zPokazu = [...tasma.querySelectorAll("tsw-item")].find((e) => e.style.zIndex === "2") || null; };
+addEventListener("pointerdown", (e) => { palec = e.pointerType !== "mouse"; }, { capture: true, passive: true });
+addEventListener("click", (e) => {
+  if (!palec) return;
+  if (zPokazu && zPokazu.style.zIndex === "2" && zPokazu.contains(e.target)) e.stopPropagation(); // komponent nie widzi „drugiego stuknięcia”
+  zPokazu = null;
+}, true);
+if (spokoj) setTimeout(() => wybierz(0.3), 300);
+else setInterval(() => {
+  const now = performance.now();
+  if (now - ostatni < 8000) { od = now + 1000; wybrany = false; return; }
+  if (now < od) return;
+  if (wybrany) { fx.release(); wybrany = false; od = now + 1700; }
+  else { const [x, y] = gdzie[nr++ % gdzie.length]; wybierz(x, pion() ? y : undefined); wybrany = true; od = now + 2300; }
+}, 100);
+const przejmij = () => { if (wybrany) { fx.release(); wybrany = false; } ostatni = performance.now(); };
+addEventListener("pointermove", (e) => {
+  if (!e.isTrusted || e.pointerType !== "mouse") return;
+  if (mx && Math.hypot(e.clientX - mx[0], e.clientY - mx[1]) < 4) return;
+  const pierwszy = !mx; mx = [e.clientX, e.clientY];
+  if (pierwszy) return;
+  // zdjęcie, na którym mysz już stoi, zostaje wybrane
+  if (wybrany && e.target.closest && e.target.closest("tsw-item")) wybrany = false;
+  przejmij();
+}, { passive: true });
+addEventListener("pointerdown", () => { wybrany = false; ostatni = performance.now(); }, { passive: true });
+addEventListener("keydown", () => { wybrany = false; ostatni = performance.now(); });
+</script>
+</body>
+</html>

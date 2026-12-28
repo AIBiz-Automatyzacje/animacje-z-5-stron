@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo rysowane kreską</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #intro{position:absolute;inset:0;cursor:pointer}
+  .head{position:absolute;left:calc(var(--dli-sq-left) + clamp(10px,2.2vw,24px));top:calc(var(--dli-sq-top) + clamp(10px,2.2vw,24px));width:calc(var(--dli-sq-size) * .8);z-index:3}
+  h1{margin:0;font:400 clamp(18px,4.4vw,48px)/1.02 "Archivo Black",sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:#E8590C}
+  p{margin:1.4vh 0 0;color:#6E6A61;font-size:clamp(11px,1.45vw,16px);max-width:28em}
+  .hint{position:absolute;right:5vw;bottom:6vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg);z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+  <div id="intro">
+    <svg viewBox="0 0 100 100" aria-label="Znak AA">
+      <path fill-rule="evenodd" d="M4 94 L20 6 L32 6 L48 94 L36 94 L33 76 L19 76 L16 94 Z M21 64 L31 64 L26 30 Z"/>
+      <path fill-rule="evenodd" d="M52 94 L68 6 L80 6 L96 94 L84 94 L81 76 L67 76 L64 94 Z M69 64 L79 64 L74 30 Z"/>
+    </svg>
+    <div class="head" data-intro-title>
+      <h1>Zbuduj raz,<br><em>działa</em> zawsze.</h1>
+      <p>Automatyzacje, które robią robotę za ciebie.</p>
+    </div>
+  </div>
+  <div class="hint">kliknij, żeby powtórzyć</div>
+  <script src="logo-rysowane-kreska.js"></script>
+  <script>
+    const root = document.getElementById("intro");
+    const small = () => Math.round(Math.max(40, Math.min(80, Math.min(innerWidth, innerHeight) * 0.1)));
+    let intro = null;
+    const make = () => { if (intro) intro.destroy(); intro = drawnLogoIntro(root, { endSize: small(), endLeft: small() * 0.45, endBottom: small() * 0.45 }); };
+    document.fonts.ready.then(make);
+    let timer = setInterval(() => intro && intro.play(), 7000);
+    root.addEventListener("click", () => { if (!intro) return; intro.play(); clearInterval(timer); timer = setInterval(() => intro.play(), 7000); });
+  </script>
+</body>
+</html>

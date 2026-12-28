@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napis z pikselowym wejściem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;display:flex;align-items:center;justify-content:center}
+  .card{position:relative;width:min(78vw,124vh);height:62vh;background:#fff;border:1px solid #E5E1D8;border-radius:14px;box-shadow:0 10px 30px rgba(20,20,20,.06);display:flex;flex-direction:column;justify-content:space-between;padding:4.5vh 4vw;box-sizing:border-box;cursor:pointer;user-select:none}
+  .meta{display:flex;justify-content:space-between;color:#6E6A61;font:600 clamp(8px,1.1vw,12px)/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+  .meta b{color:#E8590C;font-weight:700}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(26px,7.4vw,92px);line-height:.95;margin:0;letter-spacing:-.005em;color:#141414}
+  .raster{position:absolute;right:4vw;top:50%;width:18vh;height:18vh;transform:translateY(-50%);background-image:radial-gradient(#E5E1D8 22%,transparent 24%);background-size:12px 12px;border-radius:50%}
+  p{margin:0;color:#6E6A61;font-size:clamp(10px,1.4vw,15px);max-width:44ch}
+  .hint{position:absolute;right:7vw;bottom:6vh;font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-5deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="card" id="karta">
+      <div class="raster"></div>
+      <div class="meta"><span>Projekt <b id="nr">01</b> / 04</span><span>Siatka 50 → 500 kratek</span></div>
+      <h1 id="tytul">Ciche<br>miasto</h1>
+      <p>Tytuł wchodzi z grubych pikseli, a duchy liter zlewają się w ostry napis.</p>
+    </div>
+  </div>
+  <div class="hint">kliknij kartę ↑</div>
+  <script src="napis-pikselowe-wejscie.js"></script>
+  <script>
+    const titles = ["Ciche<br>miasto", "Złota<br>godzina", "Trzeci<br>sezon", "Nocny<br>przelot"];
+    const h1 = document.getElementById("tytul"), nr = document.getElementById("nr");
+    const fx = pixelTextReveal(h1, { ghostColors: ["#E8590C", "#8a9bb5"] });
+    let i = 0, timer;
+    function next() {
+      i = (i + 1) % titles.length;
+      h1.innerHTML = titles[i];
+      nr.textContent = String(i + 1).padStart(2, "0");
+      fx.redraw(); fx.play();
+    }
+    // pokaz sam przełącza tytuły, kliknięcie przełącza od razu
+    const loop = () => { timer = setTimeout(() => { next(); loop(); }, 3000); };
+    loop();
+    document.getElementById("karta").addEventListener("click", () => { clearTimeout(timer); next(); loop(); });
+  </script>
+</body>
+</html>

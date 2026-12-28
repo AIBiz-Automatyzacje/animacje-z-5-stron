@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wachlarz próbek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 9vw;box-sizing:border-box}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(17px,3.4vw,38px);line-height:1;margin:0 0 clamp(14px,6vh,48px)}
+  #paleta{width:100%}
+  #paleta .swf-root{--swf-h:clamp(18px,6.6vh,54px);gap:clamp(4px,2.6vh,22px);--swf-label-margin:0 0 clamp(3px,1vh,8px);--swf-info-padding:clamp(5px,1.2vh,9px) clamp(6px,1vw,11px)}
+  #paleta .swf-label{font-size:clamp(9px,1.2vw,12px)}
+  #paleta .swf-info{font-size:clamp(8px,1.1vw,11px)}
+  .hint{position:absolute;right:6vw;top:7vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <h1>Trzy rodziny kolorów</h1>
+    <div id="paleta"></div>
+  </div>
+  <div class="hint">jedź kursorem po rzędzie ↓</div>
+  <script src="wachlarz-probek.js"></script>
+  <script>
+    // szarości: 14 kroków od tuszu do papieru
+    const mix = (a, b, t) => "#" + [0, 1, 2].map((i) => { const x = parseInt(a.substr(1 + i * 2, 2), 16), y = parseInt(b.substr(1 + i * 2, 2), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, "0"); }).join("").toUpperCase();
+    const greys = Array.from({ length: 14 }, (_, i) => ({ name: `Szarość ${(i + 1) * 50}`, hex: mix("#141414", "#F1EDE6", i / 13) }));
+    const fan = swatchFan(document.getElementById("paleta"), {
+      rows: [
+        { label: "Główne", colors: [{ name: "Pomarańcz", hex: "#E8590C" }, { name: "Papier", hex: "#FAF8F4" }, { name: "Tusz", hex: "#141414" }] },
+        { label: "Akcenty", colors: [
+          { name: "Rdza", hex: "#9A3412" }, { name: "Cegła", hex: "#C2410C" }, { name: "Pomarańcz", hex: "#E8590C" }, { name: "Mandarynka", hex: "#F07A3A" },
+          { name: "Morela", hex: "#F59B66" }, { name: "Brzoskwinia", hex: "#F9BC93" }, { name: "Krem", hex: "#FCDCC4" }, { name: "Piasek", hex: "#E5E1D8" },
+          { name: "Kamień", hex: "#B3AEA4" }, { name: "Glina", hex: "#8F8A80" }, { name: "Grafit", hex: "#6E6A61" }, { name: "Węgiel", hex: "#3A3732" },
+          { name: "Brzoskwinia jasna", hex: "#FFE8D9" } ] },
+        { label: "Szarości", colors: greys },
+      ],
+    });
+
+    // pokaz sam: wirtualny kursor jedzie po kolejnych rzędach, dopóki nie ruszysz myszą nad paletą
+    let auto = true;
+    const t0 = performance.now() + 2600;
+    (function tick(now) {
+      if (!auto) return;
+      const t = (now - t0) / 1000;
+      if (t > 0) {
+        const row = Math.floor(t / 2.6) % 3, f = (t % 2.6) / 2.6;
+        const r = fan.rows[row].getBoundingClientRect();
+        const x = r.left + r.width * (0.5 - 0.5 * Math.cos(f * Math.PI * 2)) * 1.0;
+        fan.pointAt(x, row);
+      }
+      requestAnimationFrame(tick);
+    })(performance.now());
+    document.getElementById("paleta").addEventListener("pointerenter", () => { auto = false; fan.pointAt(0, null); });
+  </script>
+</body>
+</html>

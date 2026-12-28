@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napis na osi czasu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #os{position:absolute;inset:8vh 5vw 5vh;background:#fff;border:1px solid #E5E1D8;border-radius:14px;overflow:hidden;cursor:pointer}
+  #os h2{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(18px,4.6vw,52px);line-height:1.12;max-width:15ch}
+  #os .tlt-tl{--tlt-row:clamp(12px,3.6vh,26px);font-size:clamp(8px,1vw,11px)}
+  .hint{position:absolute;right:6vw;top:1.5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-2deg);pointer-events:none}
+</style>
+</head>
+<body>
+  <div id="os"><h2>Nasz ruch jest świeży, lekki i elastyczny</h2></div>
+  <div class="hint">kliknij i kręć kółkiem</div>
+  <script src="napis-na-osi-czasu.js"></script>
+  <script>
+    const os = document.getElementById("os");
+    const tt = timelineType(os, { scroll: false, boxes: [{ word: 3 }, { word: 4 }, { word: 6 }] });
+    // pokaz sam: postęp w pętli; po kliknięciu sterujesz kółkiem
+    let auto = true, p = 0;
+    const t0 = performance.now();
+    (function tick(now) {
+      if (!auto) return;
+      const t = ((now - t0) / 1000) % 8;
+      tt.setProgress(Math.min(1, Math.max(0, (t - 0.5) / 6)));
+      requestAnimationFrame(tick);
+    })(t0);
+    os.addEventListener("click", () => {
+      if (!auto) return;
+      auto = false; p = tt.progress;
+      document.querySelector(".hint").textContent = "kręć kółkiem ↕";
+      addEventListener("wheel", (e) => { e.preventDefault(); p = Math.max(0, Math.min(1, p + e.deltaY / 2500)); tt.setProgress(p); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

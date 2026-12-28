@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Szklana karta z najazdem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;box-sizing:border-box;padding:6vh 5vw;display:flex;flex-direction:column;justify-content:center;gap:4vh}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(16px,3.2vw,36px);margin:0}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4vw}
+  .card{position:relative;aspect-ratio:4/5;max-height:62vh;border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 10px 30px rgba(20,20,20,.08)}
+  .card .t{position:absolute;left:7%;bottom:6%;right:7%;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;font:600 clamp(8px,1.15vw,13px)/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+  .card .t i{font-style:normal;opacity:.6}
+  .hint{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%) rotate(-3deg);font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;white-space:nowrap}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <h1>Karty usług</h1>
+    <div class="row">
+      <div class="card" data-v="0"><div class="t" style="color:#FAF8F4"><span>Strony</span><i>01</i></div></div>
+      <div class="card" data-v="1"><div class="t" style="color:#141414"><span>Aplikacje</span><i>02</i></div></div>
+      <div class="card" data-v="2"><div class="t" style="color:#141414"><span>Automaty</span><i>03</i></div></div>
+    </div>
+  </div>
+  <div class="hint">↑ najedź na kartę</div>
+  <script src="szklana-karta-najazd.js"></script>
+  <script>
+    // plakaty i „filmy” rysowane w pokazie: paleta papier i tusz, wielkie cyfry, raster z kropek
+    const P = [{ bg: "#141414", fg: "#E8590C", dot: "#3a3733" }, { bg: "#E8590C", fg: "#141414", dot: "#f08a4f" }, { bg: "#FAF8F4", fg: "#141414", dot: "#E5E1D8" }];
+    function poster(i, t, live) {
+      const c = document.createElement("canvas"); c.width = 480; c.height = 600;
+      const x = c.getContext("2d"), p = P[i];
+      const paint = (t) => {
+        x.fillStyle = p.bg; x.fillRect(0, 0, 480, 600);
+        // raster z kropek; w filmie fala przechodzi przez raster
+        for (let yy = 12; yy < 600; yy += 20) for (let xx = 12; xx < 480; xx += 20) {
+          const w = live ? 0.5 + 0.5 * Math.sin(xx * 0.03 + yy * 0.02 - t * 3) : 0.35;
+          x.fillStyle = live && w > 0.8 ? p.fg : p.dot;
+          x.beginPath(); x.arc(xx, yy, 2 + w * 4.5, 0, 7); x.fill();
+        }
+        x.strokeStyle = p.fg; x.lineWidth = 3; x.globalAlpha = 0.5;
+        x.beginPath(); x.moveTo(0, 450); x.lineTo(480, 450); x.stroke(); x.globalAlpha = 1;
+        x.fillStyle = p.fg; x.font = "330px 'Archivo Black'"; x.textBaseline = "middle"; x.textAlign = "center";
+        x.fillText(String(i + 1).padStart(2, "0").slice(-1), 240 + (live ? Math.sin(t * 1.6) * 40 : 0), 260 + (live ? Math.cos(t * 1.2) * 18 : 0));
+        if (live) { x.save(); x.translate(240, 260); x.rotate(t * 0.8); x.strokeStyle = p.fg; x.lineWidth = 6; x.setLineDash([18, 14]); x.beginPath(); x.arc(0, 0, 200, 0, 7); x.stroke(); x.restore(); }
+      };
+      paint(0);
+      return { c, paint };
+    }
+    const cards = [...document.querySelectorAll(".card")];
+    const films = [];
+    document.fonts.ready.then(() => {
+      const fx = cards.map((el, i) => {
+        const img = poster(i, 0, false), vid = poster(i, 0, true);
+        films.push(vid);
+        return glassCardHover(el, { image: img.c, video: vid.c });
+      });
+      (function tick(now) { films.forEach((f) => f.paint(now / 1000)); requestAnimationFrame(tick); })(performance.now());
+      // zanim ktoś najedzie, pokaz sam przechodzi po kartach
+      let user = false, k = 0, timer;
+      cards.forEach((el) => el.addEventListener("pointerenter", () => { user = true; clearTimeout(timer); fx.forEach((f, j) => cards[j] !== el && f.hover(false)); }));
+      (function demo() {
+        if (user) return;
+        fx.forEach((f, j) => f.hover(j === k));
+        k = (k + 1) % 3;
+        timer = setTimeout(demo, 2200);
+      })();
+    });
+  </script>
+</body>
+</html>

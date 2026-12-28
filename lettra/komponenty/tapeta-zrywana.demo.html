@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapeta zrywana</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@500;600;700&family=Roboto+Slab:wght@800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#4b4a26}
+#sciana{height:100%;display:grid;place-items:center;cursor:grab}
+h1{margin:-2vh 0 0;text-align:center;font:800 min(14.5vw,25vh)/1.12 "Roboto Slab",Rockwell,Georgia,serif;letter-spacing:.03em;color:#f3ecdf;user-select:none;-webkit-user-select:none}
+.hint{position:absolute;left:4vw;bottom:5vh;font:700 clamp(17px,2.6vw,36px)/1 Caveat,cursive;color:#ff9d5c;text-shadow:0 1px 6px rgba(0,0,0,.6);transform:rotate(-2deg);pointer-events:none}
+.sw{position:absolute;right:4vw;bottom:4.6vh;display:flex;gap:8px}
+.sw button{font:600 clamp(9px,1.05vw,14px)/1 Inter,sans-serif;padding:.8em 1.2em;border-radius:3em;border:0;background:#faf8f4;color:#141414;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.sw button:hover{background:#e8590c;color:#fff}
+@media (max-width:450px){.hint{bottom:12vh}}
+</style>
+</head>
+<body>
+<section id="sciana">
+  <h1 data-tear-text>STARY<br>DOM</h1>
+  <div class="hint">pocieraj ścianę kursorem →</div>
+  <div class="sw"><button data-a="clear">Ułóż tapetę</button><button data-a="play">Wydrzyj napis jeszcze raz</button></div>
+</section>
+<script src="tapeta-zrywana.js"></script>
+<script>
+(async () => {
+  const s = document.getElementById("sciana");
+  try { await Promise.race([document.fonts.load('800 80px "Roboto Slab"', "STARY DOM"), new Promise((r) => setTimeout(r, 1800))]); } catch (e) {}
+  const fx = tornWallpaper(s);
+  document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => fx[b.dataset.a]()));
+
+  // ręka-duch: gdy nikt nie rusza myszą, sama zdziera trzy pasy, potem układa tapetę i zaczyna od nowa
+  let sam = true; addEventListener("pointermove", (e) => { if (e.isTrusted) sam = false; }, { passive: true });
+  const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pas = (x0, y0, x1, y1, ms) => new Promise((ok) => { const t0 = performance.now(); const f = (n) => { const q = Math.min(1, (n - t0) / ms); if (!sam) return ok();
+    const e = q * q * (3 - 2 * q); s.dispatchEvent(new PointerEvent("pointermove", { bubbles: false, clientX: innerWidth * (x0 + (x1 - x0) * e), clientY: innerHeight * (y0 + (y1 - y0) * e + 0.012 * Math.sin(q * 11)) })); q < 1 ? requestAnimationFrame(f) : setTimeout(ok, 260); }; requestAnimationFrame(f); });
+  await czekaj(2600);
+  while (sam) {
+    await pas(0.05, 0.27, 0.95, 0.40, 900); await pas(0.04, 0.52, 0.93, 0.62, 900); await pas(0.03, 0.80, 0.90, 0.86, 900);
+    await czekaj(2200); if (!sam) break; fx.clear(); await czekaj(900); fx.close(); await czekaj(1700); if (!sam) { fx.play(); break; } fx.play(); await czekaj(2600);
+  }
+})();
+</script>
+</body>
+</html>

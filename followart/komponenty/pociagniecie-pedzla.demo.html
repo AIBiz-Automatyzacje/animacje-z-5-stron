@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Pociągnięcie pędzla</title>
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;--piasek:#D9CFBF;--linia:#E5E1D8;--szary:#6E6A61;
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--papier);color:var(--tusz);font-family:Inter,Arial,sans-serif}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(12px,1.5vw,18px)/1 "Archivo Black",sans-serif;white-space:nowrap}
+.znak svg{width:1.8em;height:1.8em;display:block}
+.podpowiedz{font:700 clamp(17px,2.4vw,27px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap;pointer-events:none}
+/* wszystko jest duże, tak jak zbliżenia na nagraniu oryginału: plama pod linkiem ma ok. 6% wysokości okna */
+body{background:var(--tusz);color:var(--papier);--brush:#E8590C}
+.scena{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) auto;gap:3.4vh 3vw;padding:0 3vw 5vh;box-sizing:border-box}
+.gora{grid-column:1/-1;height:14vh;display:flex;align-items:center;justify-content:space-between;gap:2vw;border-bottom:1px solid rgba(250,248,244,.4)}
+.gora .znak{font-size:clamp(13px,1.9vw,30px)}
+nav{display:flex;gap:4.6vw;font:600 clamp(15px,4.3vh,42px)/1.2 Inter,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--papier);outline-offset:.5em;border-radius:6px}
+h1{grid-column:1/-1;align-self:center;margin:0;font:900 clamp(38px,min(15vw,22vh),250px)/.98 Archivo,"Archivo Black",sans-serif;font-stretch:78%;letter-spacing:-.01em;word-spacing:.06em}
+.razem{white-space:nowrap}
+.obok{grid-column:1/-1;margin:1vh 0 0;font:500 clamp(16px,4vh,38px)/1.3 Inter,sans-serif;text-wrap:balance}
+.dol{display:flex;align-items:center;gap:1.6vw}
+.ikona{--brush:#E8590C;display:grid;place-items:center;width:clamp(44px,11.5vh,112px);height:clamp(44px,11.5vh,112px);background:var(--papier);color:var(--tusz)}
+.ikona svg:not([preserveAspectRatio]){width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.przycisk{--brush:#FAF8F4;display:flex;align-items:flex-end;box-sizing:border-box;width:clamp(210px,30vw,470px);height:clamp(64px,16vh,150px);padding:0 1.35em .95em;background:var(--pom);color:var(--tusz);font:700 clamp(18px,4.8vh,46px)/1 Inter,sans-serif}
+.podpowiedz{position:absolute;color:#FF8A4A;right:3vw;top:calc(14vh + 1.8vh)}
+/* kursor pokazowy */
+#kursor{position:absolute;left:0;top:0;width:clamp(20px,3.6vh,34px);height:auto;z-index:9;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.pion .scena{grid-template:auto auto auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:0;padding:0 18px 22px}
+.pion .gora{height:74px}
+.pion .gora .znak{font-size:20px}
+.pion .gora nav{display:none}
+.pion h1{font-size:min(17.6vw,80px);font-stretch:62%;line-height:1;align-self:start;padding:22px 0 26px}
+.pion .obok{font-size:20px;padding-bottom:22px}
+.pion .menu2{display:grid;align-content:space-evenly;border-top:1px solid rgba(250,248,244,.4);font-size:33px}
+.menu2{display:none;font:600 33px/1.2 Inter,sans-serif;gap:0}
+.menu2 a{justify-self:start}
+.pion .dol{gap:12px;padding:0 0 18px;border-top:1px solid rgba(250,248,244,.4);padding-top:18px}
+.pion .ikona{width:62px;height:62px}
+.pion .przycisk{width:100%;height:92px;font-size:27px}
+.pion .podpowiedz{position:static;white-space:normal;margin-left:auto;text-align:right;font-size:22px;line-height:.95;width:4.6em}
+@media (prefers-reduced-motion:reduce){#kursor{display:none}}
+.pion #kursor path{display:none}
+.pion #kursor{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(250,248,244,.28);border:2px solid rgba(250,248,244,.85);box-sizing:border-box} /* na telefonie zamiast strzałki ślad palca */
+</style>
+</head>
+<body>
+<div class="scena" id="scena">
+  <div class="gora"><span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span><nav><a href="#k" data-brush>Kreska</a><a href="#w" data-brush>Warsztat</a><a href="#p" data-brush>Pracownia</a><a href="#l" data-brush>Listy</a></nav></div>
+  <h1 id="zdanie">Jedno słowo <span class="razem"><span data-brush-line>robi wrażenie</span>.</span></h1>
+  <p class="obok">Reszta zdania tylko <span data-brush-line>podaje je dalej</span>.</p>
+  <nav class="menu2"><a href="#k" data-brush>Kreska</a><a href="#w" data-brush>Warsztat</a><a href="#p" data-brush>Pracownia</a><a href="#l" data-brush>Listy</a></nav>
+  <div class="dol">
+    <a class="ikona" href="#poczta" data-brush="icon" aria-label="Poczta"><svg viewBox="0 0 24 24"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg></a>
+    <a class="ikona" href="#zakladka" data-brush="icon" aria-label="Zakładka"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></a>
+    <a class="ikona" href="#rozmowa" data-brush="icon" aria-label="Rozmowa"><svg viewBox="0 0 24 24"><path d="M3 4h18v12h-9l-5 5v-5H3z"/></svg></a>
+    <span class="podpowiedz" id="hint"></span>
+  </div>
+  <a class="przycisk" href="#pobierz"><span data-brush>Weź pędzel</span></a>
+</div>
+<svg id="kursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6.4-5.8 4.2 10 4.6-2-4.2-9.7H22z" fill="#FAF8F4" stroke="#141414" stroke-width="2" stroke-linejoin="round"/></svg>
+<script src="pociagniecie-pedzla.js"></script>
+<script>
+const dotyk = matchMedia("(pointer: coarse)").matches, spokoj = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const uklad = () => {
+  const pion = innerHeight > innerWidth;
+  document.documentElement.classList.toggle("pion", pion);
+  document.getElementById("hint").textContent = pion || dotyk ? "dotknij i\u00a0przytrzymaj" : "najedź na menu, przycisk albo ikonę ↑";
+};
+uklad();
+document.addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); });
+document.addEventListener("contextmenu", (e) => { if (dotyk) e.preventDefault(); }); // przytrzymanie palcem nie otwiera menu linku
+const fx = brushStroke(document.getElementById("scena"), { lineEdge: 0 });
+addEventListener("resize", () => { uklad(); fx.refresh(); });
+
+// ---------- kursor pokazowy: chodzi po menu, przycisku i ikonach; prawdziwa mysz, palec albo klawiatura go zastępują ----------
+const kursor = document.getElementById("kursor"), linie = document.querySelectorAll("[data-brush-line]");
+const widoczne = (q) => [...document.querySelectorAll(q)].filter((e) => e.offsetWidth);
+let wolny = 0, aktywny = null, px = innerWidth * 0.6, py = innerHeight * 0.55, krok = 0;
+const czekaj = (ms) => new Promise((r) => setTimeout(r, ms));
+const pusc = () => { if (aktywny) fx.hide(aktywny); aktywny = null; };
+const zajety = () => performance.now() < wolny;
+function przejmij(ms, cel) {
+  wolny = performance.now() + ms; kursor.style.opacity = "0";
+  // element, na którym stoi już prawdziwy palec albo mysz, zachowuje plamę; zdejmie ją komponent po puszczeniu
+  if (aktywny && cel && aktywny.contains(cel)) aktywny = null; else pusc();
+}
+let mx = null;
+addEventListener("pointermove", (e) => { if (!e.isTrusted || e.pointerType === "touch") return; if (mx && Math.hypot(e.clientX - mx[0], e.clientY - mx[1]) < 4) return; const pierwszy = !mx; mx = [e.clientX, e.clientY]; if (!pierwszy) przejmij(4000, e.target); }, { passive: true });
+addEventListener("pointerdown", (e) => przejmij(5000, e.target), { passive: true });
+addEventListener("keydown", () => przejmij(8000));
+async function jedz(cel, ms) {
+  const r = cel.getBoundingClientRect(), x1 = r.left + r.width * 0.62, y1 = r.top + r.height * 0.6, x0 = px, y0 = py, t0 = performance.now();
+  for (;;) {
+    const now = await new Promise(requestAnimationFrame);
+    if (zajety()) return false;
+    const t = Math.min(1, (now - t0) / ms), k = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    px = x0 + (x1 - x0) * k; py = y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * -innerHeight * 0.03;
+    kursor.style.transform = `translate(${px}px,${py}px)`;
+    const pod = aktywny && aktywny.getBoundingClientRect();
+    if (pod && (px < pod.left || px > pod.right || py < pod.top || py > pod.bottom)) pusc();
+    if (t === 1) return true;
+  }
+}
+async function pokaz() {
+  await czekaj(500);
+  for (;;) {
+    if (zajety()) { await czekaj(200); continue; }
+    kursor.style.opacity = "1";
+    const m = widoczne("nav a"), cele = [m[0], m[1], m[2], ...widoczne(".przycisk"), ...widoczne(".ikona").reverse()];
+    const cel = cele[krok++ % cele.length];
+    if (await jedz(cel, 620)) { aktywny = cel; fx.show(cel); await czekaj(780); }
+    if (krok % cele.length === 0 && !zajety()) { linie.forEach((l) => fx.hide(l)); await czekaj(700); linie.forEach((l, i) => setTimeout(() => fx.show(l), i * 350)); }
+  }
+}
+if (!spokoj) pokaz();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mrożone szkło nad sceną</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background:#FAF8F4;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #scena{position:absolute;inset:0}
+  nav{position:absolute;right:3vw;top:3.4vh;z-index:3;display:flex;align-items:center;gap:1.2vw;background:#fff;border:1px solid #E5E1D8;border-radius:999px;padding:1vh 1.6vw;font:600 clamp(8px,1.1vw,12px)/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+  nav i{display:block;width:4vw;height:1px;background:#141414;opacity:.35}
+  nav button{all:unset;cursor:pointer}
+  nav button:hover,nav button:focus-visible{color:#E8590C}
+  .panel{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5vh;opacity:0;transform:translateY(2vh);transition:opacity .6s .35s,transform .9s .35s cubic-bezier(.215,.61,.355,1);pointer-events:none}
+  [data-frosted="true"] .panel{opacity:1;transform:none;pointer-events:auto}
+  [data-frosted="false"] .panel{transition-delay:0s;transition-duration:.3s}
+  .panel small{font:600 clamp(8px,1.1vw,12px)/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6E6A61}
+  .panel h2{margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(30px,8.6vw,110px);letter-spacing:.02em;line-height:1;white-space:nowrap}
+  .panel h2 span{color:#E8590C;font-family:Inter,sans-serif;font-weight:400}
+  .panel .row{display:flex;gap:3vw;align-items:center;font-size:clamp(10px,1.4vw,15px)}
+  .panel .row b{border-bottom:2px solid #E8590C;padding-bottom:2px}
+  .qr{width:clamp(34px,6vw,68px);aspect-ratio:1;background:#fff;border-radius:6px;padding:4px;box-sizing:border-box}
+  .hint{position:absolute;right:4vw;top:11vh;z-index:3;font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-5deg)}
+</style>
+</head>
+<body>
+  <div id="scena">
+    <div class="panel" aria-live="polite">
+      <small>✦ Napisz do nas ✦</small>
+      <h2>ŁDZ <span>→</span> WAW <span>→</span> KRK</h2>
+      <div class="row"><b>hej@twojafirma.pl</b><canvas class="qr" width="21" height="21"></canvas></div>
+    </div>
+  </div>
+  <nav><button id="prace">Prace</button><i></i><button id="kontakt">Kontakt</button></nav>
+  <div class="hint">kliknij KONTAKT ↑</div>
+  <script src="mrozone-szklo-nakladka.js"></script>
+  <script>
+    // scena pod szkłem: płótno z dryfującymi kartami, wielkim napisem i rastrem
+    const sc = document.createElement("canvas"); sc.width = 1280; sc.height = 800;
+    const x = sc.getContext("2d");
+    function paint(t) {
+      x.fillStyle = "#FAF8F4"; x.fillRect(0, 0, 1280, 800);
+      x.strokeStyle = "rgba(20,20,20,.06)"; x.lineWidth = 1;
+      for (let i = 0; i <= 1280; i += 32) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, 800); x.stroke(); }
+      for (let i = 0; i <= 800; i += 32) { x.beginPath(); x.moveTo(0, i + .5); x.lineTo(1280, i + .5); x.stroke(); }
+      x.fillStyle = "#141414"; x.font = "200px 'Archivo Black'"; x.textBaseline = "alphabetic";
+      x.fillText("PROJEKTY", 60, 290);
+      // raster z kropek w kole
+      for (let yy = -170; yy <= 170; yy += 17) for (let xx = -170; xx <= 170; xx += 17) {
+        const r = Math.hypot(xx, yy); if (r > 170) continue;
+        x.fillStyle = "#E8590C"; x.beginPath(); x.arc(1010 + xx, 560 + yy, 2 + 4 * (1 - r / 170) * (0.6 + 0.4 * Math.sin(t * 2 - r * 0.05)), 0, 7); x.fill();
+      }
+      // karty jadą w poziomie
+      for (let i = 0; i < 7; i++) {
+        const cx = ((i * 260 - t * 60) % 1820 + 1820) % 1820 - 300, cy = 400 + Math.sin(t + i) * 14;
+        x.save(); x.translate(cx, cy);
+        x.fillStyle = i % 3 === 1 ? "#E8590C" : i % 3 === 2 ? "#141414" : "#ffffff";
+        x.strokeStyle = "#E5E1D8"; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(0, 0, 210, 280, 14); x.fill(); x.stroke();
+        x.fillStyle = i % 3 === 0 ? "#141414" : "#FAF8F4"; x.font = "150px 'Archivo Black'";
+        x.fillText(String(i + 1), 50, 210);
+        x.restore();
+      }
+    }
+    const fx = frostedOverlay(document.getElementById("scena"), { source: sc, dim: "#FAF8F4", dimAmount: 0.7 });
+    document.fonts.ready.then(() => (function tick(now) { paint(now / 1000); requestAnimationFrame(tick); })(performance.now()));
+    // „kod QR” do pokazu: losowa siatka kropek
+    const q = document.querySelector(".qr").getContext("2d");
+    for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) if (Math.random() > 0.5 || ((i < 7 || i > 13) && j < 7) || (i < 7 && j > 13)) { q.fillStyle = "#141414"; q.fillRect(i, j, 1, 1); }
+    const btn = document.getElementById("kontakt");
+    const setLabel = () => (btn.textContent = document.getElementById("scena").dataset.frosted === "true" ? "Zamknij" : "Kontakt");
+    let user = false, timer;
+    btn.addEventListener("click", () => { user = true; clearTimeout(timer); fx.toggle(); setLabel(); });
+    document.getElementById("prace").addEventListener("click", () => { user = true; clearTimeout(timer); fx.close(); setLabel(); });
+    // pokaz sam otwiera i zamyka szkło, dopóki nikt nie kliknie
+    function demo() { if (user) return; fx.toggle(); setLabel(); timer = setTimeout(demo, 3200); }
+    timer = setTimeout(demo, 1200);
+  </script>
+</body>
+</html>

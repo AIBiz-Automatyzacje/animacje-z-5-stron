@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smuga za kursorem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;box-sizing:border-box;padding:4vh 5vw 5vh;display:flex;flex-direction:column;gap:2.4vh}
+  header{display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(16px,3.2vw,36px);margin:0;letter-spacing:.01em}
+  p{margin:0;color:#6E6A61;font-size:clamp(10px,1.4vw,15px)}
+  #karta{flex:1;background:#141414;border-radius:14px;position:relative;overflow:hidden;cursor:crosshair}
+  #karta .lbl{position:absolute;left:2.2vw;bottom:2vh;color:rgba(250,248,244,.35);font:600 clamp(8px,1vw,11px)/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+  .hint{position:absolute;right:8vw;bottom:8vh;font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <header>
+      <h1>Smuga za kursorem</h1>
+      <p>Łańcuchy po 12 punktów, każdy dogania poprzedni.</p>
+    </header>
+    <div id="karta"><span class="lbl">canvas 2D · bez bibliotek</span></div>
+  </div>
+  <div class="hint">← rusz kursorem po karcie</div>
+  <script src="smuga-za-kursorem.js"></script>
+  <script>
+    const card = document.getElementById("karta");
+    const trail = cursorTrail(card);
+    // zanim ktoś wjedzie myszą na kartę, smugę ciągnie niewidzialny kursor po pętli
+    let user = false;
+    card.addEventListener("pointermove", () => (user = true), { once: true });
+    const t0 = performance.now();
+    (function auto(now) {
+      if (user) return;
+      const t = (now - t0) / 1000, w = card.clientWidth, h = card.clientHeight;
+      trail.moveTo(w / 2 + Math.sin(t * 1.25) * w * 0.36, h / 2 + Math.sin(t * 2.1 + 0.6) * h * 0.3);
+      requestAnimationFrame(auto);
+    })(t0);
+  </script>
+</body>
+</html>

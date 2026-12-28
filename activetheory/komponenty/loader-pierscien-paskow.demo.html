@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loader z pierścieniem pasków</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;box-sizing:border-box;padding:4vh 5vw 5vh;display:flex;flex-direction:column;gap:2.4vh}
+  header{display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(16px,3.2vw,36px);margin:0}
+  p{margin:0;color:#6E6A61;font-size:clamp(10px,1.4vw,15px)}
+  #ladowanie{flex:1;background:#141414;border-radius:14px;position:relative;overflow:hidden;color:#FAF8F4;cursor:pointer}
+  .hint{position:absolute;right:8vw;bottom:8vh;font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <header>
+      <h1>Ekran ładowania</h1>
+      <p>20 pasków wygiętych falą od środka.</p>
+    </header>
+    <div id="ladowanie"></div>
+  </div>
+  <div class="hint">kliknij, żeby załadować od nowa</div>
+  <script src="loader-pierscien-paskow.js"></script>
+  <script>
+    let timer;
+    const loader = ringLoader(document.getElementById("ladowanie"), {
+      auto: true,
+      duration: 2600,
+      // po załadowaniu chwila spokoju i pokaz rusza od nowa
+      onDone: () => { timer = setTimeout(() => loader.restart(), 1600); },
+    });
+    document.getElementById("ladowanie").addEventListener("click", () => { clearTimeout(timer); loader.restart(); });
+  </script>
+</body>
+</html>

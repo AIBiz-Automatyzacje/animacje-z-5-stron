@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przyciski z poświatą</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .wrap{position:absolute;inset:7vh 6vw 13vh}
+  h1{position:absolute;left:0;top:0;margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(14px,2.4vw,26px)}
+  h1 span{color:#E8590C}
+  .card{position:absolute;inset:clamp(30px,8vh,60px) 0 0 0;background:#141414;border-radius:14px;overflow:hidden;color:#F2F2EE;font:500 clamp(8px,1.05vw,12px)/1.55 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.03em}
+  #zgoda{position:absolute;right:clamp(12px,2.4vw,28px);bottom:clamp(12px,3vh,28px);width:clamp(210px,34vw,380px);padding:clamp(12px,2vw,22px);border:1px solid rgba(255,255,255,.22);border-radius:clamp(8px,1vw,12px);background:rgba(10,10,10,.6);box-sizing:border-box}
+  #zgoda p{margin:0 0 1.4em}
+  #zgoda u{text-underline-offset:2px}
+  .btns{display:flex;gap:.9em;justify-content:center}
+  #player{position:absolute;right:clamp(12px,2.4vw,28px);top:clamp(12px,3vh,28px);display:flex;align-items:center;gap:.8em;padding:.6em .9em;border:1px solid rgba(255,255,255,.18);border-radius:8px}
+  #player[hidden]{display:none}
+  #player b{display:inline-grid;place-items:center;width:2.4em;height:2em;border:1px solid rgba(255,255,255,.5);border-radius:5px;opacity:.5}
+  .big{position:absolute;left:clamp(14px,2.6vw,30px);top:clamp(14px,3vh,28px);margin:0;font:400 clamp(20px,4.6vw,54px)/.95 "Archivo Black",sans-serif;opacity:.92}
+  .big em{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;color:#E8590C}
+  .hint{position:absolute;right:7vw;bottom:3.5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-3deg)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Przyciski <span>z poświatą</span></h1>
+    <div class="card">
+      <p class="big">Wybierz,<br><em>a ja</em> zniknę</p>
+      <div id="player" hidden><b>&lt;&lt;</b><span>Nocna zmiana</span><b>&gt;&gt;</b></div>
+      <div id="zgoda">
+        <p>Używamy niezbędnych plików cookie, a za Twoją zgodą także analitycznych. Szczegóły w <u>polityce prywatności</u>.</p>
+        <div class="btns"><button data-primary>Akceptuję</button><button>Odrzucam</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">najedź na przycisk i kliknij ↑</div>
+  <script src="przycisk-poswiata.js"></script>
+  <script>
+    const player = document.getElementById("player");
+    const g = glowButtons(document.getElementById("zgoda"), { reveal: player, revealOpacity: 0.85, onChoice: () => { user = true; setTimeout(() => g.show(), 5200); } });
+    // zanim ktoś ruszy myszą, przyciski same pokazują najazd na zmianę
+    const btns = [...document.querySelectorAll("#zgoda button")];
+    let user = false, k = 0;
+    addEventListener("pointermove", () => { user = true; btns.forEach((b) => b.classList.remove("atglow--hot")); }, { once: true });
+    (function auto() {
+      if (user) return;
+      btns.forEach((b, i) => b.classList.toggle("atglow--hot", [0, -1, 1, -1][k % 4] === i)); k++;
+      setTimeout(auto, 900);
+    })();
+  </script>
+</body>
+</html>

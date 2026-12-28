@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karpie w wodzie</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:#f6f2ee;color:#141414;font-family:Inter,sans-serif;transition:background-color .2s,color .2s}
+body.noc{background:#080605;color:#d9d3ca}
+article{flex:0 0 auto;padding:4.5vh 6vw 0;max-width:44em}
+article p{margin:0;font:400 clamp(11px,1.35vw,15px)/1.55 Inter,sans-serif;opacity:.82}
+#stopka{flex:1;position:relative;display:flex;align-items:flex-start;gap:6vw;padding:15vh 6vw 0;cursor:crosshair}
+.znak{font:400 clamp(20px,3.4vw,44px)/.95 "Archivo Black",sans-serif;letter-spacing:-.03em;margin:0}
+nav{display:flex;flex-direction:column;gap:1.3vh;font:500 clamp(11px,1.25vw,15px)/1.2 Inter,sans-serif}
+nav b{font-weight:700;margin-bottom:.4vh}
+nav a{color:inherit;opacity:.66;text-decoration:none}
+nav a:hover{opacity:1;text-decoration:underline;text-decoration-color:#e8590c}
+.hint{position:absolute;left:6vw;bottom:5vh;font:700 clamp(18px,3vw,30px)/1 Caveat,cursive;color:#e8590c}
+.motyw{margin-left:auto;font:700 clamp(10px,1.3vw,13px)/1 Inter,sans-serif;padding:.75em 1em;border-radius:9px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+@media (max-width:480px){.motyw{position:absolute;right:6vw;bottom:5vh}.hint{bottom:12vh}}
+</style>
+</head>
+<body>
+<article><p>Pracownia przy młynie działa od wiosny do pierwszych mrozów. W ogrodzie jest stół dla ośmiu osób, wiata na rowery i staw, do którego lepiej nie wrzucać chleba.</p></article>
+<footer id="stopka">
+  <p class="znak">Stary<br>Młyn</p>
+  <nav><b>Na miejscu</b><a href="#">Warsztaty</a><a href="#">Ogród</a><a href="#">Kawiarnia</a></nav>
+  <nav><b>Kontakt</b><a href="#">Dojazd</a><a href="#">Telefon</a><a href="#">Godziny</a></nav>
+  <button class="motyw" type="button">Noc</button>
+  <div class="hint">kliknij w wodę, ryby się spłoszą</div>
+</footer>
+<script src="karpie-w-wodzie.js"></script>
+<script>
+const stopka = document.getElementById("stopka"), motyw = document.querySelector(".motyw");
+const jednostka = () => Math.max(20, Math.min(40, innerWidth / 30)); // w małym pokazie ryby są proporcjonalnie mniejsze
+const fx = koiPond(stopka, { unit: jednostka(), fade: innerHeight * 0.26 });
+addEventListener("resize", () => fx && fx.set({ unit: jednostka(), fade: innerHeight * 0.26 }));
+document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+motyw.addEventListener("pointerdown", (e) => e.stopPropagation());
+motyw.addEventListener("click", () => { const noc = document.body.classList.toggle("noc"); motyw.textContent = noc ? "Dzień" : "Noc"; fx.set({ theme: noc ? "dark" : "light" }); });
+// bez udziału użytkownika: co kilka sekund coś wpada do wody
+let user = false; addEventListener("pointermove", (e) => { if (e.isTrusted) user = true; }, { passive: true });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (!user) fx.splash(stopka.clientWidth * (0.25 + Math.random() * 0.5), stopka.clientHeight * (0.45 + Math.random() * 0.35)); }, 4500);
+</script>
+</body>
+</html>

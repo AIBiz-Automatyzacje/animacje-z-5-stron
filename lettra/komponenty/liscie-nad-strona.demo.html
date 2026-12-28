@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liście nad stroną</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#faf8f4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font:400 clamp(9px,1.32vw,19px)/1.62 Inter,sans-serif}
+main{box-sizing:border-box;height:100%;width:min(66vw,960px);margin:auto;padding:clamp(20px,10.5vh,110px) 0 0}
+.nad{font-weight:600;color:#6e6a61;font-size:.86em;letter-spacing:.01em}
+h1{margin:.28em 0 .5em;font:400 clamp(24px,5.5vw,82px)/.98 "Archivo Black",sans-serif;text-transform:uppercase;letter-spacing:-.03em}
+.lid{font-size:1.16em;line-height:1.5;font-weight:500;max-width:37em;margin:0 0 1.5em}
+.kol{columns:2;column-gap:2.6em}
+.kol p{margin:0 0 .9em}
+a{color:inherit;text-decoration-color:#e8590c;text-underline-offset:.2em}
+.karta{break-inside:avoid;background:#fff;border:1px solid #e5e1d8;border-radius:14px;padding:1em 1.2em;margin:0 0 1em}
+.karta b{display:block;margin-bottom:.2em}
+.hint{position:fixed;left:3vw;bottom:4vh;font:700 clamp(17px,2.3vw,32px)/1.05 Caveat,cursive;color:#e8590c;transform:rotate(-3deg)}
+</style>
+</head>
+<body>
+<main>
+  <div class="nad">Zeszyt z października, strona 14</div>
+  <h1>Kiedy grabić, a&nbsp;kiedy odpuścić</h1>
+  <p class="lid">Każdej jesieni to samo pytanie. Liście leżą na trawniku, grabie stoją w szopie, a&nbsp;wiatr i tak zrobi swoje.</p>
+  <div class="kol">
+    <p>Cienka warstwa liści nie szkodzi trawie. Dżdżownice wciągną ją pod ziemię do wiosny, a jeże znajdą w niej miejsce na zimę. Kłopot zaczyna się dopiero wtedy, gdy spod liści nie widać już źdźbeł.</p>
+    <p>Najlepiej grabić po dwóch suchych dniach. Mokre liście są trzy razy cięższe i sklejają się w placki, których nie ruszy <a href="#">żadna miotła</a>.</p>
+    <div class="karta"><b>Zasada jednej dłoni</b>Połóż rękę na trawniku. Jeśli liście ją zakrywają, pora wyjąć grabie.</div>
+    <p>Resztę możesz zostawić pod krzewami. Do marca zamieni się w ściółkę, za którą w sklepie ogrodniczym trzeba by zapłacić.</p>
+  </div>
+</main>
+<div class="hint">odgoń liść<br>kursorem</div>
+<script src="liscie-nad-strona.js"></script>
+<script>
+// w pokazie liście lecą częściej niż na prawdziwej stronie (tam zostaw wartości domyślne) i rosną razem z oknem
+const s = Math.max(0.5, Math.min(1.25, innerWidth / 1300));
+const fx = fallingLeaves({ first: 99, every: [2.4, 4], pair: 0.4, max: 4, length: [120 * s, 175 * s], fall: [110 * s, 160 * s], sway: [30 * s, 80 * s], wind: [60 * s, 130 * s], reach: 75 * s });
+fx.spawn(innerWidth * 0.56, innerHeight * 0.10); setTimeout(() => fx.spawn(innerWidth * 0.30, innerHeight * -0.12), 500);
+const dalej = () => { fx.spawn(); setTimeout(dalej, 1900 + Math.random() * 1500); }; setTimeout(dalej, 2600);
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+[
+  {
+    "nr": 1,
+    "klip": "01-wejscie-logo",
+    "grupa": "Strona główna",
+    "nazwa": "Logo rysowane kreską",
+    "komponent": "logo-rysowane-kreska",
+    "wyrozniony": 8,
+    "co": "Na białym ekranie wyrastają cienkie niebieskie linie siatki, a na środku kreśli się kontur logo, wszystkie jego części naraz. Kontur wypełnia się kolorem, a logo w tym samym czasie maleje i zjeżdża do lewego dolnego rogu środkowego pola, u góry którego pojawia się nagłówek.",
+    "jak": "Kontur to ścieżka wektorowa z przerywaną linią, której przesunięcie spada do zera, więc kreska rysuje się od początku do końca. Klasa na kontenerze uruchamia od razu wszystkie przejścia CSS (rozmiar, położenie, wypełnienie, nagłówek), a każde czeka z własnym opóźnieniem; liniom siatki takie same przejścia wpisuje skrypt. Nasz komponent odstawia logo w lewy dolny róg całej sekcji (64 px, 28 px od krawędzi), rysuje dowolny plik SVG kreską 1,5 px i nie blokuje przewijania.",
+    "parametry": "Kreślenie: @keyframes drawIn 1250 ms, cubic-bezier(.4,0,.3,1), opóźnienie 500 ms, kreska 1 px o długości 480/800 boku środkowego pola (najwyżej 800 px). Wypełnienie: fill-opacity 750 ms od 1250 ms, kontur znika 500 ms od 1500 ms. Zmniejszenie do 91 × 91 px (66 × 66 px na ekranach do 991 px): width i height 1500 ms cubic-bezier(.5,0,.05,1) od 1000 ms, left i bottom 1250 ms cubic-bezier(.5,0,.3,1) od 1250 ms. Nagłówek: opacity 1250 ms ease-in-out od 1250 ms. Linie siatki: transform 3000 ms cubic-bezier(.5,0,0,1), kolor 1500 ms od 750 ms, dodatkowe linie opacity 1500 ms od 1250 ms. Przewijanie zablokowane przez pierwsze 1800 ms.",
+    "pasuje": [
+      "Wejście strony",
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 2,
+    "klip": "02-strzalki-przewijania",
+    "grupa": "Strona główna",
+    "nazwa": "Pulsujące strzałki w dół",
+    "komponent": "strzalki-przewijania",
+    "wyrozniony": 0,
+    "co": "W prawym dolnym rogu dwie strzałki co dwie i pół sekundy zjeżdżają w dół i ciemnieją, jedna tuż po drugiej, a potem wolno wracają i blakną.",
+    "jak": "Skrypt w stałym odstępie dodaje strzałce klasę, która przesuwa ją i zmienia kolor szybkim przejściem. Gdy przejście się skończy, klasa znika i strzałka wraca wolniejszym przejściem z inną krzywą.",
+    "parametry": "Pojawienie po 2500 ms, opacity 1500 ms. Puls co 2500 ms od 3000 ms, druga strzałka 75 ms później. W dół: translateY(18px) i kolor akcentu, 650 ms cubic-bezier(.6,0,.6,1). Powrót: 1600 ms cubic-bezier(.2,0,.3,1), kolor 1500 ms. Strzałka 52 px szerokości.",
+    "pasuje": [
+      "Hero",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 3,
+    "klip": "03-kafle-z-przewijania",
+    "grupa": "Strona główna",
+    "nazwa": "Kafle składane przewijaniem",
+    "komponent": "kafle-z-przewijania",
+    "wyrozniony": 2,
+    "co": "Przy przewijaniu białe pole z nagłówkiem zamienia się w niebieski kwadrat, a z czterech stron wlatuje osiem kolorowych kafli, które składają się w zwartą mozaikę z małym przyciskiem pośrodku. Przewinięcie w górę rozrzuca kafle z powrotem poza ekran.",
+    "jak": "Strona ma wysokość trzech okien, a skrypt przy każdym przewinięciu liczy postęp od 0 do 1, wygina go krzywą i z niego wylicza skalę oraz przesunięcie każdego kafla. Środkowy przycisk ma trzy stany zależne od progu postępu: duży biały, średni niebieski i kurczący się do 90 px (64 px na ekranach do 991 px). Nasz komponent bierze na przycisk 10% krótszego boku (od 44 do 90 px), na wąskim ekranie nie zmienia kierunków kafli, a opcją hold potrafi zatrzymać ułożoną mozaikę na końcu drogi.",
+    "parametry": "Wysokość dokumentu 2700 px przy oknie 900 px, czyli droga przewijania to dwa okna. Krzywa postępu cubic-bezier(1,0.25,0.85,1). Skala kafli od 2 do 1, przesunięcie = wektor kafla × (dłuższy bok okna − 90) / 4 × (1 − postęp), wektory np. [4,2], [-0.1,1], [-1,-0.1], a na ekranach do 991 px np. [2,3], [0.25,1.5]. Zmiana stanu przycisku 600 ms cubic-bezier(.5,0,.2,1), wejście w trzeci stan 300 ms cubic-bezier(0,.8,.4,1), drugi próg 0.05 + dłuższy bok okna / 5000. Napisy w przycisku opacity 200 ms z opóźnieniem 100 ms. Linie siatki opacity od 0.4 do 0 w ostatnich 5% postępu. Dosunięcie do końca 250 ms po zatrzymaniu, gdy brakuje mniej niż 200 px.",
+    "pasuje": [
+      "Karty i listy",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 4,
+    "klip": "04-szkic-strzalek",
+    "grupa": "Strona główna",
+    "nazwa": "Szkic rysowany po najechaniu",
+    "komponent": "szkic-po-najechaniu",
+    "wyrozniony": 0,
+    "co": "Po najechaniu na kafel Framework jego tło robi się czarne, prosty schemat z punktami gaśnie, a w jego miejscu ręcznie rysują się dwie białe zakręcone strzałki, druga z lekkim opóźnieniem.",
+    "jak": "Strzałki to ścieżki wektorowe z przerywaną linią o długości całej ścieżki. Najechanie zeruje przesunięcie przerwy, więc linia się dorysowuje, a zjechanie cofa ją szybszym przejściem.",
+    "parametry": "Długości kresek 433 i 321. Rysowanie 750 ms cubic-bezier(.5,0,.3,1) oraz 700 ms cubic-bezier(.2,.1,0,1) z opóźnieniem 300 ms, cofanie 200 ms i 300 ms. Tło kafla i znikanie schematu 350 ms cubic-bezier(.4,0,.2,1). Grubość linii clamp(1,5px, 4,5px − 0,2vmin, 5px).",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 5,
+    "klip": "05-cudzyslowy",
+    "grupa": "Strona główna",
+    "nazwa": "Rozsuwane cudzysłowy",
+    "komponent": "cudzyslowy-rozsuwane",
+    "wyrozniony": 0,
+    "co": "Dwa duże cudzysłowy w rogach żółtego kafla po najechaniu zamieniają się w białe kontury na czarnym tle i przesuwają się do środka.",
+    "jak": "Oba znaki to ten sam rysunek, drugi obrócony o 180 stopni. Najechanie zmienia wypełnienie na kolor tła, dodaje biały kontur i przesuwa każdy znak o 40% jego szerokości.",
+    "parametry": "translateX(40%), prawy znak rotateZ(180deg) translateX(40%). Kontur 4 px z vector-effect: non-scaling-stroke. Wszystko 350 ms cubic-bezier(.4,0,.2,1). Szerokość znaku calc(min(6vw, 8vh) + 32px).",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 6,
+    "klip": "06-wypelnienie-w-kontur",
+    "grupa": "Strona główna",
+    "nazwa": "Ikona z wypełnienia w kontur",
+    "komponent": "wypelnienie-w-kontur",
+    "wyrozniony": 0,
+    "co": "Kafle Logo, Typography i Iconography po najechaniu robią się czarne, a ich znak traci kolor i zostaje sam biały kontur. Litery Aa dodatkowo przechodzą w kursywę i lekko przesuwają się w prawo.",
+    "jak": "Logo ma dwie warstwy animacji Lottie, pełną i konturową, które zamieniają się przezroczystością. Litery i kłódka to wektory, którym przejście CSS zmienia wypełnienie na przezroczyste i włącza biały kontur, a litery dostają oś kursywy fontu zmiennego.",
+    "parametry": "350 ms cubic-bezier(.4,0,.2,1) dla tła, wypełnienia i konturu. Kontur 2 px (logo 5 px). Aa: font-variation-settings 'ital' od 0 do 1, translateX(2%). Lottie 5.12.2 wbudowane w Webflow.",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 7,
+    "klip": "07-zamiana-kwadratow",
+    "grupa": "Strona główna",
+    "nazwa": "Kwadraty zamieniają się miejscami",
+    "komponent": "kwadraty-zamiana",
+    "wyrozniony": 0,
+    "co": "Na kaflu Color dwa kwadraty z kółkami ułożone po przekątnej po najechaniu stają się konturami i jednocześnie przeskakują na swoje przeciwne miejsca.",
+    "jak": "Każdy kwadrat przesuwa się o pełną swoją szerokość w przeciwną stronę, więc oba lądują w miejscu drugiego. Wypełnienie znika, a zostaje biała ramka.",
+    "parametry": "Kwadrat 1 translate(calc(100% − 1px), 1px), kwadrat 2 translate(calc(−100% + 1px), −1px). Ramka 2 px biała. 350 ms cubic-bezier(.4,0,.2,1).",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 8,
+    "klip": "08-dzien-i-noc",
+    "grupa": "Strona główna",
+    "nazwa": "Słońce zachodzi, wschodzi księżyc",
+    "komponent": "dzien-i-noc",
+    "wyrozniony": 0,
+    "co": "Na kaflu Imagery z pagórkami i słońcem najechanie gasi kolory do konturów, a słońce znika za wzgórzem obracając się po łuku, podczas gdy z drugiej strony wschodzi księżyc. Po zjechaniu wraca dzień.",
+    "jak": "Słońce i księżyc siedzą na przeciwnych końcach jednego obracanego koła. Skrypt po 100 ms najechania obraca koło o pół obrotu, a księżyc obraca w przeciwną stronę, żeby nie stał do góry nogami. Licznik obrotów sprawia, że koło zawsze kręci się do przodu.",
+    "parametry": "Kąt koła 360 × n − 25 + 180 stopni w nocy, 360 × n − 25 w dzień. transform 700 ms cubic-bezier(.4,.2,.2,1). Wzgórza i tło obrazka 350 ms cubic-bezier(.4,0,.2,1).",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 9,
+    "klip": "09-uchwyty-krzywej",
+    "grupa": "Strona główna",
+    "nazwa": "Uchwyty krzywej się wydłużają",
+    "komponent": "uchwyty-krzywej",
+    "wyrozniony": 0,
+    "co": "Na kaflu Motion narysowana jest krzywa animacji z dwoma uchwytami. Po najechaniu uchwyty wysuwają się do połowy kafla, krzywa staje się bardziej stroma, a całość zmienia kolor na biały.",
+    "jak": "Punkty i odcinki uchwytów to zwykłe elementy HTML ustawione absolutnie. Najechanie zmienia ich położenie i szerokość przejściem CSS.",
+    "parametry": "Punkt 2 left od 25% do 50%, punkt 3 right od 30% do 50%, uchwyty width od 25% i 30% do 50%. Grubość 2 px. 350 ms cubic-bezier(.4,0,.2,1).",
+    "pasuje": [
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 10,
+    "klip": "10-przejscie-kafla",
+    "grupa": "Przejścia",
+    "nazwa": "Kafel rozrasta się w podstronę",
+    "komponent": "kafel-w-podstrone",
+    "wyrozniony": 0,
+    "co": "Po kliknięciu kafla pozostałe kafle gasną, a kliknięty rośnie do całego ekranu i robi się ciemny. Jego rysunek znika, mały tytuł powiększa się do dużego nagłówka, a przycisk menu maleje i odjeżdża do lewej krawędzi. Po chwili otwiera się podstrona z tym samym nagłówkiem w tym samym miejscu.",
+    "jak": "Skrypt wstrzymuje przejście pod link, dodaje klasę zamykania menu i klasę powiększenia klikniętego kafla, a po 600 ms zmienia adres. Kafel ustawia się na 100% szerokości i wysokości okna od tej krawędzi, przy której leżał. Na ekranach węższych niż 992 px i przy ograniczonym ruchu działa zwykły link. Nasz komponent powiększa kopię kafla do rozmiaru swojego kontenera, nie ma przycisku menu, a zamiast zmiany adresu może wywołać Twoją funkcję i potem wrócić do siatki.",
+    "parametry": "Kafel 600 ms cubic-bezier(.65,0,.15,1). Tytuł top 50%, translateY(-50%) scale(4), 600 ms cubic-bezier(.4,0,.2,1). Rysunek w kaflu opacity 0 w 300 ms. Inne kafle opacity 0 w 200 ms. Przycisk menu @keyframes scaleToClose 300 ms do skali 2/3, przejazd do krawędzi 500 ms cubic-bezier(.6,0,0,1) od 50 ms. Zmiana adresu po 600 ms.",
+    "pasuje": [
+      "Karty i listy",
+      "Przejścia"
+    ]
+  },
+  {
+    "nr": 11,
+    "klip": "11-wejscie-podstrony",
+    "grupa": "Podstrony",
+    "nazwa": "Wejście sekcji otwierającej",
+    "komponent": "wejscie-siatki",
+    "wyrozniony": 0,
+    "co": "Na ciemnej podstronie cienkie jasne linie siatki rozciągają się ze środka na obie strony, jedna po drugiej, i po chwili przygasają. Prawie równocześnie z nimi kolejno wyłaniają się rozrzucone dookoła tytułu elementy, lekko powiększając się do pełnego rozmiaru.",
+    "jak": "Na starcie skrypt ściska linie do zera, a elementy zmniejsza do 90% i robi całkiem przezroczyste, po czym zdejmuje te style każdemu z rosnącym opóźnieniem. Kolory zmienione klasą startową, na nagraniu widać to na liniach, wracają chwilę później osobnym przejściem. Nasz komponent rozciąga linie od lewej i górnej krawędzi, a każdy element pokazuje najpierw jako szkic z samej kreski i dopiero potem oddaje mu kolor.",
+    "parametry": "Linie poziome opóźnienie i × 200 ms, pionowe i × 200 + 100 ms, elementy i × 80 + 160 ms. transform i opacity 700 ms cubic-bezier(.6,0,.6,1), linie od scaleX(0) i scaleY(0), elementy od scale(0.9). Kolory, ramki, obrysy i wypełnienia 300 ms ease-in-out z opóźnieniem większym o 400 ms.",
+    "pasuje": [
+      "Wejście strony",
+      "Hero"
+    ]
+  },
+  {
+    "nr": 12,
+    "klip": "12-krzywa-i-samolot",
+    "grupa": "Podstrony",
+    "nazwa": "Edytor krzywej z samolotem",
+    "komponent": "edytor-krzywej",
+    "wyrozniony": 1,
+    "co": "Obok tytułu Motion leży krzywa animacji z dwoma uchwytami do przeciągania. Po puszczeniu uchwytu przez ekran przelatuje papierowy samolot, przyspieszając i zwalniając dokładnie tak, jak wygląda ustawiona krzywa, a pod krzywą widać jej zapis.",
+    "jak": "Przeciąganie uchwytu przelicza jego położenie na wartości krzywej i od nowa rysuje ścieżkę wektorową. Po puszczeniu skrypt cofa kolejny z pięciu samolotów na start bez animacji, wpisuje mu tę krzywą jako krzywą przejścia CSS i po 100 ms zleca lot.",
+    "parametry": "Start p1 (65, 100), p2 (45, 0), czyli cubic-bezier(0.65, 0, 0.45, 1). Pole 384 × 768 px, dwa razy wyższe niż szerokie, uchwyty ograniczone do zakresu od 0 do 100 w obu osiach. Lot translate(1600px, −600px) w 3000 ms. 5 samolotów na zmianę.",
+    "pasuje": [
+      "Hero",
+      "Ilustracje i ikony"
+    ]
+  },
+  {
+    "nr": 13,
+    "klip": "13-menu-z-przycisku",
+    "grupa": "Podstrony",
+    "nazwa": "Menu z przyciskiem na sprężynie",
+    "komponent": "menu-sprezyste",
+    "wyrozniony": 4,
+    "co": "Mały niebieski przycisk przy lewej krawędzi po kliknięciu jedzie na środek ekranu, po drodze rozpłaszcza się i odbija jak guma, a dookoła niego z dużej odległości wjeżdża osiem kolorowych kafli i składa się w mozaikę. Zamknięcie odtwarza to w drugą stronę.",
+    "jak": "Klasa otwarcia przesuwa menu krzywą z mocnym rozpędem, a przycisk dostaje osobną animację klatkową, która kolejno rozciąga go w poziomie i ściska w pionie. Kafle w stanie zamkniętym są dwukrotnie powiększone i odsunięte daleko od środka, a otwarcie zdejmuje te przesunięcia.",
+    "parametry": "Menu 500 ms cubic-bezier(.6,0,0,1). Otwarcie @keyframes nav-button-open 400 ms od 100 ms, skala (2; 0,7) w 20%, (1,2; 0,82) w 40%, (1; 0,93) w 60%, (0,98; 0,97) w 75%. Zamknięcie nav-button-close 300 ms, (1,9; 0,7) w 60%. Kafle z scale(2) translate(wektor × (max(100vw,100vh) − 90px) / −4), 500 ms od 100 ms. Tło menu białe 300 ms od 200 ms. Ikona przycisku opacity i scale(0.8) 300 ms cubic-bezier(.25,0,.25,1).",
+    "pasuje": [
+      "Menu"
+    ]
+  },
+  {
+    "nr": 14,
+    "klip": "14-outro-kursory",
+    "grupa": "Podstrony",
+    "nazwa": "Kursory zespołu zlatują się",
+    "komponent": "kursory-zlatuja-sie",
+    "wyrozniony": 0,
+    "co": "Kliknięcie małego przycisku przy krawędzi wysuwa z boku białą stronę zamykającą. Po najechaniu na podpis autorów ze wszystkich stron zlatuje się dziesięć kolorowych kursorów z imionami, jak przy wspólnej pracy w dokumencie.",
+    "jak": "Kursory są rozłożone w siatce 5 na 2 z losowym miejscem w każdym polu i losowym odsunięciem na zewnątrz. Najechanie zdejmuje klasę, która trzymała je odsunięte i przezroczyste, więc wszystkie wracają na miejsca z losowym opóźnieniem.",
+    "parametry": "Strona zamykająca: transform i opacity 700 ms cubic-bezier(.4,0,.1,1). Siatka z marginesem 10%, odsunięcie losowe do 200 px, opóźnienie losowe do 250 ms. Powrót transform i opacity 400 ms cubic-bezier(.15,.5,.05,1).",
+    "pasuje": [
+      "Ilustracje i ikony",
+      "Tło i kursor"
+    ]
+  },
+  {
+    "nr": 15,
+    "klip": "15-menu-z-przewiniecia",
+    "grupa": "Podstrony",
+    "nazwa": "Menu otwierane przewinięciem za koniec",
+    "komponent": "menu-z-przewiniecia",
+    "wyrozniony": 5,
+    "co": "Na samym dole podstrony dalsze kręcenie kółkiem powoli wygasza i lekko zmniejsza ostatnią sekcję, a przycisk menu wypełnia się ciemniejszym kolorem jak wskazówka zegara. Gdy koło się domknie, otwiera się menu z kaflami.",
+    "jak": "Skrypt sumuje ruch kółka tylko wtedy, gdy strona jest już na dole, i ciągle tę sumę zmniejsza, więc trzeba kręcić odpowiednio szybko. Postęp trafia do zmiennej CSS, z której liczą się przezroczystość treści i kąt wypełnienia przycisku.",
+    "parametry": "Próg 1500 jednostek kółka, spadek 15 co 2 ms. Wygładzenie średnią z 3 ostatnich wartości i krokiem 0,2 na klatkę. Przycisk conic-gradient z kolorem akcentu zmieszanym w 60% z czernią do kąta postęp × 360 stopni. Treść opacity 1 − postęp, scale(1 − 0,05 × postęp), stopka translateY(−2vh × postęp). Postęp 1 otwiera menu, po 1 s licznik się zeruje.",
+    "pasuje": [
+      "Menu",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 16,
+    "klip": "16-stos-folderow",
+    "grupa": "Podstrony",
+    "nazwa": "Stos dokładanych kart",
+    "komponent": "stos-kart",
+    "wyrozniony": 6,
+    "co": "Obok tytułu leży stos kart folderów ułożonych jedna za drugą. Kliknięcie pomarańczowego przycisku dokłada na wierzch nową kartę z inną nazwą i ikoną, a starsze karty przesuwają się do tyłu, maleją i ciemnieją.",
+    "jak": "Nowa karta jest kopią wzorca z losowym tytułem, ikoną i liczbą elementów. Startuje powiększona i przezroczysta, a potem każda karta dostaje skalę i jasność zależną od tego, jak daleko jest od wierzchu stosu.",
+    "parametry": "Odstęp 40 px, najwyżej 15 widocznych, potem stos się przesuwa. Skala exp(−0,05 × odległość od wierzchu), jasność od 0,13 do 1. Nowa karta od scale(1.2) i opacity 0. transform 300 ms ease-out, opacity 200 ms, filter 300 ms. Przycisk przesuwa się 100 px za ostatnią kartę.",
+    "pasuje": [
+      "Karty i listy"
+    ]
+  },
+  {
+    "nr": 17,
+    "klip": "17-tasma-ikon",
+    "grupa": "Podstrony",
+    "nazwa": "Taśmy ikon do przeciągania",
+    "komponent": "tasma-z-bezwladnoscia",
+    "wyrozniony": 0,
+    "co": "Trzy rzędy ikon przesuwają się bez końca w poziomie, każdy w innym tempie. Rząd można złapać myszą i rzucić w bok, a on jedzie dalej siłą rozpędu i wraca do swojego tempa.",
+    "jak": "Treść rzędu jest skopiowana z lewej i z prawej strony, a gdy jedna kopia wyjedzie, przenosi się na drugi koniec. Ruch liczy skrypt w każdej klatce, dodając do stałego przesuwu przesunięcie z przeciągania i gasnący rozpęd.",
+    "parametry": "Prędkości 125, 110 i 95 px/s. Na wejściu 15 razy szybciej, zwalnia do normy przez 4000 ms krzywą 1 − (1 − x)^5. Rozpęd = prędkość przeciągania × 50, mnożony przez 0,9 w każdej klatce, zerowany poniżej 0,1. Przy ograniczonym ruchu prędkość 0.",
+    "pasuje": [
+      "Karty i listy"
+    ]
+  },
+  {
+    "nr": 18,
+    "klip": "18-probki-kolorow",
+    "grupa": "Podstrony",
+    "nazwa": "Wachlarz próbek kolorów",
+    "komponent": "wachlarz-probek",
+    "wyrozniony": 3,
+    "co": "Trzy rzędy zachodzących na siebie próbek kolorów wyskakują od dołu z lekkim przestrzeleniem, każda chwilę po poprzedniej. Gdy mysz jedzie wzdłuż rzędu, próbki pod nią unoszą się falą i lekko przechylają, a przy najbliższej pokazuje się nazwa i kod koloru.",
+    "jak": "Wejście to przejście CSS z krzywą wychodzącą ponad 1, stąd sprężyste odbicie. Przy ruchu myszy skrypt liczy odległość każdej próbki od kursora i przez krzywą kosinusową zamienia ją na uniesienie i obrót, więc powstaje gładka fala.",
+    "parametry": "Wejście z translateY(70%), 1100 ms cubic-bezier(.29,1.59,.1,1), opóźnienie 150 + 35 × nr próbki + 150 × nr rzędu ms. Fala uniesienie do −50%, obrót −0,75 stopnia (rząd główny) albo −1,5 stopnia, zasięg 0,5, 0,2 i 0,2 szerokości rzędu. Potem transition 400 ms cubic-bezier(.15,.5,.05,1). Kliknięcie kopiuje kod koloru.",
+    "pasuje": [
+      "Karty i listy"
+    ]
+  },
+  {
+    "nr": 19,
+    "klip": "19-tekst-z-tlem",
+    "grupa": "Podstrony",
+    "nazwa": "Tekst wypełniany kolorem z tłem",
+    "komponent": "tekst-i-tlo-z-przewijania",
+    "wyrozniony": 7,
+    "co": "Duży akapit stoi na ekranie jako ledwo widoczne kontury liter. Przy przewijaniu słowa po kolei wypełniają się kolorem od lewej do prawej, a tło całej sekcji szybko, ale płynnie przechodzi z jasnego w ciemnozielone, brązowe i fioletowe, razem z kolorem liter.",
+    "jak": "Każde słowo ma dwie warstwy, pod spodem kontur zrobiony cieniem tekstu, a na wierzchu pełny kolor odsłaniany maską. Skrypt dzieli postęp przewijania między słowa według liczby liter i przesuwa maskę każdego słowa. Gdy przychodzi kolej na wybrane słowa, zmienia tło sekcji i paska bocznego. Nasz komponent zmienia tło samej sekcji, kolory i słowa graniczne bierze z opcji, a kontur liter zostawia także na telefonie.",
+    "parametry": "Start, gdy góra sekcji jest 40% wysokości okna od góry, koniec po przewinięciu wysokości sekcji pomniejszonej o te 40%. Maska mask-position od 100% do 0%. Tła #061E16, #2D1202, #2B0E28 od 3., 7. i 12. słowa, na nagraniu zmiana trwa od ok. 150 do 350 ms. Kontur text-shadow 1px w czterech kierunkach po skosie. Na ekranach do 991 px zamiast konturu opacity 0.3.",
+    "pasuje": [
+      "Napisy",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 20,
+    "klip": "20-napis-na-osi-czasu",
+    "grupa": "Podstrony",
+    "nazwa": "Napis na osi czasu",
+    "komponent": "napis-na-osi-czasu",
+    "wyrozniony": 0,
+    "co": "Sekcja wygląda jak okno programu do animacji. Przy przewijaniu nagłówek dopisuje się słowo po słowie, pod nim przesuwa się znacznik osi czasu, licznik czasu rośnie, a kolorowe paski na osi czasu wydłużają się.",
+    "jak": "Postęp przewijania sekcji steruje jednocześnie położeniem znacznika, tekstem licznika, maskami słów i szerokością ramek wokół słów. Słowa dostają część postępu proporcjonalną do liczby liter, więc tempo przypomina pisanie.",
+    "parametry": "Start przy 10% wysokości okna, krzywa easeOutQuad. Licznik od 00:00 do 10:00. Ramki słów width od 0% do 100%. W kodzie jest też suwak przybliżenia osi (przy wartości powyżej 50 oś przewija się za znacznikiem), nie został nagrany.",
+    "pasuje": [
+      "Napisy",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 21,
+    "klip": "21-zdania-z-kursorami",
+    "grupa": "Podstrony",
+    "nazwa": "Zdania przyciemniane z kursorami",
+    "komponent": "zdania-z-kursorami",
+    "wyrozniony": 0,
+    "co": "Szare zdania na białym tle przy przewijaniu ciemnieją słowo po słowie, a obok tekstu krążą trzy kolorowe kursory współpracowników z podpisem roli, które pod koniec przewijania stają w stałych miejscach przy tekście. Z boku pionowa linia i licznik procentów pokazują postęp.",
+    "jak": "Każde słowo ma kolor liczony z postępu w krótkim oknie przesuniętym dla kolejnych słów. Kursory poruszają się po torach z sinusa i kosinusa z losową amplitudą, które się wygaszają, gdy postęp dochodzi do końca, więc kursory zatrzymują się w stałym miejscu.",
+    "parametry": "Kolor słowa rgb od 255 do 0, okno 10% zakresu, rozłożone na 70% zakresu, krzywa easeOutQuad. Zakres 80% wysokości sekcji. Kontur text-shadow 1 px w kolorze rgba(115,108,100) gaśnie razem z kolorem. Licznik „N% complete” i linia przesuwana translateY.",
+    "pasuje": [
+      "Napisy",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 22,
+    "klip": "22-suwak-fontu-zmiennego",
+    "grupa": "Podstrony",
+    "nazwa": "Font zmienny na suwakach",
+    "komponent": "font-zmienny-suwaki",
+    "wyrozniony": 0,
+    "co": "Mozaika próbek tekstu, w której część napisów sama w pętli grubieje i chudnie albo rozciąga się i zwęża. Przesunięcie pionowego suwaka zmienia grubość wszystkich napisów naraz, a mimo to każdy blok tekstu zostaje tej samej szerokości. Przyciski B, I i strzałki w nagłówku przełączają pogrubienie, kursywę i szerokość.",
+    "jak": "Font ma osie grubości, szerokości i kursywy, ustawiane przez font-variation-settings. Pętle to zwykłe animacje CSS na tych osiach. Przy zmianie suwaka skrypt mierzy tekst na niewidocznym elemencie i wyszukiwaniem połówkowym dobiera szerokość liter tak, żeby blok pasował do stałej szerokości.",
+    "parametry": "@keyframes width wdth od 20 do 120 przy wght 250 oraz @keyframes weight wght od 250 do 850, obie 5000 ms cubic-bezier(.45,0,.55,1) bez końca. Suwak: wght = 250 + 6,5 × procent, wdth = 20 + 1,1 × procent, ital = procent / 100. Dopasowanie do 12 kroków z tolerancją 2 px. Wymaga fontu zmiennego z osią szerokości.",
+    "pasuje": [
+      "Napisy"
+    ]
+  }
+]

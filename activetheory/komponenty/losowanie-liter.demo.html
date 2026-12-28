@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Losowanie liter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif;cursor:pointer;user-select:none}
+  .scene{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2vh}
+  .eyebrow{font:600 clamp(9px,1.3vw,13px)/1 Inter,sans-serif;letter-spacing:.22em;color:#6E6A61;text-transform:uppercase}
+  .eyebrow b{color:#E8590C;font-weight:600}
+  #miasta{margin:0;font:300 clamp(34px,8.4vw,92px)/1.1 "JetBrains Mono",monospace;letter-spacing:.02em;color:#141414;white-space:nowrap}
+  .row{display:flex;gap:4vw;align-items:center;color:#6E6A61;font-size:clamp(10px,1.3vw,14px)}
+  .row strong{font-family:"Archivo Black",sans-serif;font-weight:400;color:#141414;text-transform:uppercase;letter-spacing:.02em}
+  .line{width:clamp(40px,8vw,90px);height:1px;background:#E5E1D8}
+  .hint{position:absolute;right:6vw;bottom:7vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="eyebrow"><b>✦</b>&nbsp; Gdzie nas znajdziesz &nbsp;<b>✦</b></div>
+    <h1 id="miasta">WAW → KRK → GDA</h1>
+    <div class="row"><strong>Biura</strong><span class="line"></span><span>trzy miasta, jeden zespół</span></div>
+  </div>
+  <div class="hint">kliknij, żeby wylosować</div>
+  <script src="losowanie-liter.js"></script>
+  <script>
+    const el = document.getElementById("miasta");
+    const sets = ["WAW → KRK → GDA", "ŁDZ → POZ → WRO", "LUB → RZE → SZZ", "BYD → OLS → KTW"];
+    let i = 0, busy = false, user = false;
+    const s = scrambleText(el);
+    async function next() {
+      if (busy) return; busy = true;
+      i = (i + 1) % sets.length;
+      await s.swap(sets[i]);
+      busy = false;
+    }
+    addEventListener("pointerdown", () => { user = true; next(); });
+    // zanim ktoś kliknie, napis zmienia się sam co kilka sekund
+    (function auto() { setTimeout(() => { if (!user) { next(); auto(); } }, 3600); })();
+  </script>
+</body>
+</html>

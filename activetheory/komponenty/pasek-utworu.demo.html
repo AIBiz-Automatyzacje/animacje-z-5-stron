@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasek z tytułem utworu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .wrap{position:absolute;inset:7vh 6vw 13vh}
+  h1{position:absolute;left:0;top:0;margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(14px,2.4vw,26px)}
+  h1 span{color:#E8590C}
+  .card{position:absolute;inset:clamp(30px,8vh,60px) 0 0 0;background:#141414;border-radius:14px;overflow:hidden;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh}
+  .label{font:400 clamp(9px,1.1vw,12px)/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:#6E6A61;text-transform:uppercase}
+  .label b{color:#E8590C;font-weight:400}
+  #player{width:clamp(230px,40vw,440px);font:400 clamp(12px,2vw,22px)/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+  .big{position:absolute;left:clamp(14px,2.6vw,30px);bottom:clamp(12px,3vh,26px);margin:0;font:400 clamp(16px,3vw,34px)/.95 "Archivo Black",sans-serif;color:#FAF8F4;text-transform:uppercase;opacity:.9}
+  .big em{font-family:"Instrument Serif",serif;font-style:italic;text-transform:none;color:#E8590C;font-weight:400}
+  .hint{position:absolute;right:7vw;bottom:3.5vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-3deg)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pasek <span>z tytułem</span></h1>
+    <div class="card">
+      <div class="label"><b>♪</b>&nbsp; teraz gra &nbsp;<span id="nr">1 / 4</span></div>
+      <div id="player"></div>
+      <p class="big">Muzyka <em>w tle</em></p>
+    </div>
+  </div>
+  <div class="hint">kliknij &gt;&gt;, żeby zmienić utwór ↑</div>
+  <script src="pasek-utworu.js"></script>
+  <script>
+    const nr = document.getElementById("nr");
+    const tracks = ["Nocna zmiana · Szum miasta", "Papier i tusz · Wersja robocza", "Kratka 32 px · Ambient", "Pomarańcz o świcie · Lo-fi"];
+    const t = trackTicker(document.getElementById("player"), {
+      tracks, duration: 9000, tickerOpacity: 0.75, buttonOpacity: 0.4,
+      onChange: (i) => (nr.textContent = i + 1 + " / " + tracks.length),
+    });
+    // zanim ktoś kliknie, utwór zmienia się sam co kilka sekund
+    let user = false;
+    document.getElementById("player").addEventListener("pointerdown", () => (user = true));
+    (function auto() { setTimeout(() => { if (!user) { t.next(); auto(); } }, 4200); })();
+  </script>
+</body>
+</html>

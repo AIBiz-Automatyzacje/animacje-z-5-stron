@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tor ze światła</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{--u:clamp(4.7px,.926vw,14px);--a:#ff6a1a;background:#141414;color:#faf8f4;font:500 max(8px,calc(var(--u)*.72))/1.3 Inter,system-ui,sans-serif}
+#scena{position:relative;height:100%;background:#141414}
+.mapa{position:absolute;inset:0}
+.rama{position:absolute;inset:calc(var(--u)*1.3);border:1px solid var(--a);border-radius:calc(var(--u)*1.6);pointer-events:none}
+.znak{position:absolute;left:calc(var(--u)*3.4);top:calc(var(--u)*3.1);display:flex;align-items:center;gap:.36em;font:italic 400 max(13px,calc(var(--u)*1.8))/1 "Instrument Serif",Georgia,serif;white-space:nowrap}
+.znak svg{width:.92em;height:.92em;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.punkty{position:absolute;left:calc(var(--u)*3.4);top:calc(var(--u)*6.6);width:calc(var(--u)*25)}
+.rzad{display:grid;grid-template-columns:22% 1fr 24%;border-top:1px solid #3a3733;padding:calc(var(--u)*.5) 0;font:400 calc(var(--u)*1.32)/1.1 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.03em}
+.rzad.glowka{border:0;font:500 max(7.5px,calc(var(--u)*.74))/1.2 Inter,sans-serif;letter-spacing:0;color:#b9b4a8}
+.rzad:last-child{color:var(--a)}
+.rzad>:last-child{justify-self:end}
+.liczby{position:absolute;right:calc(var(--u)*3.4);top:calc(var(--u)*3.1);display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*1.5) calc(var(--u)*3.6);text-align:right}
+.liczba{font:400 calc(var(--u)*4.1)/.95 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.05em;color:var(--a);white-space:nowrap}
+.liczba small{font:400 .62em/1 "Instrument Serif",Georgia,serif;color:#faf8f4;letter-spacing:0;margin-left:.16em}
+.podpis{display:block;color:#b9b4a8;font-size:max(7.5px,calc(var(--u)*.78));margin-top:.35em}
+.dol{position:absolute;left:calc(var(--u)*3.4);bottom:calc(var(--u)*3)}
+.opis{width:calc(var(--u)*31);font-size:max(8.5px,calc(var(--u)*1.02));margin-bottom:calc(var(--u)*1.1);text-wrap:balance}
+.nazwa{margin-left:-.04em;font:400 calc(var(--u)*7.6)/.86 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.06em;white-space:nowrap}
+.pole{position:relative;display:inline-block;vertical-align:top}
+.pole>i{position:absolute;inset:0 -1px;background:var(--a);transform:scaleX(0)}
+.rzad .pole{justify-self:start}
+.rzad .pole:last-child{justify-self:end}
+.opis .pole{display:block}
+.guziki{position:absolute;right:calc(var(--u)*3.4);bottom:calc(var(--u)*3);display:flex;flex-direction:row-reverse;gap:calc(var(--u)*.7)}
+.guziki button{width:calc(var(--u)*5);height:calc(var(--u)*5);border:0;border-radius:50%;background:var(--a);color:#141414;cursor:pointer;display:grid;place-items:center}
+.guziki button:hover{background:#faf8f4}
+.guziki svg{width:42%;fill:none;stroke:currentColor;stroke-width:3}
+.hint{position:absolute;right:calc(var(--u)*3.4);bottom:calc(var(--u)*9);font:700 calc(var(--u)*2.2)/1 Caveat,cursive;color:var(--a)}
+.ltr-marker{font:500 max(7px,calc(var(--u)*.6))/1.15 Inter,sans-serif}
+@media (max-aspect-ratio:4/5){body{--u:7.4px}.punkty{width:auto;right:calc(var(--u)*3.4)}.liczby{top:auto;bottom:calc(var(--u)*24);left:calc(var(--u)*3.4);right:auto;text-align:left}.nazwa{font-size:8.3vw}.mapa{bottom:12%}.dol{bottom:calc(var(--u)*10)}.guziki{bottom:calc(var(--u)*3)}.hint{bottom:calc(var(--u)*4.4);right:auto;left:calc(var(--u)*3.4)}}
+</style>
+</head>
+<body>
+<section id="scena">
+  <div class="mapa" id="tor"></div>
+  <div class="rama" aria-hidden="true"></div>
+  <div class="znak"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path d="M5 11.6c2-2.7 4-2.7 6 0s4 2.7 6 0"/></svg>Cicha Zatoka</div>
+  <div class="punkty">
+    <div class="rzad glowka"><span>Minuta</span><span>Punkt</span><span>Głębia</span></div>
+    <div class="rzad"><span class="pole" data-t="2"></span><span class="pole" data-t="0"></span><span class="pole" data-t="1"></span></div>
+    <div class="rzad"><span class="pole" data-t="5"></span><span class="pole" data-t="3"></span><span class="pole" data-t="4"></span></div>
+    <div class="rzad"><span class="pole" data-t="8"></span><span class="pole" data-t="6"></span><span class="pole" data-t="7"></span></div>
+    <div class="rzad"><span class="pole" data-t="11"></span><span class="pole" data-t="9"></span><span class="pole" data-t="10"></span></div>
+  </div>
+  <div class="liczby">
+    <div><span class="pole liczba" data-p="length"></span><span class="podpis">długość szlaku</span></div>
+    <div><span class="pole liczba" data-p="time"></span><span class="podpis">całe zejście</span></div>
+    <div><span class="pole liczba" data-p="depth"></span><span class="podpis">najgłębiej</span></div>
+    <div><span class="pole liczba" data-p="water"></span><span class="podpis">woda</span></div>
+  </div>
+  <div class="dol">
+    <div class="opis"><span class="pole" data-p="text"></span></div>
+    <div class="nazwa"><span class="pole" data-p="name"></span></div>
+  </div>
+  <div class="hint">złap szlak i obróć</div>
+  <div class="guziki">
+    <button id="dalej" aria-label="Następny szlak"><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+    <button id="wstecz" aria-label="Poprzedni szlak"><svg viewBox="0 0 24 24"><path d="M21 12H4M11 5l-7 7 7 7"/></svg></button>
+  </div>
+</section>
+<script src="tor-ze-swiatla.js"></script>
+<script>
+const SZLAKI = [
+  { name: "STARY FALOCHRON", length: "2,4<small>km</small>", time: "47<small>min</small>", depth: "18<small>m</small>", water: "11<small>°C</small>",
+    text: "Pętla wzdłuż kamiennego falochronu, przez zatopiony slip i&nbsp;z&nbsp;powrotem płytką łachą. Dobra na pierwsze zejście w&nbsp;hełmie.",
+    table: ["DRABINA", "2 M", "00:00", "SLIP", "9 M", "00:08", "KOTWICA", "14 M", "00:19", "WRAK", "18 M", "00:27"],
+    points: [[-120, 8, 8], [-96, 26, 10], [-64, 20, 6], [-52, 44, 9], [-20, 40, 7], [-14, 14, 6], [22, 22, 14], [30, 52, 10], [78, 46, 22], [120, 58, 6], [112, 34, 8], [60, 8, 10], [24, -28, 14], [-40, -34, 50]],
+    markers: [{ at: .02, label: "01" }, { at: .09, label: "02" }, { at: .17, label: "03" }, { at: .25, label: "04" }, { at: .33, label: "05" }, { at: .4, label: "06", note: "WRAK" }, { at: .49, label: "07" }, { at: .57, label: "08" }, { at: .64, label: "09" }, { at: .73, label: "10" }, { at: .82, label: "11", note: "PRĄD" }, { at: .92, label: "12" }] },
+  { name: "WYSPA FOK", direction: -1, length: "3,8<small>km</small>", time: "62<small>min</small>", depth: "24<small>m</small>", water: "17<small>°C</small>",
+    text: "Dookoła wyspy, najpierw nad łąką morskiej trawy, potem wąskim kanionem. Foki podpływają same, nie wolno ich dotykać.",
+    table: ["POMOST", "3 M", "00:00", "ŁĄKA", "8 M", "00:12", "KANION", "24 M", "00:26", "GROTA", "17 M", "00:41"],
+    points: [[-104, -16, 14], [-60, -44, 26], [-6, -46, 20], [18, -14, 12], [58, -26, 18], [104, -8, 16], [112, 30, 12], [70, 36, 10], [56, 16, 8], [30, 24, 8], [26, 48, 10], [-30, 40, 16], [-46, 14, 10], [-88, 30, 14]],
+    markers: [{ at: .03, label: "01" }, { at: .13, label: "02" }, { at: .23, label: "03" }, { at: .3, label: "04" }, { at: .4, label: "05", note: "FOKI" }, { at: .5, label: "06" }, { at: .58, label: "07" }, { at: .66, label: "08" }, { at: .76, label: "09" }, { at: .86, label: "10" }, { at: .94, label: "11" }] },
+  { name: "GŁĘBOKI RÓW", length: "1,9<small>km</small>", time: "38<small>min</small>", depth: "41<small>m</small>", water: "6<small>°C</small>",
+    text: "Krótko i stromo. Zjazd po linie na dno rowu, przejście pod łukiem skalnym i&nbsp;powolny powrót z&nbsp;trzema przystankami.",
+    table: ["LINA", "1 M", "00:00", "PÓŁKA", "22 M", "00:05", "DNO", "41 M", "00:11", "ŁUK", "33 M", "00:16"],
+    points: [[-116, 20, 10], [-40, -6, 8], [-58, -36, 12], [10, -44, 18], [62, -20, 10], [118, -30, 8], [104, 12, 14], [44, 10, 6], [36, 44, 12], [-24, 26, 8], [-74, 48, 14]],
+    markers: [{ at: .04, label: "01" }, { at: .17, label: "02" }, { at: .26, label: "03" }, { at: .37, label: "04" }, { at: .46, label: "05", note: "ŁUK" }, { at: .57, label: "06" }, { at: .68, label: "07" }, { at: .78, label: "08" }, { at: .9, label: "09" }] },
+];
+const pola = [...document.querySelectorAll(".pole")], cichy = matchMedia("(prefers-reduced-motion: reduce)").matches;
+pola.forEach((p) => { p.innerHTML = "<b></b><i></i>"; p.firstChild.style.cssText = "font-weight:inherit;display:block"; });
+const wpisz = (s) => pola.forEach((p) => { p.firstChild.innerHTML = p.dataset.p ? s[p.dataset.p] : s.table[+p.dataset.t]; });
+const out3 = "cubic-bezier(.22,1,.36,1)", inOut3 = "cubic-bezier(.65,0,.35,1)";
+function schowaj() { // dane znikają od prawej do lewej
+  if (cichy) return;
+  pola.forEach((p, i) => p.firstChild.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 100% 0 0)" }], { duration: 420, delay: i * 16, easing: inOut3, fill: "both" }));
+}
+let raz = true;
+function pokaz(s) { // kolorowy pasek zakrywa pole, a schodząc odsłania nową treść
+  wpisz(s);
+  if (cichy) return;
+  const od = raz ? 0 : 60; raz = false;
+  pola.forEach((p, i) => {
+    const os = "scaleX", d = od + i * 20, belka = p.lastChild;
+    belka.animate([{ transform: os + "(0)", transformOrigin: "0 50%", easing: out3 }, { transform: os + "(1)", transformOrigin: "0 50%", offset: .5, easing: "steps(1)" }, { transform: os + "(1)", transformOrigin: "100% 50%", offset: .5001, easing: inOut3 }, { transform: os + "(0)", transformOrigin: "100% 50%" }], { duration: 1150, delay: d, fill: "both" });
+    p.firstChild.getAnimations().forEach((a) => a.cancel());
+    p.firstChild.animate([{ opacity: 0 }, { opacity: 0 }], { duration: d + 575 });
+  });
+}
+
+const kiedyKroje = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('40px "Archivo Black"'), document.fonts.load('40px "Instrument Serif"')]), new Promise((r) => setTimeout(r, 900))]) : Promise.resolve();
+kiedyKroje.catch(() => {}).then(() => {
+  const tor = window.fx = lightTrack(document.getElementById("tor"), { routes: SZLAKI, color: "#ff5c0c", onLeave: schowaj, onChange: pokaz });
+  // pokaz sam przechodzi do kolejnego szlaku, dopóki nikt go nie dotknie
+  let petla = cichy ? 0 : setInterval(() => tor.next(), 6500);
+  addEventListener("pointerdown", () => clearInterval(petla));
+  document.getElementById("dalej").onclick = () => tor.next();
+  document.getElementById("wstecz").onclick = () => tor.prev();
+});
+</script>
+</body>
+</html>

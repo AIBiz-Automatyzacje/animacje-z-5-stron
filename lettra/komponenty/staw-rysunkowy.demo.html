@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staw rysunkowy</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a3f36}
+#staw{height:100%;cursor:crosshair}
+.hint{position:absolute;left:4vw;bottom:4.5vh;font:700 clamp(18px,3vw,30px)/1 Caveat,cursive;color:#ffb27a;text-shadow:0 1px 6px rgba(0,40,30,.7)}
+.sw{position:absolute;right:3vw;bottom:4vh}
+.sw button{font:700 clamp(10px,1.3vw,13px)/1 Inter,sans-serif;padding:.75em 1em;border-radius:9px;border:0;background:#fff;color:#141414;cursor:pointer}
+</style>
+</head>
+<body>
+<section id="staw">
+  <div class="hint" data-pond-avoid>przejedź kursorem i kliknij w wodę</div>
+  <div class="sw" data-pond-avoid><button id="jeszcze">Zrzuć liście jeszcze raz</button></div>
+</section>
+<script src="staw-rysunkowy.js"></script>
+<script>
+const staw = document.getElementById("staw"), fx = pondWater(staw);
+const btn = document.getElementById("jeszcze");
+btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+btn.addEventListener("click", () => fx.drop());
+
+// pokaz bez udziału użytkownika: po lądowaniu liści kursor-duch kreśli ślad i puszcza krąg
+let user = false;
+addEventListener("pointermove", (e) => { if (e.isTrusted) user = true; }, { passive: true });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let t0 = 0, plusk = 0;
+  const duch = (now) => {
+    if (user) return;
+    requestAnimationFrame(duch); t0 = t0 || now;
+    const t = (now - t0) / 1000 - 5, k = t % 6;
+    if (t < 0) return;
+    if (Math.floor(t / 6) >= plusk && k > 2.6) { plusk = Math.floor(t / 6) + 1; fx.splash(innerWidth * (0.3 + 0.4 * ((plusk * 0.62) % 1)), innerHeight * (0.35 + 0.3 * ((plusk * 0.37) % 1))); }
+    if (k > 1.8) return;
+    const e = k / 1.8;
+    dispatchEvent(new PointerEvent("pointermove", { clientX: innerWidth * (0.12 + 0.76 * e), clientY: innerHeight * (0.5 + 0.28 * Math.sin(e * 6.3)) }));
+  };
+  requestAnimationFrame(duch);
+}
+</script>
+</body>
+</html>

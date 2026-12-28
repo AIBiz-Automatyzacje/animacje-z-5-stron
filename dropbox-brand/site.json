@@ -1,0 +1,180 @@
+{
+ "nazwa": "Dropbox Brand",
+ "url": "https://brand.dropbox.com/",
+ "opis": "Strona z wytycznymi marki Dropbox zrobiona przez studio Daybreak. Strona główna to mozaika kolorowych kafli składana przewijaniem, a każda podstrona ma własne interaktywne przykłady.",
+ "technologie_opis": "Zwykła strona HTML z Webflow. Prawie cały ruch to przejścia CSS przełączane klasami i własny krótki JavaScript bez bibliotek ruchu. Gotowe animacje ilustracji idą z Lottie i Rive na płótnie 2D, WebGL niczego nie rysuje.",
+ "technologie": [
+  {
+   "nazwa": "Webflow",
+   "etykieta": "kreator stron",
+   "opis": "Układ, style i podstrony. Przejście między stronami to zwykłe przeładowanie poprzedzone animacją kafla."
+  },
+  {
+   "nazwa": "CSS",
+   "etykieta": "15 @keyframes",
+   "opis": "Przejścia na transform, kolorach i osiach fontu zmiennego. Ponad 5 tysięcy zdarzeń animacji w nagraniach."
+  },
+  {
+   "nazwa": "Własny JavaScript",
+   "etykieta": "bez GSAP",
+   "opis": "Ruch zależny od przewijania, przeciąganie, bezwładność, fala na próbkach kolorów, stos kart."
+  },
+  {
+   "nazwa": "Lottie",
+   "etykieta": "wersja 5.12.2",
+   "opis": "Animowane logo na kaflu i ilustracje w pętli, np. papierowy samolot i folder."
+  },
+  {
+   "nazwa": "Rive",
+   "etykieta": "canvas 2.1.0",
+   "opis": "Interaktywne ilustracje na płótnie, np. sekwencja logo i automat z ikonami."
+  },
+  {
+   "nazwa": "Font zmienny",
+   "etykieta": "3 osie",
+   "opis": "Grubość, szerokość i kursywa sterowane animacją i suwakami."
+  }
+ ],
+ "mapa": [
+  {
+   "nazwa": "Wejście",
+   "klatka": "mapa/k1.jpg",
+   "punkty": [
+    {
+     "nr": 1,
+     "x": 25,
+     "y": 78
+    },
+    {
+     "nr": 2,
+     "x": 75,
+     "y": 78
+    }
+   ]
+  },
+  {
+   "nazwa": "Mozaika kafli",
+   "klatka": "mapa/k2.jpg",
+   "punkty": [
+    {
+     "nr": 3,
+     "x": 50,
+     "y": 50
+    },
+    {
+     "nr": 4,
+     "x": 10,
+     "y": 30
+    },
+    {
+     "nr": 5,
+     "x": 36,
+     "y": 24
+    },
+    {
+     "nr": 6,
+     "x": 66,
+     "y": 26
+    },
+    {
+     "nr": 7,
+     "x": 33,
+     "y": 72
+    },
+    {
+     "nr": 8,
+     "x": 63,
+     "y": 78
+    },
+    {
+     "nr": 9,
+     "x": 90,
+     "y": 72
+    },
+    {
+     "nr": 10,
+     "x": 10,
+     "y": 80
+    }
+   ]
+  },
+  {
+   "nazwa": "Podstrona: wejście i menu",
+   "klatka": "mapa/k3.jpg",
+   "punkty": [
+    {
+     "nr": 11,
+     "x": 43,
+     "y": 9
+    },
+    {
+     "nr": 12,
+     "x": 93,
+     "y": 9
+    },
+    {
+     "nr": 13,
+     "x": 43,
+     "y": 59
+    },
+    {
+     "nr": 14,
+     "x": 93,
+     "y": 59
+    }
+   ]
+  },
+  {
+   "nazwa": "Podstrony: przykłady do zabawy",
+   "klatka": "mapa/k4.jpg",
+   "punkty": [
+    {
+     "nr": 16,
+     "x": 43,
+     "y": 9
+    },
+    {
+     "nr": 17,
+     "x": 93,
+     "y": 9
+    },
+    {
+     "nr": 18,
+     "x": 43,
+     "y": 59
+    },
+    {
+     "nr": 22,
+     "x": 93,
+     "y": 59
+    }
+   ]
+  },
+  {
+   "nazwa": "Podstrony: tekst i przewijanie",
+   "klatka": "mapa/k5.jpg",
+   "punkty": [
+    {
+     "nr": 19,
+     "x": 43,
+     "y": 9
+    },
+    {
+     "nr": 20,
+     "x": 93,
+     "y": 9
+    },
+    {
+     "nr": 21,
+     "x": 43,
+     "y": 59
+    },
+    {
+     "nr": 15,
+     "x": 93,
+     "y": 59
+    }
+   ]
+  }
+ ]
+}

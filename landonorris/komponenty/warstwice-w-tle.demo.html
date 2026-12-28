@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warstwice w tle</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* pas u dołu: scena kończy się nad nim, więc suwak niczego nie zasłania; 1 --vh to 1% wysokości sceny */
+:root{--pas:52px;--vh:calc((100vh - var(--pas))/100)}
+@media (max-width:700px),(max-height:420px){:root{--pas:40px}}
+.suwak{position:absolute;left:0;right:0;bottom:0;height:var(--pas);box-sizing:border-box;z-index:20;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 20px;background:#141414;border-top:1px solid rgba(128,122,108,.45);color:#ff8a4a}
+.suwak.j,.jasno .suwak{background:#f6f3ec;border-color:#d9d3c5;color:#c8480a}
+.suwak b{font:700 clamp(17px,1.9vw,25px)/1 Caveat,cursive;white-space:nowrap}
+.suwak input{width:clamp(150px,26vw,300px);accent-color:#e8590c;margin:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{--u:min(1vw,calc(1.6*var(--vh)));background:#141414;font:500 max(9px,calc(var(--u)*1.15))/1.35 Inter,system-ui,sans-serif}
+#okno{position:absolute;inset:0 0 var(--pas);overflow:hidden}
+#strona{color:var(--contour-ink)}
+.ctb-hold{height:calc(100*var(--vh));margin-bottom:calc(-100*var(--vh))}
+section{position:relative;height:calc(150*var(--vh))}
+section:last-child{height:calc(100*var(--vh))}
+section>div{position:sticky;top:0;height:calc(100*var(--vh))}
+.metry{position:absolute;left:calc(var(--u)*3.4);bottom:calc(var(--u)*3);margin:0;font:400 calc(var(--u)*17)/.8 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.07em;white-space:nowrap}
+.metry i{font:400 .9em/.8 "Instrument Serif",Georgia,serif;letter-spacing:-.04em;margin-left:.12em;color:#e8590c}
+.opis{position:absolute;right:calc(var(--u)*3.4);top:calc(var(--u)*3);width:calc(var(--u)*23);text-wrap:balance}
+.opis b{display:block;font:400 calc(var(--u)*2.1)/1 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.03em;margin-bottom:.5em}
+.znak{position:sticky;z-index:3;height:0;top:calc(var(--u)*3);margin-left:calc(var(--u)*3.4);display:flex;align-items:center;gap:.36em;font:italic 400 max(13px,calc(var(--u)*1.67))/1 "Instrument Serif",Georgia,serif;white-space:nowrap}
+.znak svg{width:.92em;height:.92em;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-aspect-ratio:4/5){body{--u:1.9vw;font-size:14px}.metry{bottom:calc(17*var(--vh));font-size:23.5vw}.opis{width:46vw;top:calc(9*var(--vh))}}
+</style>
+</head>
+<body>
+<div id="okno"><main id="strona">
+  <div class="znak"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path d="M5 11.6c2-2.7 4-2.7 6 0s4 2.7 6 0"/></svg>Cicha Zatoka</div>
+  <section data-contour="#141414 #383530"><div><div class="opis"><b>PRZY WRAKU</b>Tu nie dochodzi światło. Prąd niesie ławice i&nbsp;zostawia w&nbsp;piasku cienkie linie.</div><h2 class="metry">41<i>metrów</i></h2></div></section>
+  <section data-contour="#faf8f4 #d9d3c6"><div><div class="opis"><b>PIERWSZY PRZYSTANEK</b>Pięć minut wiszenia na linie. Woda jaśnieje, a linie na dnie jaśnieją razem&nbsp;z&nbsp;nią.</div><h2 class="metry">18<i>metrów</i></h2></div></section>
+  <section data-contour="#faf8f4 #faf8f4"><div><div class="opis"><b>POWIERZCHNIA</b>Cisza i&nbsp;płaska woda. Linie znikają same.</div><h2 class="metry">0<i>metrów</i></h2></div></section>
+</main></div>
+<div class="suwak"><b>przewiń albo machnij myszą</b><input type="range" min="0" max="1000" value="0" aria-label="Przewinięcie strony"></div>
+<script>Object.defineProperty(window, "innerHeight", { configurable: true, get: () => document.getElementById("okno").clientHeight }); // w pokazie oknem jest scena nad pasem</script>
+<script src="warstwice-w-tle.js"></script>
+<script>
+const okno = document.getElementById("okno"), suwak = document.querySelector("input");
+window.fx = contourBackground(document.getElementById("strona"));
+const pas = document.querySelector(".suwak");
+const ustaw = (p) => { okno.scrollTop = p * (okno.scrollHeight - okno.clientHeight); };
+// pas ma w każdej chwili ten sam kolor co strona nad nim
+(function kolor() { const s = document.getElementById("strona").style; pas.style.background = s.getPropertyValue("--contour-bg"); pas.style.color = s.getPropertyValue("--contour-ink"); requestAnimationFrame(kolor); })();
+suwak.addEventListener("input", () => ustaw(suwak.value / 1000));
+let graj = !matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = null;
+addEventListener("pointerdown", () => { graj = false; okno.style.overflowY = "auto"; });
+const gladko = (t) => (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+// pętla: 41 metrów, 18 metrów, powierzchnia i z powrotem, z postojem na każdej
+const petla = (t) => {
+  if (!graj) return; t0 = t0 == null ? t : t0;
+  const c = (t - t0) % 17000, plan = [[0, 0, 0], [1500, 0, .5], [5000, .5, .5], [7000, .5, 1], [10000, 1, 1], [12000, 1, 0], [16000, 0, 0], [17000, 0, 0]];
+  let i = 0; while (i < plan.length - 2 && c >= plan[i + 1][0]) i++;
+  const q = (c - plan[i][0]) / (plan[i + 1][0] - plan[i][0]), p = plan[i][1] + (plan[i][2] - plan[i][1]) * gladko(q);
+  suwak.value = p * 1000; ustaw(p); requestAnimationFrame(petla);
+};
+requestAnimationFrame(petla);
+addEventListener("resize", () => ustaw(suwak.value / 1000));
+</script>
+</body>
+</html>

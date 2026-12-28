@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tekst za szkłem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  .scene{height:100%;box-sizing:border-box;padding:5vh 5vw;display:flex}
+  #scena{flex:1;background:#141414;border-radius:14px;position:relative;overflow:hidden;color:#FAF8F4;cursor:crosshair}
+  #scena h1{position:absolute;left:6%;top:50%;transform:translateY(-55%);margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(28px,7.6vw,96px);line-height:.98;letter-spacing:.005em}
+  #scena .opis{position:absolute;right:5%;bottom:9%;width:28%;color:rgba(250,248,244,.55);font-size:clamp(8px,1.15vw,13px);line-height:1.5;letter-spacing:.04em;text-transform:uppercase}
+  #scena .opis b{color:#E8590C;font-weight:600}
+  .lbl{position:absolute;left:3.2%;top:5%;color:rgba(250,248,244,.35);font:600 clamp(8px,1vw,11px)/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+  .hint{position:absolute;right:8vw;top:8.5vh;font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg)}
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div id="scena">
+      <span class="lbl">Tekst za szkłem · WebGL</span>
+      <h1>Światło<br>przez<br>szkło</h1>
+      <div class="opis"><b>Od 2012</b><br>Napis rysowany jest najpierw do tekstury, a szkło przesuwa jego piksele o normalną powierzchni.</div>
+    </div>
+  </div>
+  <div class="hint">przesuń szkło kursorem ↓</div>
+  <script src="tekst-za-szklem.js"></script>
+  <script>
+    const stage = document.getElementById("scena");
+    const fx = textBehindGlass(stage, { follow: 0.06 });
+    // zanim ktoś ruszy myszą, szkło samo przepływa nad napisem
+    let user = false;
+    stage.addEventListener("pointermove", () => (user = true), { once: true });
+    stage.addEventListener("click", () => fx.replay());
+    const t0 = performance.now();
+    (function auto(now) {
+      if (user) return;
+      const t = (now - t0) / 1000, w = stage.clientWidth, h = stage.clientHeight;
+      fx.moveTo(w * (0.42 + Math.sin(t * 0.45) * 0.2), h * (0.5 + Math.sin(t * 0.7) * 0.12));
+      requestAnimationFrame(auto);
+    })(t0);
+  </script>
+</body>
+</html>

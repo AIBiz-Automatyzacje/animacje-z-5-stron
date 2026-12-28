@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Font zmienny na suwakach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- font zmienny do pokazu: Archivo z osiami grubości (100–900) i szerokości (62–125); komponent działa z każdym fontem zmiennym -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #typo{position:absolute;inset:7vh 5vw 7vh;display:grid;grid-template-columns:auto 1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(6px,1.2vw,14px);font-family:Archivo,sans-serif}
+  .vfs-slider{grid-row:1/3;align-self:stretch;margin-right:clamp(4px,1vw,12px)}
+  .tile{border-radius:14px;padding:clamp(8px,1.6vw,20px);box-sizing:border-box;overflow:hidden;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+  .tag{position:absolute;left:clamp(8px,1.4vw,16px);top:clamp(6px,1.2vw,14px);font:500 clamp(8px,1vw,11px)/1 ui-monospace,Menlo,monospace;opacity:.7}
+  .t1{grid-row:1/3;background:#fff;border:1px solid #E5E1D8}
+  .t1 [data-vf-fit]{font-size:clamp(22px,5vw,58px);line-height:.98;text-transform:uppercase}
+  .t2{background:#E8590C;color:#FAF8F4;justify-content:center;align-items:center}
+  .t2 div{font-size:clamp(26px,5.4vw,62px);line-height:1}
+  .t3{background:#141414;color:#FAF8F4;justify-content:center;align-items:center}
+  .t3 div{font-size:clamp(17px,3.1vw,36px);line-height:1}
+  .t4{background:#F1ECE3;align-items:flex-start}
+  .t4 h2{margin:0;font-size:clamp(16px,2.9vw,34px);line-height:1;font-weight:400}
+  .t5{background:#FFE3D1;color:#C2410C}
+  .t5 [data-vf-fit]{font-size:clamp(24px,6vw,70px);line-height:1;letter-spacing:.04em}
+  .hint{position:absolute;left:calc(5vw + 34px);bottom:1.2vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-2deg);pointer-events:none}
+</style>
+</head>
+<body>
+  <div id="typo">
+    <div class="tile t1"><span class="tag">stała szerokość</span><div data-vf-fit><span>Na wszystko,</span><span>co warto</span><span>zapisać</span></div></div>
+    <div class="tile t2"><span class="tag">wght</span><div data-vf-loop="weight">!@#$%&amp;</div></div>
+    <div class="tile t3"><span class="tag">wdth</span><div data-vf-loop="width">ABCDEFG</div></div>
+    <div class="tile t4"><h2 data-vf-target>Typografia</h2></div>
+    <div class="tile t5"><span class="tag">stała szerokość</span><div data-vf-fit><span>12345</span><span>67890</span></div></div>
+  </div>
+  <div class="hint">← przeciągnij suwak</div>
+  <script src="font-zmienny-suwaki.js"></script>
+  <script>
+    const vf = variableFontSliders(document.getElementById("typo"));
+    // pokaz sam: suwak jedzie góra-dół, przyciski klikają się co kilka sekund; stop po pierwszym dotyku
+    let auto = true;
+    const t0 = performance.now();
+    (function tick(now) {
+      if (!auto) return;
+      vf.setWeight(50 - 48 * Math.cos(((now - t0) / 1000) * 0.9));
+      requestAnimationFrame(tick);
+    })(t0);
+    const keys = ["bold", "wide", "italic", "bold", "wide", "italic"];
+    let k = 0;
+    const tools = setInterval(() => { if (auto) vf.toggle(keys[k++ % keys.length]); }, 1600);
+    addEventListener("pointerdown", () => { auto = false; clearInterval(tools); }, { capture: true, once: true });
+  </script>
+</body>
+</html>

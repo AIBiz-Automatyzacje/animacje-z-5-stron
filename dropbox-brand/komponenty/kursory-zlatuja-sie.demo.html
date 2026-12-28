@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kursory zlatują się</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #outro{position:absolute;inset:5vh 4vw;background:#fff;border:1px solid #E5E1D8;border-radius:14px;display:flex;flex-direction:column;justify-content:center;padding:0 9vw;
+    transform:translateX(105%);transition:transform .7s cubic-bezier(.4,0,.1,1)}
+  #outro.in{transform:none}
+  h1{font-family:"Archivo Black",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(20px,4.6vw,54px);line-height:1;margin:0;max-width:16ch}
+  #podpis{align-self:flex-start;margin-top:3vh;font:600 clamp(11px,1.5vw,16px)/1.3 Inter,sans-serif;color:#6E6A61;border-bottom:2px solid #E8590C;padding:.4em 0;cursor:default}
+  #podpis b{color:#141414}
+  .hint{position:absolute;left:calc(4vw + 9vw);bottom:10vh;font:700 clamp(16px,2.6vw,28px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg);pointer-events:none}
+</style>
+</head>
+<body>
+  <div id="outro">
+    <h1>Dobre rzeczy robi się razem</h1>
+    <div id="podpis" tabindex="0">Zrobione przez <b>zespół Akademii</b></div>
+    <div class="hint">↑ najedź na podpis</div>
+  </div>
+  <script src="kursory-zlatuja-sie.js"></script>
+  <script>
+    const outro = document.getElementById("outro");
+    const cur = cursorsGather(outro, { trigger: document.getElementById("podpis"), maxOffset: Math.min(200, innerWidth * 0.18) });
+    requestAnimationFrame(() => requestAnimationFrame(() => outro.classList.add("in")));
+    // pokaz sam: zlot i rozlot w pętli, dopóki kursor nie najedzie na podpis
+    let auto = true;
+    const loop = () => { if (!auto) return; cur.gather(); setTimeout(() => auto && cur.scatter(), 2400); setTimeout(loop, 3600); };
+    setTimeout(loop, 900);
+    document.getElementById("podpis").addEventListener("pointerenter", () => (auto = false));
+  </script>
+</body>
+</html>

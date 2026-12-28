@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kafle składane przewijaniem</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #mozaika{position:absolute;inset:0}
+  .tile{border-radius:10px;overflow:hidden;font:600 clamp(9px,1.3vw,15px)/1 Inter,sans-serif;text-decoration:none;color:inherit}
+  .tile span{position:absolute;left:clamp(7px,1.1vw,14px);top:clamp(7px,1.1vw,14px)}
+  .tile svg{position:absolute;right:9%;bottom:9%;width:46%;height:46%;overflow:visible}
+  .ink{background:#141414;color:#FAF8F4}.orange{background:#E8590C;color:#141414}.cream{background:#F6F3EC;color:#141414;box-shadow:inset 0 0 0 1px #E5E1D8}.white{background:#fff;color:#141414;box-shadow:inset 0 0 0 1px #E5E1D8}
+  [data-center]{border-radius:12px;box-shadow:0 0 0 1px #E5E1D8}
+  [data-center-start],[data-center-mid]{position:absolute;left:0;top:0;width:calc(min(100vw,100vh) - 64px);max-width:440px;padding:clamp(12px,2.4vw,30px);box-sizing:border-box;font:600 clamp(13px,2vw,24px)/1.2 Inter,sans-serif;letter-spacing:-.01em}
+  [data-center-start] b{display:block;font:400 clamp(16px,3vw,36px)/1 "Archivo Black",sans-serif;text-transform:uppercase;margin-bottom:.5em}
+  [data-center-mid]{max-width:320px}
+  [data-center-end]{font:400 clamp(14px,2.4vw,26px)/1 "Archivo Black",sans-serif;color:#fff}
+  .hint{position:fixed;right:3vw;bottom:3vh;font:700 clamp(14px,2vw,22px)/1 Caveat,cursive;color:#E8590C;transform:rotate(-4deg);z-index:20;pointer-events:none;background:#FAF8F4;padding:2px 8px;border-radius:8px;transition:opacity .3s}
+</style>
+</head>
+<body>
+  <div id="mozaika"></div>
+  <div class="hint" id="hint">kliknij i kręć kółkiem</div>
+  <script src="kafle-z-przewijania.js"></script>
+  <script>
+    // proste znaki w palecie marki
+    const MARKS = [
+      `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20 L88 50 L12 80"/><rect x="5" y="13" width="14" height="14" rx="3" fill="#141414"/><rect x="81" y="43" width="14" height="14" rx="3" fill="#141414"/><rect x="5" y="73" width="14" height="14" rx="3" fill="#141414"/></svg>`,
+      `<svg viewBox="0 0 58 46" fill="#141414"><path d="M2 30 C2 14 10 4 24 0 L26 5 C18 9 14 14 13 19 C20 19 26 24 26 31 C26 38 20 44 13 44 C6 44 2 38 2 30 Z"/><path transform="translate(30 0)" d="M2 30 C2 14 10 4 24 0 L26 5 C18 9 14 14 13 19 C20 19 26 24 26 31 C26 38 20 44 13 44 C6 44 2 38 2 30 Z"/></svg>`,
+      `<svg viewBox="0 0 100 100" fill="#141414"><path d="M50 8 L78 26 L50 44 L22 26 Z"/><path d="M50 50 L78 68 L50 86 L22 68 Z"/></svg>`,
+      `<svg viewBox="0 0 100 70"><text x="50" y="62" text-anchor="middle" font-family="Archivo Black" font-size="66" fill="#E8590C">Aa</text></svg>`,
+      `<svg viewBox="0 0 100 100" fill="#141414"><path fill-rule="evenodd" d="M30 44 V30 a20 20 0 0 1 40 0 V44 H62 V30 a12 12 0 0 0 -24 0 V44 Z M22 44 H78 V92 H22 Z M46 60 H54 V76 H46 Z"/></svg>`,
+      `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="40" height="40" fill="#E8590C"/><circle cx="30" cy="30" r="12" fill="#141414"/><rect x="50" y="50" width="40" height="40" fill="#141414"/><circle cx="70" cy="70" r="12" fill="#E8590C"/></svg>`,
+      `<svg viewBox="0 0 100 80"><rect width="100" height="80" fill="#fff"/><circle cx="30" cy="30" r="9" fill="#141414"/><path d="M0 60 C20 40 35 70 60 50 S90 25 100 30 V80 H0 Z" fill="#E8590C"/></svg>`,
+      `<svg viewBox="0 0 100 100" fill="none" stroke="#E8590C" stroke-width="3"><path d="M6 94 C55 94 45 6 94 6"/><path d="M6 94 H34 M94 6 H66"/><rect x="0" y="88" width="12" height="12" rx="3" fill="#E8590C"/><rect x="28" y="88" width="12" height="12" rx="3" fill="#E8590C"/><rect x="60" y="0" width="12" height="12" rx="3" fill="#E8590C"/><rect x="88" y="0" width="12" height="12" rx="3" fill="#E8590C"/></svg>`,
+    ];
+    const NAMES = ["Strategia", "Ton głosu", "Znak", "Typografia", "Ikony", "Kolor", "Obrazy", "Ruch"];
+    const SKINS = ["ink", "orange", "cream", "white", "orange", "white", "cream", "ink"];
+    const box = document.getElementById("mozaika");
+    box.innerHTML = NAMES.map((n, i) => `<a data-tile class="tile ${SKINS[i]}" href="#"><span>${n}</span>${MARKS[i]}</a>`).join("") +
+      `<div data-center>
+         <div data-center-start><b>Księga marki</b>Znak, kolory, kroje i ruch Akademii w jednym miejscu.</div>
+         <div data-center-mid>Osiem rozdziałów. Wybierz, od czego zaczynasz.</div>
+         <div data-center-end>AA</div>
+       </div>`;
+    box.addEventListener("click", (e) => e.preventDefault());
+
+    const fx = scrollTiles(box);
+
+    // pętla pokazowa: złożenie, chwila, rozrzucenie
+    let manual = false, t0 = performance.now(), back = 0;
+    const KEY = [[0, 0], [1.2, 0], [4.6, 1], [6.8, 1], [8.6, 0], [9.6, 0]];
+    function loop(now) {
+      if (!manual) {
+        const t = ((now - t0) / 1000) % KEY[KEY.length - 1][0];
+        let p = 0;
+        for (let i = 1; i < KEY.length; i++) if (t <= KEY[i][0]) { const [ta, pa] = KEY[i - 1], [tb, pb] = KEY[i]; const u = (t - ta) / (tb - ta); p = pa + (pb - pa) * (u * u * (3 - 2 * u)); break; }
+        fx.setProgress(p);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // po kliknięciu kółko steruje postępem, aż kursor wyjedzie z okna
+    const hint = document.getElementById("hint");
+    const onWheel = (e) => { e.preventDefault(); fx.setProgress(fx.progress + e.deltaY / 1400); };
+    addEventListener("pointerdown", () => {
+      if (manual) return;
+      manual = true; hint.style.opacity = 0;
+      addEventListener("wheel", onWheel, { passive: false });
+    });
+    document.documentElement.addEventListener("pointerleave", () => {
+      if (!manual) return;
+      manual = false; hint.style.opacity = 1; removeEventListener("wheel", onWheel);
+      t0 = performance.now() - 6800 + (fx.progress > 0.5 ? 0 : 3000); // wróć do pętli w podobnym miejscu
+    });
+  </script>
+</body>
+</html>

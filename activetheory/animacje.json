@@ -1,0 +1,291 @@
+[
+  {
+    "nr": 1,
+    "klip": "01-loader",
+    "grupa": "Ekran startowy",
+    "nazwa": "Pierścień falujących pasków",
+    "komponent": "loader-pierscien-paskow",
+    "wyrozniony": 6,
+    "co": "Na czarnym tle rośnie licznik procentów, a kreskowane kółko w środku wypełnia się od góry. Wokół wyrastają niebieskie łuki, które wyginają się jak linie pola magnetycznego, po czym całość gaśnie i zostaje znak „>>>”.",
+    "jak": "Jeden shader rysuje 20 pionowych pasków i wygina je falą liczoną od środka ekranu, więc w pierścieniu układają się w łuki. Postęp ładowania przesuwa fazę fali i barwę, a na koniec obraz obraca się i wygasza.",
+    "parametry": "20 pasków (uBars). Postęp uProgress w nagraniu od 0,12 do 0,73, wygaszanie uVisible od 1 do 0,1. Barwa bazowa RGB 0,5 0,8 1,0 przesuwana w odcieniu o 0,12. Pierścień rysowany między 0,08 a 0,4 promienia. Całość trwa ok. 2,5 s.",
+    "pasuje": [
+      "Wejście strony"
+    ]
+  },
+  {
+    "nr": 2,
+    "klip": "02-wejscie-logo",
+    "grupa": "Ekran startowy",
+    "nazwa": "Wejście szklanego pierścienia",
+    "komponent": "wejscie-szklanego-pierscienia",
+    "wyrozniony": 0,
+    "co": "Szklany pierścień z literą „a” wlatuje z bardzo bliska, obraca się bokiem do widza, aż staje się cienką kreską, i wraca przodem. Pod nim wyrastają dwie szklane wstęgi, które krzyżują się w ósemkę.",
+    "jak": "Model 3D w scenie silnika WebGL. Kamera i obrót modelu są animowane skryptem, brzeg szkła łapie tęczowe odbicia zależne od kąta patrzenia.",
+    "parametry": "Od pierwszej klatki z pierścieniem do spoczynku ok. 3,5 s. Obrót wokół osi pionowej, w połowie pierścień jest widoczny tylko krawędzią. Programy 39 i 40 (szkło z matcapem i załamaniem).",
+    "pasuje": [
+      "Wejście strony",
+      "Hero"
+    ]
+  },
+  {
+    "nr": 3,
+    "klip": "03-teczowe-szklo",
+    "grupa": "Ekran startowy",
+    "nazwa": "Tęczowe szkło",
+    "komponent": "teczowe-szklo",
+    "wyrozniony": 0,
+    "co": "Logo w spoczynku powoli mieni się kolorami. Brzeg pierścienia przechodzi z niebieskiego w zielony, żółty i różowy, a środek litery błyska jasnym odbiciem.",
+    "jak": "Kolor brzegu zależy od kąta, pod jakim widz patrzy na powierzchnię (efekt Fresnela), i jest zamieniany na barwę z tęczy. Za szkłem leży obraz sceny przesunięty przez mapę nierówności, co daje załamanie.",
+    "parametry": "Fresnel z wykładnikiem 1 (uFresnelPow), barwa rainbowColor(f × 0,5). Siła zniekształcenia 5, skala nierówności 6 (program 129). Załamanie z rozmyciem promienistym 5 × 5 próbek.",
+    "pasuje": [
+      "Hero"
+    ]
+  },
+  {
+    "nr": 4,
+    "klip": "04-smuga-za-kursorem",
+    "grupa": "Interfejs",
+    "nazwa": "Smuga za kursorem",
+    "komponent": "smuga-za-kursorem",
+    "wyrozniony": 2,
+    "co": "Za kursorem ciągnie się warkocz krótkich, świecących kresek w kolorach od białego po różowy. Kreski układają się w łuk wzdłuż drogi myszy i po chwili gasną od ogona.",
+    "jak": "Na karcie graficznej żyje zbiór łańcuchów po 12 punktów. Nowe łańcuchy rodzą się przy kursorze, głowa leci z prędkością myszy i szumem, a reszta punktów dogania poprzednika. Każdy łańcuch jest rysowany jako cienka szklana rurka, której barwa zmienia się wzdłuż długości.",
+    "parametry": "Łańcuchy po 12 odcinków, doganianie uLerp 0,2, szum curl: skala 0,5, tempo 5. Do 16 384 punktów w teksturze 128 × 128. Barwa przesuwana o 0,2 odcienia na długość rurki, nasycenie × 0,7. Programy 31, 32 i 77.",
+    "pasuje": [
+      "Tło i kursor"
+    ]
+  },
+  {
+    "nr": 5,
+    "klip": "05-nawigacja-najazd",
+    "grupa": "Interfejs",
+    "nazwa": "Pigułka nawigacji",
+    "komponent": "nawigacja-pigulka",
+    "wyrozniony": 0,
+    "co": "Menu to ciemna pigułka z napisami WORK i CONTACT, pod którą świeci zielonkawa poświata z cienkimi, spływającymi kreskami. Po najechaniu na jedno słowo drugie przygasa.",
+    "jak": "Pigułka jest rysowana w scenie WebGL, a prawdziwe linki HTML leżą niewidoczne w rogu ekranu dla czytników i wyszukiwarek. Shader rysuje zaokrąglony prostokąt i pod nim plamę barwy z szumu.",
+    "parametry": "Wnętrze pigułki kolor #111111, krycie 0,7. Poświata z barwy RGB 0,65 1,0 0,9 przesuwanej szumem. Wysokość wnętrza 0,14 (uHeight). Najazd uHover od 0 do 0,26. Program 3.",
+    "pasuje": [
+      "Menu"
+    ]
+  },
+  {
+    "nr": 6,
+    "klip": "06-wstazka-w-nawigacji",
+    "grupa": "Interfejs",
+    "nazwa": "Wstążka reagująca na przewijanie",
+    "komponent": "wstazka-przewijania",
+    "wyrozniony": 9,
+    "co": "Kreska między WORK i CONTACT w czasie przewijania zamienia się w świetlistą, falującą wstążkę. Po zatrzymaniu przewijania wraca do prostej linii.",
+    "jak": "Shader dostaje położenie i prędkość przewijania. Prędkość podnosi amplitudę fali, a położenie przesuwa jej fazę, więc wstążka wije się tym mocniej, im szybciej kręci się kółkiem. Ta sama prędkość lekko wygina całą pigułkę.",
+    "parametry": "Przewijanie uScroll od 0 do 19,99 na całej stronie. Prędkość uScrollDelta od −2,99 do 3,0. Amplituda uAmplitude od 0 do 1. Wygięcie pigułki 0,03 × prędkość. Programy 2 i 3.",
+    "pasuje": [
+      "Menu",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 7,
+    "klip": "07-przyciski-cookies",
+    "grupa": "Interfejs",
+    "nazwa": "Przyciski z poświatą",
+    "komponent": "przycisk-poswiata",
+    "wyrozniony": 0,
+    "co": "W banerze cookies najechany przycisk dostaje jasną poświatę wokół ramki i pogrubiony napis. Po kliknięciu baner znika, a w prawym górnym rogu wysuwa się odtwarzacz muzyki.",
+    "jak": "Zwykły CSS. Po najechaniu w krótkim przejściu zmieniają się tło, kolor ramki i cień wokół niej, a napis grubieje przez cień tekstu, więc przycisk nie zmienia szerokości. Baner gaśnie przejściem krycia, a odtwarzacz rusza z opóźnieniem i dojeżdża z wyhamowaniem. Nasz komponent robi to samo i wysuwa dowolny wskazany element.",
+    "parametry": "Przyciski: background-color i box-shadow 200 ms, ease-out, ramka 2 px rgba(255,255,255,.5), promień 500 px. Znikanie banera 400 ms. Odtwarzacz: opacity i transform 2000 ms, cubic-bezier(.215,.61,.355,1), opóźnienie 1500 ms.",
+    "pasuje": [
+      "Przyciski"
+    ]
+  },
+  {
+    "nr": 8,
+    "klip": "08-portal-wideo",
+    "grupa": "Przewijanie",
+    "nazwa": "Wideo w plamie światła",
+    "komponent": null,
+    "wyrozniony": 0,
+    "co": "Przy przewijaniu logo zjeżdża w dół, a za nim rozbłyska miękka, okrągła plama światła, w której widać fragmenty filmów z projektów. Obok unoszą się szklane meduzy.",
+    "jak": "Scena 3D przesuwa kamerę zgodnie z przewijaniem. Wideo projektów jest teksturą w kilku programach (tVideo) i wygasa ku brzegom plamy, więc wygląda jak okno w mgle.",
+    "parametry": "Przewijanie to prawdziwy div z przewijaniem (FXScroll), 1 do 1 z kółkiem myszy, maks. 20 079 px. Plama korzysta z poświaty bloom o sile od 0,32 do 1,0 (program 54).",
+    "pasuje": [
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 9,
+    "klip": "09-tekst-za-szklem",
+    "grupa": "Przewijanie",
+    "nazwa": "Napis za szklanym logo",
+    "komponent": "tekst-za-szklem",
+    "wyrozniony": 4,
+    "co": "Duży napis CREATIVE DIGITAL EXPERIENCES stoi w scenie, a przed nim obraca się szklany pierścień. Litery widziane przez szkło są wygięte i rozszczepione, obok wjeżdża krótki opis studia.",
+    "jak": "Najpierw rysowana jest scena z napisem, potem szkło, które bierze ten obraz i przesuwa go według kształtu i nierówności powierzchni. Napisy wchodzą litera po literze, każda z własnym opóźnieniem.",
+    "parametry": "Wejście liter z krzywą cubicOut, zapas między literami 0,3 (uPadding), 11 liter i 2 słowa w pierwszym napisie (programy 73, 75, 76). Przesunięcie obrazu przez szkło 0,05 × normalna.",
+    "pasuje": [
+      "Hero",
+      "Napisy"
+    ]
+  },
+  {
+    "nr": 10,
+    "klip": "10-karty-na-kregoslupie",
+    "grupa": "Przewijanie",
+    "nazwa": "Karty wokół szklanego kręgosłupa",
+    "komponent": "spirala-kart-przewijanie",
+    "wyrozniony": 1,
+    "co": "Szklane karty projektów wiszą wokół pionowej kolumny przypominającej kręgosłup, otoczonej chmurami kolorowych cząsteczek. Przewijanie zjeżdża kamerą w dół i kolejne karty wysuwają się na pierwszy plan.",
+    "jak": "Karty i kolumna to modele w scenie 3D, a pozycja kamery wynika z przewijania. Kwiaty i pył to setki tysięcy punktów liczonych na karcie graficznej, które płyną po krzywych i uciekają przed kursorem.",
+    "parametry": "Do 262 144 cząsteczek na warstwę (tekstura 512 × 512), 10 krzywych po 250 punktów, szum curl: skala 2, tempo 5. Odpychanie przez kursor 0,8 do 10 (uMouseStrength). Programy 21 do 28, 64, 101, 129.",
+    "pasuje": [
+      "Karty i listy",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 11,
+    "klip": "11-napis-z-duchami",
+    "grupa": "Projekty",
+    "nazwa": "Napis z pikselowym wejściem",
+    "komponent": "napis-pikselowe-wejscie",
+    "wyrozniony": 3,
+    "co": "Tytuł na karcie najpierw pojawia się jako grube piksele z przesuniętymi kopiami liter, które wyglądają jak podwojony tekst. W ciągu ok. sekundy piksele drobnieją, kopie zlewają się i zostaje ostry napis.",
+    "jak": "Litery rysuje shader z kroju zapisanego jako mapa odległości (MSDF). W czasie wejścia obraz jest próbkowany na rzadkiej siatce, która gęstnieje, a siatka jest przesunięta o ułamek kratki, co daje duchy liter. W połowie przejścia napis lekko migocze.",
+    "parametry": "Siatka od 50 do 500 kratek w poziomie (×3) przy kryciu od 0,3 do 0,8. Przesunięcie duchów 0,2 i 0,5 szerokości kratki. Migotanie sin(czas × 40) × 0,1. Program 13 i 85 jego kopii (osobna kopia na każdy napis).",
+    "pasuje": [
+      "Napisy"
+    ]
+  },
+  {
+    "nr": 12,
+    "klip": "12-szybkie-przewijanie",
+    "grupa": "Przewijanie",
+    "nazwa": "Przelot przez sceny",
+    "komponent": null,
+    "wyrozniony": 0,
+    "co": "Szybkie przewijanie przenosi przez kilka scen jedna po drugiej: zielone laboratorium ze szklanym pierścieniem w klatce, taflę wody, panel „The Lab” i powrót do kart. Sceny przechodzą jedna w drugą ukośnym cięciem.",
+    "jak": "Każda scena to osobny zestaw modeli. Przejście między nimi to shader, który odsłania nowy obraz wzdłuż ukośnej linii i wygina jej brzeg mapą nierówności. Woda ma lustrzane odbicie i przesuwane fale.",
+    "parametry": "Cięcie pod kątem 0,7 (uAngle), proporcja 1,6, zniekształcenie brzegu 0,025 (program 50). Woda: skala fal 1000, tempo 0,04, siła −5, jasność 2 (program 68). Promienie światła: gęstość 0,22 do 0,29, zanik 0,8 do 0,865 (program 36).",
+    "pasuje": [
+      "Przewijanie",
+      "Przejścia"
+    ]
+  },
+  {
+    "nr": 13,
+    "klip": "13-najazd-na-karte",
+    "grupa": "Projekty",
+    "nazwa": "Najazd na szklaną kartę",
+    "komponent": "szklana-karta-najazd",
+    "wyrozniony": 5,
+    "co": "Karta pod kursorem rozjaśnia się, a obraz w niej zaczyna płynąć jak pod wodą. Zamiast zdjęcia rusza film z projektu, a tęczowy brzeg szkła mocniej świeci.",
+    "jak": "Shader karty miesza zdjęcie z filmem i przesuwa obraz tła mapą nierówności, która powoli płynie w czasie. Najazd zwiększa to przesunięcie i lekko powiększa obraz za szkłem, a położenie kursora przesuwa go o kilka procent.",
+    "parametry": "Najazd uHover od 0 do 1: przesunięcie 0,02 + 0,03 × najazd, powiększenie 1,1 + 0,05 × najazd. Mieszanie zdjęcia z filmem uVideoBlend od 0 do 1. Kursor przesuwa obraz o 0,02. Program 29.",
+    "pasuje": [
+      "Karty i listy"
+    ]
+  },
+  {
+    "nr": 14,
+    "klip": "14-menu-kategorii",
+    "grupa": "Interfejs",
+    "nazwa": "Menu kategorii",
+    "komponent": "menu-kategorii",
+    "wyrozniony": 0,
+    "co": "Lista „What are you looking for?” ze strzałkami przy kategoriach. Najechana pozycja zmienia kolor z liliowego na biały, a pole „Ask me anything” rozjaśnia ramkę.",
+    "jak": "Zwykły CSS w nakładce nad sceną. Linki mają przejście koloru z krzywą, która szybko rusza i długo hamuje. Aktywna kategoria przesuwa się w bok i dostaje poświatę napisu.",
+    "parametry": "color 400 ms, cubic-bezier(0,17, 0,4, 0,02, 0,99), w regule CSS kolor rgb(198,198,198), na ekranie liliowy. Aktywna pozycja: transform i text-shadow 400 ms. Ramka pola 2 px rgba(255,255,255,0,3), przejście 800 ms.",
+    "pasuje": [
+      "Menu"
+    ]
+  },
+  {
+    "nr": 15,
+    "klip": "15-odtwarzacz-muzyki",
+    "grupa": "Interfejs",
+    "nazwa": "Pasek z tytułem utworu",
+    "komponent": "pasek-utworu",
+    "wyrozniony": 0,
+    "co": "Mały odtwarzacz pod menu z przyciskami „<<” i „>>”. Tytuł utworu przesuwa się w poziomie bez końca, a po kliknięciu strzałki zmienia się na następny.",
+    "jak": "Zwykły CSS. Dwie kopie tytułu stoją obok siebie i przesuwają się w lewo o całą swoją szerokość, więc pętla jest bez szwu. Przyciski są półprzezroczyste i rozjaśniają się po najechaniu.",
+    "parametry": "@keyframes ticker: translate3d od 0 do −100%, 9000 ms, linear, bez końca. Przyciski: krycie 0,3, mix-blend-mode color-dodge, przejście 400 ms ease-out. Ramka panelu rgba(255,255,255,0,1), mix-blend-mode plus-lighter.",
+    "pasuje": [
+      "Napisy"
+    ]
+  },
+  {
+    "nr": 16,
+    "klip": "16-zmiana-kategorii",
+    "grupa": "Projekty",
+    "nazwa": "Zmiana kategorii",
+    "komponent": null,
+    "wyrozniony": 0,
+    "co": "Po kliknięciu kategorii kamera szybko zjeżdża wzdłuż kręgosłupa, cząsteczki się rozsypują, a karty odlatują. Na ich miejsce wjeżdża nowy zestaw kart z wybranej kategorii.",
+    "jak": "Adres zmienia się bez przeładowania (na /work), skrypt przewija scenę do nowej pozycji i podmienia karty. W kodzie kolor interfejsu trafia do kilku shaderów naraz (poświata, szkło, ramki) i jest wmieszywany płynnie.",
+    "parametry": "Kolor interfejsu #DC38C2 (uUIColor), mieszanie uUIBlend od 0 do 1. Przelot trwa ok. 2 s. Programy 3, 29, 30, 55.",
+    "pasuje": [
+      "Przejścia",
+      "Karty i listy"
+    ]
+  },
+  {
+    "nr": 17,
+    "klip": "17-otwarcie-projektu",
+    "grupa": "Projekty",
+    "nazwa": "Karta otwiera się w ekran",
+    "komponent": "karta-na-pelny-ekran",
+    "wyrozniony": 0,
+    "co": "Kliknięta karta podjeżdża do kamery i zamienia się w duży ekran w grubej ramce, w którym leci film i galeria projektu. Z lewej pojawia się opis, a u góry napis „Scroll to close”.",
+    "jak": "Adres zmienia się na podstronę projektu bez przeładowania. W oryginale kamera i karta przesuwają się w scenie 3D, a shader ekranu pokazuje wideo z lekkim załamaniem szkła. Nasz komponent robi ten sam ruch bez WebGL: ekran to element HTML, który startuje dokładnie na obrazie karty i przez przesunięcie, skalę i przechył w perspektywie dojeżdża do środka okna. Obrót kółka albo Esc zamyka go tą samą drogą, a kółko nad wstawioną listą przewija listę.",
+    "parametry": "Oryginał: podstrona /work/dark-escape, dojazd do ekranu ok. 2 s, ekran w programie 42 (wideo, nierówności, stopka), opisy w nakładce HTML. Komponent: otwarcie 2000 ms cubic-bezier(.7,0,.2,1), zamknięcie 1200 ms cubic-bezier(.6,0,.25,1), przechył 14 stopni w połowie lotu, ekran 62% szerokości okna w proporcji 16:10.",
+    "pasuje": [
+      "Karty i listy",
+      "Przejścia"
+    ]
+  },
+  {
+    "nr": 18,
+    "klip": "18-zamkniecie-projektu",
+    "grupa": "Projekty",
+    "nazwa": "Zamknięcie przewijaniem",
+    "komponent": null,
+    "wyrozniony": 0,
+    "co": "Przewinięcie w dół na otwartym projekcie zamyka go. Ekran maleje z powrotem do karty, a kamera wraca do kolumny z kartami i rusza dalej w dół listy.",
+    "jak": "To samo przewijanie, które steruje listą, w trybie projektu działa jak gest zamknięcia. Skrypt odwraca przelot kamery i przywraca adres listy.",
+    "parametry": "Powrót na adres /work. Zamknięcie trwa ok. 2 s, potem przewijanie dalej przesuwa listę kart.",
+    "pasuje": [
+      "Przejścia",
+      "Przewijanie"
+    ]
+  },
+  {
+    "nr": 19,
+    "klip": "19-kontakt-wejscie",
+    "grupa": "Kontakt",
+    "nazwa": "Mrożone szkło nad sceną",
+    "komponent": "mrozone-szklo-nakladka",
+    "wyrozniony": 7,
+    "co": "Po kliknięciu CONTACT cała scena chowa się pod warstwą matowego, nierównego szkła. Na wierzchu pojawia się wielki napis LAX → NYC → AMS z adresem e-mail i kodem QR, a w menu CONTACT zamienia się na CLOSE.",
+    "jak": "Ostatni shader, który składa cały obraz, przesuwa piksele sceny według tekstury nierówności i lekko powiększa obraz od środka. Jedna liczba od 0 do 1 płynnie przełącza ten tryb.",
+    "parametry": "uContact od 0 do 1. Powiększenie 1 + uContact × 0,01 plus do 0,1 przy brzegach. Siła mrożenia 0,14, falowanie sin(czas − odległość × 30). Skala nierówności 3. W spoczynku mrożone są tylko rogi (promień 0,3). Program 55.",
+    "pasuje": [
+      "Przejścia",
+      "Tło i kursor"
+    ]
+  },
+  {
+    "nr": 20,
+    "klip": "20-kontakt-wyjscie",
+    "grupa": "Kontakt",
+    "nazwa": "Losowanie liter",
+    "komponent": "losowanie-liter",
+    "wyrozniony": 8,
+    "co": "Napis LAX → NYC → AMS przy wejściu i wyjściu przechodzi przez etap grubych pikseli, potem litery zamieniają się na losowe cyfry, aż ułożą się w docelowy tekst. Przy zamknięciu dzieje się to w odwrotnej kolejności i scena wraca ostra.",
+    "jak": "Skrypt podmienia pojedyncze znaki na losowe i co kilka klatek zbliża je do właściwych, a shader napisu dokłada pikselowe wejście z duchami liter. Szkło znika tym samym przełącznikiem co przy wejściu.",
+    "parametry": "Losowanie ok. 1 s (odczyt z klatek co 0,1 s). Etapy widoczne w klatkach: piksele, cyfry na części pozycji (np. 2AX → NY7 → A4S), tekst docelowy. Pikselowe wejście jak w programie 13.",
+    "pasuje": [
+      "Napisy"
+    ]
+  }
+]

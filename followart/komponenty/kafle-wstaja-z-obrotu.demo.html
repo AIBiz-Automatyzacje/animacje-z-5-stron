@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafle wjeżdżają schodkami i odwracają się na drugą stronę</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;--piasek:#D9CFBF;--m:3vw;--pas:52px;--h:calc(100vh - var(--pas));
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px)}
+@media (max-width:700px),(max-height:420px){:root{--pas:42px}}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--papier);color:var(--tusz);font-family:Inter,Arial,sans-serif}
+/* scena kończy się nad pasem; przewija ją suwak */
+#scena{position:absolute;inset:0 0 var(--pas);overflow:hidden}
+.wstep{box-sizing:border-box;height:calc(var(--h)*var(--w,.6));padding:var(--m);background:var(--piasek);display:flex;flex-direction:column;justify-content:space-between}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(12px,1.5vw,18px)/1 "Archivo Black",sans-serif}
+.znak svg{width:1.8em;height:1.8em;display:block}
+.wstep h2{margin:0;font:400 min(5.9vw,calc(var(--h)*.105))/1.06 "Archivo Black",sans-serif;letter-spacing:-.015em}
+.przepis{box-sizing:border-box;height:var(--h);padding:var(--m);background:var(--kratka) 0 0/32px 32px var(--papier);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:var(--m)}
+h1{margin:0;grid-area:1/1}
+h1 svg{display:block;width:100%;height:calc(var(--h)*.5);overflow:visible}
+h1 text{font:900 100px Archivo,"Archivo Black",sans-serif;font-stretch:62%;font-kerning:none;letter-spacing:2.2px;fill:var(--tusz)}
+.przepis>p{grid-area:2/1;margin:0;font:500 clamp(13px,1.9vw,25px)/1.3 Inter,sans-serif;max-width:17em;text-wrap:balance}
+.stol{grid-area:1/2/3/3;position:relative;display:grid;place-items:center;min-height:0}
+/* koło z rastra: środek nieco nad środkiem kafli, więc wystaje nad nimi i po bokach */
+#kolo{position:absolute;left:50%;top:calc(50% - var(--h)*.045);width:min(48vw,calc(var(--h)*.83));height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+#kafle{top:calc(var(--h)*.022)}
+#kafle{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,min(17.6vw,calc(var(--h)*.3)));grid-auto-rows:calc(var(--h)*.385);gap:calc(var(--h)*.022)}
+.strona{display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--h)*.026);background:var(--tusz);color:var(--papier);border-radius:calc(var(--h)*.012)}
+.liczba{font:900 min(10vw,calc(var(--h)*.17))/.8 Archivo,"Archivo Black",sans-serif;font-stretch:62%;letter-spacing:-.01em;padding-top:.06em}
+.haslo{font:600 calc(var(--h)*.0275)/1.22 Inter,sans-serif}
+.mala{font:700 calc(var(--h)*.0225)/1.2 Inter,sans-serif;color:#FF8A4A}
+.opis{font:500 calc(var(--h)*.0265)/1.36 Inter,sans-serif;text-wrap:pretty}
+.strona p{margin:0}
+/* małe okno ramki: drobny tekst nie schodzi poniżej czytelnego */
+@media (max-height:480px){#kafle{grid-template-columns:repeat(2,calc(var(--h)*.335));grid-auto-rows:calc(var(--h)*.42)}#kolo{width:min(48vw,calc(var(--h)*.9))}.haslo{font-size:12px}.opis{font-size:11.5px;line-height:1.28}.mala{font-size:11px}}
+@media (max-height:400px){.mala{display:none}.strona.tyl{justify-content:flex-end}.opis{font-size:10.5px}.haslo{font-size:11px}}
+/* telefon: słowo, kafle na całą szerokość, zdanie */
+.pion{--m:16px;--w:.53}
+.pion .wstep h2{font-size:41px}
+.pion .przepis{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);row-gap:8px}
+.pion h1 svg{height:calc(var(--h)*.215)}
+.pion .stol{grid-area:2/1;place-items:stretch;padding:52px 15px 10px}
+.pion #kafle{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px}
+.pion .przepis>p{grid-area:3/1;font-size:18px;max-width:none}
+.pion #kolo{width:96vw;top:2px;transform:translate(-50%,0)}
+.pion #kafle{top:0}
+.pion .strona{padding:13px;border-radius:9px}
+.pion .liczba{font-size:min(82px,calc(var(--h)*.112))}
+.pion .haslo{font-size:17px}
+.pion .opis{font-size:15.5px;line-height:1.32}
+.pion .mala{font-size:13px}
+/* niski telefon (360 × 640) */
+@media (max-width:480px) and (max-height:700px){.pion h1 svg{height:calc(var(--h)*.2)}.pion .stol{padding:36px 14px 6px}.pion .strona{padding:10px 11px}.pion .opis{font-size:13.5px;line-height:1.28}.pion .haslo{font-size:15px}.pion .mala{font-size:12px}.pion .liczba{font-size:62px}.pion .przepis>p{font-size:16px}.pion .wstep h2{font-size:37px}}
+.pas{position:fixed;z-index:50;left:0;right:0;bottom:0;height:var(--pas);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px;background:var(--papier);border-top:1.5px solid var(--tusz)}
+.podpowiedz{font:700 clamp(17px,2.4vw,27px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap;pointer-events:none}
+.pion .podpowiedz{font-size:20px}
+.pas input{-webkit-appearance:none;appearance:none;width:clamp(130px,28vw,340px);height:28px;margin:0;background:none;cursor:grab}
+.pas input:active{cursor:grabbing}
+.pas input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input::-moz-range-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input:focus-visible{outline:2px solid var(--pom);outline-offset:4px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){:root{--pas:0px}.pas{display:none}}
+</style>
+</head>
+<body>
+<div id="scena">
+  <div class="wstep"><span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#141414"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span><h2>Co łączy wpisy,<br>które niosą konto?</h2></div>
+  <section class="przepis">
+    <h1 aria-label="Przepis"><svg preserveAspectRatio="none" aria-hidden="true"><text x="0" y="0">PRZEPIS</text></svg></h1>
+    <p>Cztery składniki powtarzają się we&nbsp;wpisach, do&nbsp;których ludzie wracają.</p>
+    <div class="stol">
+      <canvas id="kolo" aria-hidden="true"></canvas>
+      <ul id="kafle">
+        <li><div class="strona"><span class="liczba">7:40</span><p class="haslo">Dobra pora</p></div><div class="strona tyl"><span class="mala">Dobra pora</span><p class="opis">Publikuj, zanim ludzie wsiądą do&nbsp;tramwaju. Po&nbsp;południu czyta o&nbsp;połowę mniej osób.</p></div></li>
+        <li><div class="strona"><span class="liczba">×5</span><p class="haslo">Jeden wykres</p></div><div class="strona tyl"><span class="mala">Jeden wykres</span><p class="opis">Wpis z&nbsp;prostym wykresem zbiera pięć razy więcej zapisów niż sam tekst.</p></div></li>
+        <li><div class="strona"><span class="liczba">?</span><p class="haslo">Pytanie na&nbsp;koniec</p></div><div class="strona tyl"><span class="mala">Pytanie na&nbsp;koniec</span><p class="opis">Zapytaj o&nbsp;coś, na&nbsp;co da się odpisać jednym zdaniem.</p></div></li>
+        <li><div class="strona"><span class="liczba">60</span><p class="haslo">Minut rozmowy</p></div><div class="strona tyl"><span class="mala">Minut rozmowy</span><p class="opis">Przez pierwszą godzinę odpowiadaj każdemu. Potem wpis radzi sobie sam.</p></div></li>
+      </ul>
+    </div>
+  </section>
+</div>
+<div class="pas"><span class="podpowiedz" id="hint"></span><input type="range" min="0" max="1" step="0.001" value="0" aria-label="Postęp przewijania"></div>
+<script src="kafle-wstaja-z-obrotu.js"></script>
+<script>
+const scena = document.getElementById("scena"), bar = document.querySelector(".pas input");
+const pion = () => innerHeight > innerWidth;
+const dotyk = matchMedia("(pointer: coarse)").matches || pion();
+document.getElementById("hint").textContent = dotyk ? "przesuń, potem stuknij kafel" : "przesuń suwak i najedź na kafel";
+
+// pomarańczowe koło z rastra: u góry kropki zlewają się w pełny kolor, ku dołowi maleją
+function kolo() {
+  const c = document.getElementById("kolo"), bok = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
+  if (!bok || c.width === bok) return;
+  c.width = c.height = bok;
+  const x = c.getContext("2d"), krok = bok / 40, r = bok / 2 - krok * 1.3; let w = 0;
+  x.fillStyle = "#E8590C";
+  for (let v = krok * 0.7; v < bok; v += krok * 0.866, w++) for (let u = w % 2 ? krok / 2 : 0; u <= bok; u += krok) {
+    if (Math.hypot(u - bok / 2, v - bok / 2) > r) continue;
+    const siła = Math.max(0.05, Math.min(1, 1.16 - (v / bok) * 1.12));
+    x.beginPath(); x.arc(u, v, krok * 0.62 * Math.sqrt(siła), 0, 7); x.fill();
+  }
+}
+function slowo() {
+  const t = document.querySelector("h1 text");
+  t.parentNode.setAttribute("viewBox", `3.6 -69.6 ${t.getComputedTextLength() - 7.4} 70.4`);
+}
+document.documentElement.classList.toggle("pion", pion());
+kolo(); slowo();
+if (document.fonts) { document.fonts.load('900 40px "Archivo"', "PRZEPIS×?").then(slowo, () => {}); document.fonts.ready.then(slowo); }
+
+// przesunięcia startowe z oryginału (100, 180, 180, 200 px) w tej samej proporcji do wysokości sceny
+const start = () => [100, 180, 180, 200].map((v) => (v * scena.clientHeight) / 900);
+const fx = risingTiles(document.getElementById("kafle"), { scroller: scena, shift: start(), perspective: Math.max(420, scena.clientHeight * 1.1) });
+
+// suwak przewija scenę: do 0,84 wjazd, od 0,9 drugi kafel odwraca się na pokaz
+const KONIEC = 0.84;
+let p = 0, pokaz = false, odPokazu = false, palec = false;
+function render(v) {
+  p = v;
+  scena.scrollTop = Math.min(1, v / KONIEC) * document.querySelector(".wstep").offsetHeight;
+  const chce = v > 0.9;
+  if (chce !== pokaz) { pokaz = odPokazu = chce; fx.flip(1, chce); }
+}
+// kafel odwrócony przez pokaz: pierwsze stuknięcie palcem przejmuje go i zostawia odwrócony, dopiero następne go zamyka
+addEventListener("pointerdown", (e) => { palec = e.pointerType !== "mouse"; }, { capture: true, passive: true });
+addEventListener("click", (e) => {
+  const lista = document.getElementById("kafle");
+  if (!palec || !odPokazu || !lista.contains(e.target)) return;
+  if (lista.children[1].contains(e.target)) e.stopPropagation(); // komponent nie widzi „drugiego stuknięcia”
+  odPokazu = false;
+}, true);
+addEventListener("resize", () => { document.documentElement.classList.toggle("pion", pion()); fx.set({ shift: start() }); kolo(); slowo(); render(p); });
+
+function prowadz(czas, postoj) {
+  let stop = 0, t0 = null;
+  const fazy = [700, czas, postoj, czas * 0.4, 500], razem = fazy.reduce((a, b) => a + b, 0);
+  const klatka = (now) => {
+    requestAnimationFrame(klatka);
+    if (now < stop) { t0 = null; return; }
+    if (t0 === null) t0 = now - (Number(bar.value) > 0.995 ? fazy[0] + fazy[1] : Number(bar.value) > 0 ? fazy[0] + Number(bar.value) * fazy[1] : 0);
+    let t = (now - t0) % razem, v = 0;
+    if (t < fazy[0]) v = 0;
+    else if ((t -= fazy[0]) < fazy[1]) v = t / fazy[1];
+    else if ((t -= fazy[1]) < fazy[2]) v = 1;
+    else if ((t -= fazy[2]) < fazy[3]) v = 1 - t / fazy[3];
+    bar.value = String(v); render(v);
+  };
+  const przerwa = () => { stop = performance.now() + 7000; };
+  ["pointerdown", "keydown", "input"].forEach((n) => bar.addEventListener(n, przerwa));
+  bar.addEventListener("pointermove", (e) => { if (e.buttons) przerwa(); });
+  bar.addEventListener("input", () => render(Number(bar.value)));
+  // kafel pod myszą, palcem albo klawiaturą też zatrzymuje pętlę
+  const kafle = document.getElementById("kafle"); let m = null;
+  kafle.addEventListener("pointermove", (e) => { if (m && Math.hypot(e.clientX - m[0], e.clientY - m[1]) > 3) przerwa(); m = [e.clientX, e.clientY]; });
+  ["pointerdown", "keydown", "focusin"].forEach((n) => kafle.addEventListener(n, przerwa));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { bar.value = "1"; render(0.85); } else { render(0); requestAnimationFrame(klatka); }
+}
+prowadz(4600, 3600);
+</script>
+</body>
+</html>

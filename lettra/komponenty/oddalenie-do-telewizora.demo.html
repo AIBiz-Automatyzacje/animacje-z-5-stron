@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oddalenie do telewizora</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#090b0b}
+#biurko{height:100%}
+.hint{position:absolute;left:3vw;top:3.4vh;padding:.42em .8em .5em;border-radius:99px;background:rgba(20,20,20,.78);font:700 clamp(18px,2.6vw,28px)/1 Caveat,cursive;color:#ff9a52;pointer-events:none;transition:opacity .3s}
+.pasek{position:absolute;left:50%;bottom:3.4vh;transform:translateX(-50%);width:min(46vw,460px);display:flex;align-items:center;gap:12px;padding:9px 16px;border-radius:99px;background:rgba(20,20,20,.72);transition:opacity .3s}
+.pasek input{flex:1;min-width:0;accent-color:#e8590c;margin:0}
+.pasek span{font:600 12px/1 Inter,sans-serif;color:#f3ede2;white-space:nowrap}
+#wroc{position:absolute;left:3vw;top:4vh;font:700 clamp(12px,1.4vw,14px)/1 Inter,sans-serif;padding:.9em 1.2em;border:0;border-radius:10px;background:#fff;color:#141414;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.w-srodku #wroc{opacity:1;pointer-events:auto}
+.w-srodku .hint,.w-srodku .pasek{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="biurko"></div>
+<div class="hint" id="hint">przewiń suwak →</div>
+<div class="pasek"><span>oddal</span><input id="suwak" type="range" min="0" max="1000" value="0" aria-label="Postęp oddalania"></div>
+<button id="wroc" type="button">← Wróć na biurko</button>
+<script src="oddalenie-do-telewizora.js"></script>
+<script>
+// ---------- własne obrazy na ekrany, malowane kodem ----------
+const los = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const plotno = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d"); };
+const JESIEN = ["#c8261a", "#e2521a", "#f08a22", "#f6b73c", "#a31c22", "#d93a16"];
+function plamka(c, x, y, r, kat, kolor) { c.save(); c.translate(x, y); c.rotate(kat); c.fillStyle = kolor; c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(0, -r * 0.72, r, 0); c.quadraticCurveTo(0, r * 0.72, -r, 0); c.fill(); c.restore(); }
+function drzewo(c, x, y, s, R, barwy) {
+  c.strokeStyle = "#4a2716"; c.lineCap = "round"; for (const [dx, dy, g] of [[0, -0.55, 0.085], [-0.28, -0.72, 0.045], [0.3, -0.75, 0.045], [-0.12, -0.9, 0.04], [0.14, -0.95, 0.035]]) { c.lineWidth = s * g; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx * s * 0.15, y - s * 0.35, x + dx * s, y + dy * s); c.stroke(); }
+  for (let i = 0; i < 900; i++) { const a = R() * 6.283, q = Math.sqrt(R()), px = x + Math.cos(a) * q * s * 0.62, py = y - s * 0.95 + Math.sin(a) * q * s * 0.46, sw = (px - x) / s * 0.5 - (py - y + s) / s * 0.6; plamka(c, px, py, s * (0.035 + R() * 0.045), R() * 3, barwy[Math.min(barwy.length - 1, Math.max(0, Math.floor((0.5 + sw + (R() - 0.5) * 0.8) * barwy.length)))]); }
+}
+const SKALA = 1600, WYS = 1100;
+const krajobraz = (() => { // jesienna dolina z jeziorem
+  const c = plotno(SKALA, WYS), R = los(71), W = SKALA, H = WYS;
+  let g = c.createLinearGradient(0, 0, 0, H * 0.55); g.addColorStop(0, "#2f7fc4"); g.addColorStop(0.6, "#8cc4dc"); g.addColorStop(1, "#ffe0ae"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (const [x, y, s] of [[0.42, 0.13, 120], [0.62, 0.22, 90], [0.1, 0.1, 100], [0.93, 0.08, 95]]) chmura(c, x * W, y * H, s, R);
+  const pasmo = (y0, amp, kol, ziarno, n) => { const f = [R() * 9, R() * 9]; const Y = (x) => y0 - amp * (Math.sin(x * 0.0031 + f[0]) * 0.6 + Math.sin(x * 0.0079 + f[1]) * 0.3 + Math.sin(x * 0.021) * 0.07); c.fillStyle = kol; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 6) c.lineTo(x, Y(x)); c.lineTo(W, H); c.fill(); for (let i = 0; i < n; i++) { const x = R() * W, y = Y(x) + R() * R() * 190; plamka(c, x, y, 5 + R() * 15, -0.3 + R() * 0.6, ziarno[R() * ziarno.length | 0]); } };
+  pasmo(H * 0.4, 70, "#7f8fa8", ["#8d9cb2", "#74869f", "#95a3b4"], 700); pasmo(H * 0.48, 60, "#8a6a5a", ["#a5634a", "#b9774a", "#7c5c58", "#9a5648"], 1500); pasmo(H * 0.55, 44, "#a5461f", ["#c8501c", "#dd7a24", "#8f3a1e", "#e59a35", "#b03c1a"], 2600);
+  g = c.createLinearGradient(0, H * 0.58, 0, H); g.addColorStop(0, "#5fa39a"); g.addColorStop(0.35, "#1f7466"); g.addColorStop(1, "#0b4a40"); c.fillStyle = g; c.beginPath(); c.moveTo(0, H * 0.62); c.bezierCurveTo(W * 0.3, H * 0.57, W * 0.65, H * 0.6, W, H * 0.63); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  for (let i = 0; i < 460; i++) { const y = H * (0.61 + R() * 0.38), k = (y / H - 0.6) * 2.4; c.fillStyle = ["rgba(240,150,60,.35)", "rgba(190,225,190,.32)", "rgba(8,60,52,.4)", "rgba(226,90,40,.3)"][R() * 4 | 0]; c.fillRect(R() * W, y, 30 + R() * 190 * (0.4 + k), 2 + k * 5); }
+  c.fillStyle = "#7c3a16"; c.beginPath(); c.moveTo(0, H * 0.79); c.bezierCurveTo(W * 0.2, H * 0.75, W * 0.35, H * 0.86, W * 0.46, H); c.lineTo(0, H); c.fill(); c.beginPath(); c.moveTo(W, H * 0.7); c.bezierCurveTo(W * 0.84, H * 0.72, W * 0.68, H * 0.86, W * 0.6, H); c.lineTo(W, H); c.fill();
+  for (let i = 0; i < 2600; i++) { const l = R() < 0.5, u = R(), v = Math.sqrt(R()); const x = l ? u * W * 0.44 : W - u * W * 0.4, gora = l ? H * (0.79 + Math.pow(u, 2) * 0.2) : H * (0.7 + Math.pow(u, 1.5) * 0.3); plamka(c, x, gora + v * (H - gora) + 6, 6 + v * 15, R() * 3, JESIEN[R() * 6 | 0]); }
+  drzewo(c, W * 0.17, H * 0.86, 640, R, ["#8a141c", "#b91f1c", "#dc3a18", "#ee6a1e", "#f59a2e", "#f9c04a"]); drzewo(c, W * 0.87, H * 0.8, 520, R, ["#a84a12", "#d96c18", "#ee8f24", "#f6b23a", "#fbd062"]);
+  return c.canvas;
+})();
+const okladka = (c, img, w, h) => { const k = Math.max(w / img.width, h / img.height); c.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) * 0.55, img.width * k, img.height * k); };
+const losLisci = los(90210); for (let i = 0; i < 9; i++) losLisci();
+const lecace = Array.from({ length: 26 }, (_, i) => { const R = losLisci; return { x: (i * 0.618 + R() * 0.12) % 1, y: (i * 0.755 + R() * 0.15) % 1, r: 0.012 + R() * 0.018, v: 0.03 + R() * 0.05, f: R() * 6, k: JESIEN[i % 6], nr: i % 7 }; });
+
+// ---------- staw i liście malowane na karcie graficznej (skrócona wersja rysunku z komponentu staw-rysunkowy) ----------
+const malarz = (() => {
+  const cv = document.createElement("canvas"), gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+  if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return null;
+  const VERT = `#version 300 es
+  in vec2 p; out vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+  const HEAD = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o;
+  float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float grain(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  vec2 h2(vec2 p){ float n = h1(p); return vec2(n, h1(p + n + 17.17)); }
+  float vnoise(vec2 p, float per){ // szum powtarzalny co "per" kratek
+    vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+    return mix(mix(h1(mod(i, per)), h1(mod(i + vec2(1, 0), per)), f.x), mix(h1(mod(i + vec2(0, 1), per)), h1(mod(i + 1., per)), f.x), f.y);
+  }`;
+  const CELLS = `${HEAD}
+  void main(){
+    vec2 g = vUv * 10., i = floor(g); float d = 9., d2 = 9.;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+      vec2 c = i + vec2(x, y); vec2 q = c + .5 + (h2(mod(c, 10.) + 3.7) - .5) * .92;
+      float e = length(q - g); d2 = min(d2, max(d, e)); d = min(d, e);
+    }
+    o = vec4(d * 1.3, (d2 - d) * 1.3, 0., 1.);
+  }`;
+  const NOISE = `${HEAD}
+  float f(vec2 s){ return (vnoise(vUv * 5. + s, 5.) * .5 + vnoise(vUv * 10. + s * 2., 10.) * .28 + vnoise(vUv * 20. + s * 3., 20.) * .14 + vnoise(vUv * 40. + s * 4., 40.) * .08); }
+  void main(){ o = vec4(clamp((vec3(f(vec2(0)), f(vec2(31.)), f(vec2(77.))) - .5) * 1.45 + .5, 0., 1.), 1.); }`;
+  const BED = `${HEAD}
+  void main(){
+    vec4 c = vec4(0.);
+    for (int l = 0; l < 3; l++) {
+      float n = l == 0 ? 11. : l == 1 ? 17. : 9.; vec2 g = vUv * n, i = floor(g);
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 k = i + vec2(x, y), r = h2(mod(k, n) + float(l) * 21.3), r2 = h2(mod(k, n) + 9.1 + float(l) * 5.7);
+        if (r2.x > (l == 2 ? .32 : .62)) continue;
+        vec2 q = g - (k + .5 + (r - .5) * .7); float a = r2.y * 6.28; q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+        float wob = 1. + .13 * sin(atan(q.y, q.x) * 3. + r.x * 6.) + .07 * sin(atan(q.y, q.x) * 5. + r.y * 9.);
+        float d = length(q * vec2(1., l == 2 ? 2.1 : 1.35)) / ((l == 1 ? .2 : .42) * wob * (.7 + r.y * .5));
+        float m = 1. - smoothstep(.6, 1.12, d);
+        vec3 col = l == 2 ? mix(vec3(.55, .2, .14), vec3(.5, .36, .12), r.x) : r.x < .4 ? vec3(.3, .42, .12) : r.x < .8 ? vec3(.33, .43, .43) : vec3(.5, .74, .66);
+        col *= .8 + .35 * (1. - d) + .25 * q.x;
+        c = mix(c, vec4(col, 1.), m * (.55 + .45 * r2.x));
+      }
+    }
+    o = c;
+  }`;
+  const LEAVES = `${HEAD}
+  float n2(vec2 p){ return vnoise(p, 512.); }
+  float fb(vec2 p){ return n2(p) * .55 + n2(p * 2.1 + 7.) * .28 + n2(p * 4.3 + 3.) * .17; }
+  void main(){
+    vec2 cell = floor(vUv * vec2(4, 2)), u = fract(vUv * vec2(4, 2)); float id = cell.x + cell.y * 4.;
+    vec2 p = (u - .5) * vec2(1., 2.); // szer. -0,5..0,5, wys. -1..1
+    if (id > 6.5) { // kwiat: dwa kręgi szpiczastych płatków
+      vec2 q = p / .47; float best = 0.; vec3 col = vec3(0.);
+      for (int ring = 0; ring < 2; ring++) {
+        float k = ring == 0 ? 9. : 6., len = ring == 0 ? 1. : .64;
+        for (int j = 0; j < 9; j++) {
+          if (float(j) >= k) break;
+          float a = float(j) * 6.2832 / k + float(ring) * .5 + (h1(vec2(j, ring)) - .5) * .16;
+          vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * q; float t = r.x / (len * (.93 + .1 * h1(vec2(j, ring + 5))));
+          float w = .27 * len * pow(max(sin(3.1416 * pow(clamp(t, 0., 1.), .72)), 0.), .75), m = smoothstep(.012, -.012, abs(r.y) - w) * step(0., t) * step(t, 1.);
+          vec3 pc = mix(vec3(1., .95, .84), vec3(1., .99, .95), t) * (.86 + .16 * smoothstep(0., .8, t)) - .07 * smoothstep(.02, .0, abs(r.y)) * (1. - t) - .1 * smoothstep(w * .4, w, r.y);
+          col = mix(col, pc, m); best = max(best, m);
+        }
+      }
+      float c = length(q); float dots = step(.62, n2(q * 34. + 5.));
+      col = mix(col, mix(vec3(.96, .66, .2), vec3(.8, .42, .1), dots), smoothstep(.17, .14, c)); best = max(best, smoothstep(.17, .14, c));
+      o = vec4(col * best, best); return;
+    }
+    float s = id * 13.7; p.x += .05 * sin(p.y * 2.1 + s) * (1. - p.y * .3);
+    float t = (p.y + .74) / 1.66; // 0 przy ogonku, 1 na czubku
+    float side = sign(p.x), k = p.y - abs(p.x) * (.85 + .3 * h1(vec2(id, 4.)));
+    float teeth = fract(k * 15. + (side > 0. ? .5 : 0.));
+    float body = pow(max(sin(3.1416 * pow(clamp(t, 0., 1.), .86)), 0.), mix(.72, 1.9, t * t * t)) * (.43 + .05 * h1(vec2(id, 1.)));
+    float w = body * (.955 + .045 * teeth) ;
+    float d = abs(p.x) - w; float a = smoothstep(.006, -.006, d) * step(0., t) * step(t, 1.);
+    float stem = smoothstep(.0155, .007, abs(p.x - .55 * pow(max(-.7 - p.y, 0.), 1.6))) * step(-.97, p.y) * step(p.y, .4);
+    vec3 A, B, C; // tło, plamy, rozjaśnienie
+    if (id < .5) { A = vec3(.84, .06, .05); B = vec3(.95, .13, .07); C = vec3(1., .46, .2); }
+    else if (id < 1.5) { A = vec3(.98, .47, .1); B = vec3(1., .66, .17); C = vec3(.93, .28, .1); }
+    else if (id < 2.5) { A = vec3(.86, .1, .09); B = vec3(.98, .77, .28); C = vec3(.98, .4, .12); }
+    else if (id < 3.5) { A = vec3(.95, .6, .1); B = vec3(1., .78, .25); C = vec3(.88, .43, .07); }
+    else if (id < 4.5) { A = vec3(.6, .03, .1); B = vec3(.74, .07, .13); C = vec3(.9, .42, .38); }
+    else if (id < 5.5) { A = vec3(.9, .15, .07); B = vec3(.98, .27, .12); C = vec3(1., .6, .3); }
+    else { A = vec3(.97, .41, .1); B = vec3(.9, .2, .08); C = vec3(1., .72, .25); }
+    float vk = k * 6.2 + (side > 0. ? .45 : 0.), fv = fract(vk), edge = abs(p.x) / max(body, .01), v2 = abs(fv - .5) * 2.;
+    float tone = vnoise(vec2(vk * .9 + s, side * 3. + 7.), 997.), soft = fb(vec2(p.x * 3.2 + s, k * 2.1 + s * 1.7)); // plamy układają się wzdłuż nerwów
+    vec3 col = mix(A, B, smoothstep(.36, .74, soft * .72 + tone * .28 + .10 * edge));
+    col = mix(col, A * vec3(.86, .74, .72), smoothstep(.52, .8, fb(vec2(p.x * 2.4 - s, k * 1.6 + 40.))) * .55);
+    col = mix(col, C, smoothstep(.50, .66, fb(vec2(p.x * 4.5 + 11. + s, p.y * 3.4 - s))) * smoothstep(.45, 1., edge) * .75); // jaśniej przy brzegu
+    vec2 dg = floor(p * 15. + s), dr = h2(dg + s); float dotd = length(fract(p * 15. + s) - .3 - dr * .4);
+    col = mix(col, mix(C, vec3(1., .8, .6), .45), smoothstep(.2, .08, dotd / (.45 + dr.x)) * step(.9, dr.y) * smoothstep(.35, .7, edge) * .85);
+    col *= 1. + .10 * (side < 0. ? 1. : -1.) + .16 * (n2(p * 26. + s) - .5) + .14 * (n2(p * 60. + s) - .5); // światło na jednej połowie
+    col *= 1. - .11 * smoothstep(.86, 1., v2) * smoothstep(1.05, .5, edge); // delikatne nerwy boczne
+    col = mix(col, A * .5, smoothstep(.011, .003, abs(p.x)) * .6); // nerw główny
+    col *= 1. - .3 * smoothstep(-.05, .0, d); col *= .9 + .2 * grain(floor(vUv * 1400.)); // ciemniejszy brzeg i ziarno
+    col = mix(A * .55, col, a); a = max(a, stem);
+    o = vec4(clamp(col, 0., 1.) * a, a);
+  }`;
+  const WATER = `
+  uniform sampler2D uNoise; uniform float uTime;
+  vec3 drift(vec2 s){ // dwa szumy płynące w różne strony
+    vec2 w = s * 2.95; float t = uTime * 2.15;
+    vec3 a = texture(uNoise, w * .11 + t * vec2(.013, .008)).xyz, b = texture(uNoise, w * vec2(-.083, .091) + t * vec2(-.006, .012)).xyz;
+    return vec3((a.xy + b.yx - 1.) * .185, a.z + b.z - 1.);
+  }
+  `;
+  const DRAW = `${HEAD}${WATER}
+  uniform sampler2D uCells, uBed; uniform vec2 uView; uniform vec3 uPlusk[3]; uniform vec3 uDeep[3], uLace[3];
+  float cell(vec2 s){ return texture(uCells, s / 13.).x; }
+  vec3 tri(vec3 c[3], float u){ return u < .3 ? mix(c[0], c[1], u / .3) : mix(c[1], c[2], (u - .3) / .7); }
+  void main(){
+    vec2 uv = vec2(vUv.x, 1. - vUv.y), p = uv * uView, s = (p - uView * .5) * .385;
+    vec4 rip = vec4(0.); // trzy kręgi po kroplach, policzone wprost
+    for (int i = 0; i < 3; i++) { vec2 d = p - uPlusk[i].xy; float l = length(d) + .01, T = uPlusk[i].z, x = l - 4.2 * T, e = exp(-x * x / 1.3) * exp(-T * 1.1) * smoothstep(0., .25, T); rip.z += sin(x * 6.) * e * .03; rip.xy += d / l * cos(x * 6.) * e * .1; }
+    vec3 dr = drift(s); vec2 rb = rip.xy, bend = dr.xy + rb;
+    // światło: przybywa w prawo, a najmocniejsze jest w prawym górnym rogu
+    vec2 lp = vec2((uv.x - 1.03) * 1.35, uv.y * .8 + .05);
+    float U = clamp(.02 + pow(uv.x, 1.5) * .36 + .55 * exp(-dot(lp, lp) * 5.5), 0., 1.);
+
+    // siatka światła: granice komórek po dodaniu drobniejszych komórek
+    vec2 s1 = s + bend, s2 = s + bend * 1.7;
+    vec2 s3 = s2 * 1.34 + (textureLod(uNoise, s2 * .62, 1.5).xy - .5) * .5 + (textureLod(uNoise, s2.yx * 1.05 + .3, 2.).xy - .5) * .16;
+    vec2 ce = texture(uCells, s3 / 13.).xy; float bump = cell(s2 * 4.4 + vec2(3.7, 1.3));
+    float N = ce.y * .5 - .075 * smoothstep(.8, 1.2, ce.x) + (.5 - bump) * .016; // odległość od żyłki, węzły są grubsze
+    float slow = texture(uNoise, s * .043 + vec2(.2, .6) + uTime * .004).z;
+    float thr = -.022 + dr.z * .055 + (slow - .5) * .12 + min(U, .42) * .16;
+    float aa = max(fwidth(N), 1e-4) * .75, lace = 1. - smoothstep(thr - aa, thr + aa, N);
+    // plamy i miękka poświata wokół siatki
+    float glow = smoothstep(.2, -.02, N - thr), blotA = 1. - smoothstep(.36, .74, cell(s1 * 1.95 + vec2(8.1, 4.4))), blotB = texture(uNoise, s1 * .1).y;
+    vec3 water = tri(uDeep, U * .85 + (blotB - .5) * .22);
+    water *= 1. - .1 * blotA;
+
+    // dno: kamienie i zatopione liście, zgaszone kolorem wody
+    vec4 bed = texture(uBed, (p + bend * vec2(1.5)) / 18.);
+    vec3 col = mix(water, bed.rgb * .5 + water * .55, bed.a * .42);
+    // głębsza, rozmyta siatka (światło na dnie)
+    float cd = textureLod(uCells, (s * 1.2 + bend * 2.1 + vec2(4.2, 2.6)) / 13., 1.5).x - textureLod(uCells, (s * 1.2 + bend * 2.1 + vec2(4.2, 2.6)) / 13., 4.6).x;
+    float deepLace = smoothstep(.05, .3, cd) * (.35 + .65 * smoothstep(.42, .66, slow));
+    vec3 laceC = tri(uLace, U);
+    col = mix(col, mix(water, laceC, .5) * vec3(.35, .84, 1.25), deepLace * .5);
+
+    // powierzchnia: poświata, siatka, grzbiety i doliny fal
+    col = mix(col, mix(water, laceC * vec3(.35, .8, .8), .55), glow * glow * .6);
+    col = mix(col, laceC, lace);
+    float ring = rip.z * 4., ra = max(fwidth(ring), 1e-4) * .75; // kręgi od kliknięcia i kropli
+    col = mix(col, laceC * vec3(.92, 1., 1.), smoothstep(.034 - ra, .034 + ra, ring) * .62);
+    col = mix(col, uDeep[0], smoothstep(.036 - ra, .036 + ra, -ring) * .31);
+    // ciemniejsze rogi i drobne ziarno
+    float vg = smoothstep(.32, .95, length((uv - .5) * vec2(1.25, 1.)) * 1.15);
+    col *= 1. - .22 * vg * (1. - U); col += (grain(gl_FragCoord.xy + floor(uTime * 24.) * 7.13) - .5) * .034;
+    o = vec4(col, 1.);
+  }`;
+  const SPRITE_V = `#version 300 es
+  in vec2 p; out vec2 vUv; uniform vec2 uView, uPos, uSize; uniform float uAngle, uIndex;
+  void main(){
+    vec2 q = p * uSize * .5; float c = cos(uAngle), s = sin(uAngle); q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + uPos;
+    vec2 cell = vec2(mod(uIndex, 4.), floor(uIndex / 4.)); vUv = (cell + .5 + p * .492) / vec2(4., 2.);
+    gl_Position = vec4(q.x / uView.x * 2. - 1., 1. - q.y / uView.y * 2., 0., 1.);
+  }`;
+  const SPRITE = `#version 300 es
+  precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uAtlas; uniform float uShadow, uLight;
+  void main(){
+    if (uShadow > 0.) { float a = textureLod(uAtlas, vUv, 4.4).a * .5 + textureLod(uAtlas, vUv, 5.6).a * .5; o = vec4(vec3(.002, .06, .05) * a * uShadow, a * uShadow); }
+    else { vec4 c = texture(uAtlas, vUv); o = vec4(c.rgb * uLight, c.a); }
+  }`;
+  const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n))) }; };
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const piecz = (f, s, half) => { const t = gl.createTexture(), b = gl.createFramebuffer(), P = prog(VERT, f); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, Math.log2(s) + 1, half ? gl.RGBA16F : gl.RGBA8, s, s); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, s, s); gl.useProgram(P.p); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return t; };
+  const komorki = piecz(CELLS, 1024, true), szum = piecz(NOISE, 256, true), dno = piecz(BED, 1024, false), atlas = piecz(LEAVES, 2048, false), D = prog(VERT, DRAW), S = prog(SPRITE_V, SPRITE);
+  // te same liście jako obrazki 2D, dla pozostałych scen
+  cv.width = cv.height = 1024; gl.viewport(0, 0, 1024, 1024); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); { const P = prog(VERT, LEAVES); gl.useProgram(P.p); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  const lisc = Array.from({ length: 8 }, (_, i) => { const c = plotno(256, 512); c.drawImage(cv, (i % 4) * 256, i > 3 ? 0 : 512, 256, 512, 0, 0, 256, 512); return c.canvas; });
+  const tex = (P, n, t, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u(n), k); }, kol = (a) => a.flatMap((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255));
+  const R = los(4711), plywa = []; for (let q = 0; q < 900 && plywa.length < 31; q++) { const kwiat = plywa.length % 5 === 2, r = kwiat ? 0.9 : 1.6, x = R(), y = R(); if (plywa.some((f) => Math.hypot((f.x - x) * 36, (f.y - y) * 22.5) < f.r + r + 1)) continue; plywa.push({ x, y, r, a: R() * 6.28, f: R() * 6.28, d: kwiat ? 1.5 + R() * 0.5 : 2.5 + R() * 1.3, nr: kwiat ? 7 : (R() * 7) | 0 }); }
+  function staw(c, w, h, t) {
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const V = [22.5 * w / h, 22.5]; gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(D.p); tex(D, "uCells", komorki, 0); tex(D, "uNoise", szum, 1); tex(D, "uBed", dno, 2); gl.uniform2fv(D.u("uView"), V); gl.uniform1f(D.u("uTime"), t);
+    gl.uniform3fv(D.u("uDeep"), kol(["#0a3e36", "#0d5243", "#13634b"])); gl.uniform3fv(D.u("uLace"), kol(["#1f7e47", "#5fbb4c", "#a6cd60"]));
+    const kr = [0, 1, 2].flatMap((i) => { const T = 3.6, n = Math.floor((t + i * 1.2) / T), q = los(n * 13 + i * 71 + 5); q(); return [q() * V[0], q() * V[1], (t + i * 1.2) % T]; }); gl.uniform3fv(D.u("uPlusk"), kr); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(S.p); tex(S, "uAtlas", atlas, 0); gl.uniform2fv(S.u("uView"), V);
+    for (const cien of [1, 0]) for (const f of plywa) {
+      let x = f.x * V[0] + Math.sin(t * 0.31 + f.f) * 0.35, y = f.y * V[1] + Math.cos(t * 0.27 + f.f * 2) * 0.3; for (let i = 0; i < 3; i++) { const dx = x - kr[i * 3], dy = y - kr[i * 3 + 1], d = Math.hypot(dx, dy) + 0.01, T = kr[i * 3 + 2], k = Math.exp(-(((d - 4.2 * T) / 1.4) ** 2)) * Math.exp(-T) * 0.35; x += (dx / d) * k; y += (dy / d) * k; }
+      const L = f.d * (f.nr === 7 ? 1.9 : 1.1); gl.uniform1f(S.u("uShadow"), cien ? (f.nr === 7 ? 0.3 : 0.55) : 0); gl.uniform1f(S.u("uLight"), 0.93 + 0.12 * f.x); gl.uniform2f(S.u("uPos"), x - cien * 0.12, y + cien * (f.nr === 7 ? 0.17 : 0.28)); gl.uniform2f(S.u("uSize"), L * 0.5, L); gl.uniform1f(S.u("uAngle"), f.a + Math.sin(t * 0.2 + f.f) * 0.25); gl.uniform1f(S.u("uIndex"), f.nr); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    c.drawImage(cv, 0, 0, w, h);
+  }
+  return { staw, lisc };
+})();
+const lisc = (c, nr, x, y, dl, kat, splaszcz = 1) => { if (!malarz) return plamka(c, x, y, dl * 0.45, kat, JESIEN[nr % 6]); c.save(); c.translate(x, y); c.rotate(kat); c.scale(splaszcz, 1); c.drawImage(malarz.lisc[nr], -dl * 0.25, -dl * 0.5, dl * 0.5, dl); c.restore(); };
+const liscie = (c, w, h, t, m = 1) => lecace.forEach((l) => { const y = (l.y + t * l.v) % 1.16 - 0.08, x = ((l.x + t * 0.02 + Math.sin(t * 0.9 + l.f) * 0.03) % 1.16) - 0.08; lisc(c, l.nr, x * w, y * h, l.r * h * 3.4 * m, t * 0.7 + l.f, 0.3 + 0.7 * Math.abs(Math.cos(t * 1.1 + l.f))); });
+
+function dolina(c, w, h, t) {
+  okladka(c, krajobraz, w, h); liscie(c, w, h, t, 0.8);
+  const s = Math.min(w * 0.13, h * 0.2); c.textAlign = "center"; c.fillStyle = "#fff6e4"; c.shadowColor = "rgba(60,20,0,.55)"; c.shadowBlur = s * 0.25; c.font = `400 ${s}px "Young Serif", Georgia, serif`; c.fillText("Złota", w / 2, h * 0.4); c.fillText("dolina", w / 2, h * 0.4 + s * 0.95);
+}
+function terminal(c, w, h, t) { // główny ekran po przełączeniu
+  c.fillStyle = "#1b2a33"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(120,150,165,.16)"; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(w * (0.18 + i * 0.17), h * (0.86 + Math.sin(i * 2 + t * 0.3) * 0.03), w * 0.13, h * (0.2 + (i % 2) * 0.12), 0, 0, 7); c.fill(); }
+  c.fillStyle = "#ffedd2"; c.shadowColor = "rgba(255,237,210,.8)"; c.shadowBlur = h * 0.02; c.font = `400 ${h * 0.085}px "Young Serif", Georgia, serif`; c.fillText("Wybierz kanał", w * 0.09, h * 0.2); c.font = `600 ${h * 0.046}px ui-monospace, Menlo, monospace`; c.fillText("> kliknij mały ekran", w * 0.09, h * 0.34); if (t % 1 < 0.5) c.fillRect(w * 0.09 + h * 0.58, h * 0.3, h * 0.028, h * 0.05);
+}
+
+// kłębiaste chmury z miękkich plam: ciemniejszy spód, jasny wierzch
+function chmura(c, x, y, s, R) {
+  const P = Array.from({ length: 16 }, (_, i) => { const u = i / 15 - 0.5; return [x + u * s * 2.5 + (R() - 0.5) * s * 0.3, y - Math.cos(u * 3) * s * (0.18 + R() * 0.42), s * (0.24 + 0.3 * Math.cos(u * 2.7) * (0.6 + R() * 0.6))]; });
+  for (const [dx, dy, k, kolor] of [[0.05, 0.16, 1.05, "rgba(122,160,205,.95)"], [0.02, 0.06, 1, "rgba(196,217,238,.95)"], [-0.03, -0.03, 0.9, "rgba(240,246,252,.97)"], [-0.07, -0.11, 0.66, "rgba(255,252,240,.98)"]]) { c.fillStyle = kolor; for (const [px, py, r] of P) { c.beginPath(); c.ellipse(px + dx * r * 2, py + dy * r * 2, r * k, r * k * 0.86, 0, 0, 7); c.fill(); } }
+}
+const niebiosa = (() => {
+  const W = 1800, H = 1125, c = plotno(W, H), R = los(311), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0f4fb4"); g.addColorStop(0.55, "#3f92de"); g.addColorStop(1, "#a9dcf2"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++) { c.fillStyle = R() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(5,40,120,.035)"; c.beginPath(); c.ellipse(R() * W, R() * H, 40 + R() * 130, 6 + R() * 16, -0.12, 0, 7); c.fill(); }
+  for (const [x, y, s] of [[0.78, 0.2, 90], [0.2, 0.32, 70], [0.55, 0.45, 60]]) chmura(c, x * W, y * H, s, R);
+  for (let i = 0; i < 11; i++) chmura(c, (i / 10) * W + (R() - 0.5) * 90, H * (0.98 - R() * 0.12), 150 + R() * 120, R); return c.canvas;
+})();
+const niebo = (c, w, h, t) => { const k = Math.max(w / 1800, h / 1125) * 1.05; c.drawImage(niebiosa, (w - 1800 * k) / 2 + Math.sin(t * 0.09) * w * 0.022, h - 1125 * k, 1800 * k, 1125 * k); liscie(c, w, h, t, 1.7); };
+
+const klon = (() => { // samotny klon na wzgórzu
+  const W = 1600, H = 1100, c = plotno(W, H), R = los(5); let g = c.createLinearGradient(0, 0, 0, H * 0.85); g.addColorStop(0, "#1c5fbf"); g.addColorStop(0.7, "#7fbfe6"); g.addColorStop(1, "#ffe3b8"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  chmura(c, W * 0.13, H * 0.34, 120, R); chmura(c, W * 0.9, H * 0.24, 105, R); chmura(c, W * 0.8, H * 0.68, 150, R); chmura(c, W * 0.1, H * 0.7, 130, R);
+  const zbocze = (x) => H * (0.86 - 0.09 * Math.sin((x / W) * 3.1416)); g = c.createLinearGradient(0, H * 0.76, 0, H); g.addColorStop(0, "#d98a2e"); g.addColorStop(1, "#7c3512"); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 10) c.lineTo(x, zbocze(x)); c.lineTo(W, H); c.fill();
+  c.fillStyle = "rgba(60,20,4,.4)"; c.beginPath(); c.ellipse(W * 0.46, H * 0.85, 430, 46, 0, 0, 7); c.fill();
+  c.strokeStyle = "#3c1f10"; c.lineCap = "round"; const galaz = (x, y, a, l, g2, n) => { const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; c.lineWidth = g2; c.strokeStyle = n > 3 ? "#472512" : "#5d3118"; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a + 0.25) * l * 0.5, y + Math.sin(a + 0.25) * l * 0.5, x2, y2); c.stroke(); if (n) for (const d of [-0.5, 0.42, 0.02]) if (R() < 0.86) galaz(x2, y2, a + d + (R() - 0.5) * 0.3, l * (0.64 + R() * 0.16), g2 * 0.62, n - 1); };
+  galaz(W * 0.5, H * 0.83, -1.57, 235, 74, 5); for (const d of [-1, 1]) { c.lineWidth = 30; c.strokeStyle = "#472512"; c.beginPath(); c.moveTo(W * 0.5, H * 0.79); c.quadraticCurveTo(W * 0.5 + d * 34, H * 0.83, W * 0.5 + d * 110, H * 0.845); c.stroke(); }
+  const kepy = Array.from({ length: 46 }, (_, i) => { const a = i * 2.39996, q = Math.sqrt((i + 0.5) / 46) * (0.9 + R() * 0.16); return [W * 0.5 + Math.cos(a) * q * 520, H * 0.37 + Math.sin(a) * q * 300, 70 + R() * 90]; }), B = ["#5f0c10", "#8e1414", "#b81d14", "#d93517", "#ee5b1a", "#f8842a", "#fdb347"];
+  for (let i = 0; i < 9500; i++) { const [kx, ky, kr] = kepy[(R() * kepy.length) | 0], a = R() * 6.283, q = Math.sqrt(R()), x = kx + Math.cos(a) * q * kr, y = ky + Math.sin(a) * q * kr * 0.8, swiatlo = 0.5 - (Math.sin(a) * q * 0.34) - (Math.cos(a) * q * 0.14) - ((y - H * 0.37) / 300) * 0.2 - ((x - W * 0.5) / 520) * 0.1; plamka(c, x, y, 8 + R() * 12, R() * 3, B[Math.max(0, Math.min(6, Math.floor((swiatlo * 0.9 + i / 9500 * 0.18 + (R() - 0.5) * 0.3) * 7)))]); }
+  for (let i = 0; i < 3800; i++) { const x = R() * W, v = R() ** 1.4, y = zbocze(x) + 4 + v * (H - zbocze(x)); plamka(c, x, y, 5 + v * 15, (R() - 0.5) * 1.2, ["#8e1414", "#b81d14", "#e2521a", "#f08a22", "#f6b73c", "#7a3512"][(R() * 6) | 0]); }
+  for (let i = 0; i < 420; i++) { const x = R() * W, y = zbocze(x) + R() * 60; c.strokeStyle = ["#c79a35", "#8a8a2c", "#e0b04a"][(R() * 3) | 0]; c.lineWidth = 1.5 + R() * 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 4, y - 14, x + (R() - 0.3) * 22, y - 16 - R() * 24); c.stroke(); } return c.canvas;
+})();
+const kanalDrzewo = (c, w, h, t) => { okladka(c, klon, w, h); liscie(c, w, h, t, 1); };
+
+const zielnik = (() => { // karta z zielnika na mchu, z zasuszonymi liśćmi
+  const W = 1600, H = 1100, c = plotno(W, H), R = los(67); c.fillStyle = "#1c3a26"; c.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const q = 4 + R() * 15; c.fillStyle = ["rgba(74,112,46,.34)", "rgba(20,48,30,.4)", "rgba(112,142,60,.2)", "rgba(12,30,20,.4)"][(R() * 4) | 0]; c.beginPath(); c.ellipse(R() * W, R() * H, q, q * 0.6, R() * 3, 0, 7); c.fill(); }
+  c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 16; c.shadowOffsetY = 9; for (let i = 0; i < 34; i++) { const a = R() * 6.283, x = W / 2 + Math.cos(a) * W * (0.36 + R() * 0.2), y = H / 2 + Math.sin(a) * H * (0.36 + R() * 0.24); lisc(c, (R() * 7) | 0, x, y, 170 + R() * 120, R() * 6.28); }
+  c.save(); c.translate(W * 0.5, H * 0.5); c.rotate(-0.07); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 46; c.shadowOffsetY = 22; c.fillStyle = "#efe2c2"; c.beginPath(); const pw = 370, ph = 480; for (let i = 0; i <= 120; i++) { const u = (i / 120) * 4, k = u % 1, s = Math.floor(u) % 4, z = () => (R() - 0.5) * 7; const [x, y] = [[-pw + 2 * pw * k, -ph], [pw, -ph + 2 * ph * k], [pw - 2 * pw * k, ph], [-pw, ph - 2 * ph * k]][s]; c.lineTo(x + z(), y + z()); } c.closePath(); c.fill(); c.shadowColor = "transparent"; c.clip();
+  for (let i = 0; i < 260; i++) { const q = 20 + R() * 110; c.fillStyle = R() < 0.6 ? "rgba(255,248,226,.09)" : "rgba(170,116,48,.05)"; c.beginPath(); c.ellipse((R() - 0.5) * 2 * pw, (R() - 0.5) * 2 * ph, q, q * 0.7, R() * 3, 0, 7); c.fill(); } const g = c.createRadialGradient(0, 0, 260, 0, 0, 640); g.addColorStop(0, "rgba(180,120,50,0)"); g.addColorStop(1, "rgba(160,96,34,.55)"); c.fillStyle = g; c.fillRect(-pw, -ph, 2 * pw, 2 * ph);
+  c.fillStyle = "#3a2618"; c.textAlign = "center"; c.font = '400 104px "Young Serif", Georgia, serif'; c.fillText("Zielnik", 0, -330); c.font = "italic 34px Georgia, serif"; c.fillText("liście zebrane nad wodą", 0, -276); c.shadowColor = "rgba(60,30,8,.45)"; c.shadowBlur = 12; c.shadowOffsetY = 7;
+  [[-190, -90, 0, "okaz 1"], [10, -70, 3, "okaz 2"], [205, -95, 4, "okaz 3"], [-110, 210, 2, "okaz 4"], [120, 215, 5, "okaz 5"]].forEach(([x, y, nr, n], i) => { c.shadowColor = "rgba(60,30,8,.45)"; lisc(c, nr, x, y, 285, 0.2 - i * 0.12); c.shadowColor = "transparent"; c.fillStyle = "rgba(58,38,24,.85)"; c.fillText(n, x, y + 176); }); c.restore(); return c.canvas;
+});
+let zielnikGotowy = null; const plakat = (c, w, h, t) => { zielnikGotowy = zielnikGotowy || zielnik(); const k = Math.max(w / 1600, h / 1100) * 1.03; c.drawImage(zielnikGotowy, (w - 1600 * k) / 2 + Math.sin(t * 0.2) * w * 0.006, (h - 1100 * k) / 2, 1600 * k, 1100 * k); lecace.slice(0, 9).forEach((l) => { const y = (l.y + t * l.v) % 1.2 - 0.1; lisc(c, l.nr, (l.x + Math.sin(t * 0.8 + l.f) * 0.04) * w, y * h, l.r * h * 7, t * 0.5 + l.f, 0.3 + 0.7 * Math.abs(Math.cos(t * 0.9 + l.f))); }); };
+const woda = (c, w, h, t) => { if (malarz) malarz.staw(c, w, h, t); else { c.fillStyle = "#0b4a3a"; c.fillRect(0, 0, w, h); liscie(c, w, h, t * 0.2, 1.4); } };
+
+// ---------- scena, suwak i pętla ----------
+const pasek = document.getElementById("suwak"), hint = document.getElementById("hint");
+const fx = tvPullback(document.getElementById("biurko"), {
+  screens: [
+    { source: dolina, after: terminal },
+    { source: plakat, label: "Otwórz zielnik" }, { source: kanalDrzewo, label: "Otwórz drzewo" }, { source: niebo, label: "Otwórz niebo" }, { source: woda, label: "Otwórz staw" },
+  ],
+  onOpen() { document.body.classList.add("w-srodku"); },
+  onLeave() { document.body.classList.remove("w-srodku"); },
+});
+document.getElementById("wroc").addEventListener("click", () => { document.body.classList.remove("w-srodku"); fx.leave(); });
+let reczne = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = 0;
+const ustaw = (p) => { fx.setProgress(p); hint.textContent = p > 0.97 ? "kliknij mały telewizor" : "przewiń suwak ↓"; };
+if (reczne) { pasek.value = 1000; ustaw(1); }
+pasek.addEventListener("pointerdown", () => { reczne = true; });
+pasek.addEventListener("input", () => { reczne = true; ustaw(pasek.value / 1000); });
+document.getElementById("biurko").addEventListener("pointerdown", () => { reczne = true; });
+const petla = (now) => { // 1 s obrazu, 6,5 s oddalania, 4 s biurka i powrót
+  if (reczne) return; requestAnimationFrame(petla); t0 = t0 || now;
+  const t = ((now - t0) / 1000) % 14, p = t < 1 ? 0 : t < 7.5 ? (t - 1) / 6.5 : t < 12 ? 1 : 1 - (t - 12) / 2; pasek.value = p * 1000; ustaw(p);
+};
+requestAnimationFrame(petla);
+</script>
+</body>
+</html>

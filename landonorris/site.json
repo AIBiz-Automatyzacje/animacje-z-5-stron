@@ -1,0 +1,186 @@
+{
+ "nazwa": "landonorris.com",
+ "url": "https://landonorris.com/",
+ "opis": "Oficjalna strona kierowcy wyścigowego przygotowana przez studio OFF+BRAND. Wyróżnia ją portret, na którym ruch myszy odsłania kask jak ciecz, oraz limonkowy akcent i wygięte krawędzie powtarzane w menu, nagłówkach i kaflach.",
+ "technologie_opis": "Strona złożona w Webflow, z ruchem prowadzonym przez GSAP i jednym płótnem WebGL pod całą treścią. Podpisy, ikony, wejście i przejścia między podstronami to rysunki z programu Rive.",
+ "technologie": [
+  {
+   "nazwa": "GSAP",
+   "etykieta": "wersja 3.13.0",
+   "opis": "ScrollTrigger, SplitText i MotionPath prowadzą wejścia napisów, menu, wachlarz kart i ruch zależny od przewijania."
+  },
+  {
+   "nazwa": "three.js",
+   "etykieta": "wydanie r174",
+   "opis": "Portret z kaskiem, biegnące napisy, warstwice, lecący kask, świetlny tor i strona 404 na jednym płótnie."
+  },
+  {
+   "nazwa": "Własne shadery",
+   "etykieta": "symulacja cieczy",
+   "opis": "Sześć przebiegów liczy ciecz, której prędkość staje się maską odsłaniającą kask."
+  },
+  {
+   "nazwa": "Rive",
+   "etykieta": "8 plików",
+   "opis": "Podpis, odręczne napisy, obrysy torów, strzałki w przyciskach oraz ekran wejścia i przejść."
+  },
+  {
+   "nazwa": "Lenis",
+   "etykieta": "wersja 1.1.20",
+   "opis": "Wygładza przewijanie kółkiem, a jego prędkość przyspiesza biegnące napisy."
+  },
+  {
+   "nazwa": "Webflow",
+   "etykieta": "HTML i CSS",
+   "opis": "Układ strony, maski kształtów i przejścia kolorów w kaflach oraz nawigacji."
+  }
+ ],
+ "mapa": [
+  {
+   "nazwa": "Ekran startowy",
+   "klatka": "mapa/k1.jpg",
+   "punkty": [
+    {
+     "nr": 1,
+     "x": 41,
+     "y": 42
+    },
+    {
+     "nr": 20,
+     "x": 50,
+     "y": 14
+    },
+    {
+     "nr": 3,
+     "x": 85,
+     "y": 45
+    },
+    {
+     "nr": 22,
+     "x": 4,
+     "y": 81
+    }
+   ]
+  },
+  {
+   "nazwa": "Portret maleje do kadru",
+   "klatka": "mapa/k2.jpg",
+   "punkty": [
+    {
+     "nr": 4,
+     "x": 61,
+     "y": 9
+    },
+    {
+     "nr": 5,
+     "x": 31,
+     "y": 37
+    },
+    {
+     "nr": 6,
+     "x": 40,
+     "y": 89
+    }
+   ]
+  },
+  {
+   "nazwa": "Kolaż i wybór strony",
+   "klatka": "mapa/k3.jpg",
+   "punkty": [
+    {
+     "nr": 7,
+     "x": 78,
+     "y": 17
+    },
+    {
+     "nr": 8,
+     "x": 9,
+     "y": 72
+    }
+   ]
+  },
+  {
+   "nazwa": "Kafle i krawędź sekcji",
+   "klatka": "mapa/k4.jpg",
+   "punkty": [
+    {
+     "nr": 9,
+     "x": 12,
+     "y": 17
+    },
+    {
+     "nr": 14,
+     "x": 57,
+     "y": 71
+    },
+    {
+     "nr": 10,
+     "x": 25,
+     "y": 89
+    }
+   ]
+  },
+  {
+   "nazwa": "Karty, stopka, menu i strona 404",
+   "klatka": "mapa/k5.jpg",
+   "punkty": [
+    {
+     "nr": 12,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "nr": 15,
+     "x": 62,
+     "y": 45
+    },
+    {
+     "nr": 2,
+     "x": 24,
+     "y": 66
+    },
+    {
+     "nr": 13,
+     "x": 39,
+     "y": 75
+    },
+    {
+     "nr": 21,
+     "x": 75,
+     "y": 72
+    }
+   ]
+  },
+  {
+   "nazwa": "Podstrony",
+   "klatka": "mapa/k6.jpg",
+   "punkty": [
+    {
+     "nr": 16,
+     "x": 9,
+     "y": 33
+    },
+    {
+     "nr": 11,
+     "x": 33,
+     "y": 9
+    },
+    {
+     "nr": 17,
+     "x": 82,
+     "y": 26
+    },
+    {
+     "nr": 18,
+     "x": 25,
+     "y": 77
+    },
+    {
+     "nr": 19,
+     "x": 81,
+     "y": 85
+    }
+   ]
+  }
+ ]
+}

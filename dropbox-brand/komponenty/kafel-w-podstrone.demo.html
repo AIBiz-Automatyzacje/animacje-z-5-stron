@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kafel w podstronę</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background-color:#FAF8F4;background-image:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);background-size:32px 32px;color:#141414;font-family:Inter,system-ui,sans-serif}
+  #menu{position:absolute;inset:0;padding:clamp(6px,1vw,10px);box-sizing:border-box;display:grid;gap:clamp(6px,1vw,10px);grid-template-columns:1fr 1.7fr 1.35fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden}
+  .tile{position:relative;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;cursor:pointer}
+  .tile [data-tile-title]{position:absolute;left:clamp(8px,1.3vw,16px);top:clamp(8px,1.3vw,16px);font:600 clamp(10px,1.4vw,16px)/1 Inter,sans-serif}
+  .tile svg{position:absolute;right:10%;bottom:10%;width:44%;height:44%;overflow:visible}
+  .ink{background-color:#141414;color:#FAF8F4}.orange{background-color:#E8590C;color:#141414}.cream{background-color:#F6F3EC;color:#141414;box-shadow:inset 0 0 0 1px #E5E1D8}.white{background-color:#fff;color:#141414;box-shadow:inset 0 0 0 1px #E5E1D8}
+  .sub{position:absolute;left:clamp(8px,1.3vw,16px);right:8%;bottom:9%;font:400 clamp(11px,1.6vw,18px)/1.45 Inter,sans-serif;color:#FAF8F4;opacity:0}
+  .sub b{display:block;font:700 clamp(10px,1.2vw,13px)/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#E8590C;margin-bottom:1.2vh}
+  .hint{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%) rotate(-3deg);font:700 clamp(15px,2.4vw,26px)/1 Caveat,cursive;color:#E8590C;background:#FAF8F4;padding:2px 10px;border-radius:8px;pointer-events:none;z-index:200;transition:opacity .3s}
+</style>
+</head>
+<body>
+  <nav id="menu"></nav>
+  <div class="hint" id="hint">kliknij kafel</div>
+  <script src="kafel-w-podstrone.js"></script>
+  <script>
+    const MARKS = [
+      `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20 L88 50 L12 80"/><rect x="5" y="13" width="14" height="14" rx="3" fill="#141414"/><rect x="81" y="43" width="14" height="14" rx="3" fill="#141414"/><rect x="5" y="73" width="14" height="14" rx="3" fill="#141414"/></svg>`,
+      `<svg viewBox="0 0 58 46" fill="#141414"><path d="M2 30 C2 14 10 4 24 0 L26 5 C18 9 14 14 13 19 C20 19 26 24 26 31 C26 38 20 44 13 44 C6 44 2 38 2 30 Z"/><path transform="translate(30 0)" d="M2 30 C2 14 10 4 24 0 L26 5 C18 9 14 14 13 19 C20 19 26 24 26 31 C26 38 20 44 13 44 C6 44 2 38 2 30 Z"/></svg>`,
+      `<svg viewBox="0 0 100 100" fill="#141414"><path d="M50 8 L78 26 L50 44 L22 26 Z"/><path d="M50 50 L78 68 L50 86 L22 68 Z"/></svg>`,
+      `<svg viewBox="0 0 100 70"><text x="50" y="62" text-anchor="middle" font-family="Archivo Black" font-size="66" fill="#E8590C">Aa</text></svg>`,
+      `<svg viewBox="0 0 100 100" fill="#141414"><path fill-rule="evenodd" d="M30 44 V30 a20 20 0 0 1 40 0 V44 H62 V30 a12 12 0 0 0 -24 0 V44 Z M22 44 H78 V92 H22 Z M46 60 H54 V76 H46 Z"/></svg>`,
+      `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="40" height="40" fill="#E8590C"/><circle cx="30" cy="30" r="12" fill="#141414"/><rect x="50" y="50" width="40" height="40" fill="#141414"/><circle cx="70" cy="70" r="12" fill="#E8590C"/></svg>`,
+      `<svg viewBox="0 0 100 80"><rect width="100" height="80" fill="#fff"/><circle cx="30" cy="30" r="9" fill="#141414"/><path d="M0 60 C20 40 35 70 60 50 S90 25 100 30 V80 H0 Z" fill="#E8590C"/></svg>`,
+      `<svg viewBox="0 0 100 100" fill="none" stroke="#E8590C" stroke-width="3"><path d="M6 94 C55 94 45 6 94 6"/><path d="M6 94 H34 M94 6 H66"/><rect x="0" y="88" width="12" height="12" rx="3" fill="#E8590C"/><rect x="28" y="88" width="12" height="12" rx="3" fill="#E8590C"/><rect x="60" y="0" width="12" height="12" rx="3" fill="#E8590C"/><rect x="88" y="0" width="12" height="12" rx="3" fill="#E8590C"/></svg>`,
+    ];
+    const NAMES = ["Strategia", "Ton głosu", "Znak", "Typografia", "Ikony", "Kolor", "Obrazy", "Ruch"];
+    const SKINS = ["ink", "orange", "cream", "white", "orange", "white", "cream", "ink"];
+    const menu = document.getElementById("menu");
+    menu.innerHTML = NAMES.map((n, i) => `<a data-tile class="tile ${SKINS[i]}" href="#${i}"><span data-tile-title>${n}</span>${MARKS[i]}</a>`).join("");
+
+    const scale = () => (innerWidth < 700 ? 3 : 4);
+    let backTimer = 0;
+    const fx = tileToPage(menu, {
+      minWidth: 0, // w pokazie także w małym okienku
+      titleScale: scale(),
+      onNavigate(href, page) {
+        // „podstrona”: ten sam nagłówek w tym samym miejscu, pod nim treść
+        const i = +href.slice(1);
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        sub.innerHTML = `<b>Rozdział ${i + 1} z 8</b>Tu zaczyna się podstrona. Nagłówek nie skacze, bo przejście zostawiło go dokładnie tam, gdzie będzie.`;
+        page.appendChild(sub);
+        requestAnimationFrame(() => (sub.style.opacity = 1));
+        backTimer = setTimeout(() => { sub.style.opacity = 0; fx.back(); }, 2200);
+      },
+    });
+
+    // pokaz: co chwilę otwiera się inny kafel, kliknięcie przejmuje sterowanie
+    const order = [2, 5, 0, 7, 3, 6, 1, 4];
+    let k = 0, auto = setInterval(() => { if (!fx.page) fx.open(order[k++ % 8]); }, 4200);
+    setTimeout(() => fx.open(order[k++]), 900);
+    menu.addEventListener("click", () => { clearInterval(auto); document.getElementById("hint").style.opacity = 0; }, true);
+  </script>
+</body>
+</html>

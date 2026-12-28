@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karta rolowana</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--tusz:#141414;--pom:#E8590C;--pom-tekst:#C2470A;--piasek:#D9CFBF;
+  --kratka:linear-gradient(rgba(20,20,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,20,.045) 1px,transparent 1px);
+  --pas:52px;--okno:calc(100vh - var(--pas))}
+@media (max-width:700px),(max-height:420px){:root{--pas:42px}}
+@media (prefers-reduced-motion:reduce){:root{--pas:0px}.pas{display:none!important}}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--papier);color:var(--tusz);font-family:Inter,Arial,sans-serif}
+/* prawdziwe przewijanie w środku pokazu: suwak ustawia scrollTop, komponent czyta je przez opcję `scroller` */
+.okno{position:absolute;inset:0 0 var(--pas);overflow:hidden}
+.wstep{box-sizing:border-box;height:calc(var(--okno) * .6);padding:calc(var(--okno) * .045) 3vw;background-color:var(--papier);background-image:var(--kratka);background-size:32px 32px;display:flex;flex-direction:column;justify-content:space-between}
+.znak{display:inline-flex;align-items:center;gap:.5em;font:400 clamp(11px,1.5vw,16px)/1 "Archivo Black",sans-serif}
+.znak svg{width:1.8em;height:1.8em;display:block}
+.wstep p{margin:0;font:400 min(6.6vw,calc(var(--okno) * .115))/1.02 "Archivo Black",sans-serif;letter-spacing:-.02em;max-width:14em}
+.wstep em{font-style:normal;color:var(--pom);display:block}
+#raport{background:var(--piasek);height:calc(var(--okno) * 2.3)}
+#scena{position:sticky;top:0;height:var(--okno);overflow:hidden}
+.slowo{margin:0;padding-top:calc(var(--okno) * .07);font:900 100px/1 Archivo,"Archivo Black",sans-serif;font-stretch:62%;text-transform:uppercase;user-select:none;-webkit-user-select:none}
+.slowo>span{display:block;white-space:nowrap}
+.slowo>span+span{margin-top:calc(var(--okno) * .016)}
+.slowo>span>b{display:inline-block;font-weight:inherit;transform-origin:0 0;font-kerning:none;letter-spacing:.014em;margin-right:-.014em}
+.telefon{display:none!important}
+.opis{position:absolute;left:3vw;right:3vw;bottom:calc(var(--okno) * .04);display:flex;justify-content:space-between;font:600 clamp(13px,2.3vw,34px)/1.2 Inter,sans-serif}
+.opis p{margin:0;max-width:13.2em}
+.pas{position:fixed;z-index:50;left:0;right:0;bottom:0;height:var(--pas);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px;background:var(--papier);border-top:1.5px solid var(--tusz)}
+.podpowiedz{font:700 clamp(18px,2.4vw,27px)/1 Caveat,cursive;color:var(--pom-tekst);white-space:nowrap;pointer-events:none}
+.pas input{-webkit-appearance:none;appearance:none;width:clamp(150px,28vw,340px);height:28px;margin:0;background:none;cursor:grab;touch-action:none}
+.pas input:active{cursor:grabbing}
+.pas input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input::-moz-range-track{height:4px;border-radius:2px;background:var(--tusz)}
+.pas input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pom);border:2px solid var(--tusz)}
+.pas input:focus-visible{outline:2px solid var(--pom);outline-offset:4px;border-radius:8px}
+@media (max-aspect-ratio:1/1){.telefon{display:block!important}.wstep p{font-size:11.6vw}.opis{font-size:15px}.opis p{max-width:12em}}
+</style>
+</head>
+<body>
+<div class="okno">
+  <section class="wstep">
+    <span class="znak"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E8590C"/><path fill="#FAF8F4" d="M8 8h6.4v15H8zM16.8 8h6.4v24h-6.4zM25.6 8H32v10h-6.4z"/></svg>WPISOWNIA</span>
+    <p>Cały miesiąc wpisów <em>na dwóch ekranach</em></p>
+  </section>
+  <section id="raport">
+    <div id="scena">
+      <h2 class="slowo" aria-label="Raport"><span class="telefon"><b>Nowy</b></span><span><b>Raport</b></span></h2>
+      <div class="opis"><p>Kalendarz pokazuje, kiedy&nbsp;konto milczy.</p><p>Wpis miesiąca mówi, co&nbsp;warto powtórzyć.</p></div>
+    </div>
+  </section>
+</div>
+<div class="pas"><span class="podpowiedz"></span><input type="range" min="0" max="1" step="0.001" value="0" aria-label="Postęp przewijania"></div>
+<script src="karta-rolowana.js"></script>
+<script>
+// ---------- obrazy na karty: ekrany raportu WPISOWNI rysowane w kodzie ----------
+const KOL = { papier: "#FAF8F4", tusz: "#141414", pom: "#E8590C", piasek: "#D9CFBF", linia: "#E5E1D8", szary: "#6E6A61", bialy: "#FFFFFF" };
+async function krojeGotowe() {
+  if (!document.fonts) return;
+  const pl = "ąćęłńóśżźĄĆĘŁŃÓŚŻŹ0123456789";
+  await Promise.all([
+    document.fonts.load('900 40px "Archivo"', pl), document.fonts.load('400 40px "Archivo Black"', pl),
+    document.fonts.load('500 20px "Inter"', pl), document.fonts.load('700 20px "Inter"', pl), document.fonts.load('700 30px "Caveat"', pl),
+  ]).catch(() => {});
+}
+function plotno(w, h, tlo) {
+  const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h);
+  const x = c.getContext("2d"); x.fillStyle = tlo; x.fillRect(0, 0, c.width, c.height); return [c, x];
+}
+function wielki(x, t, lx, gora, sz, wy, kolor) {
+  x.save(); x.font = '400 200px "Archivo Black"'; const m = x.measureText(t);
+  const g = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight;
+  x.translate(lx, gora); x.scale(sz / (l + r), wy / (g + d)); x.fillStyle = kolor; x.fillText(t, l, g); x.restore();
+}
+function raster(x, x0, y0, x1, y1, krok, kolor, sila) { // kropki o wielkości zależnej od sila(x, y) 0..1
+  x.fillStyle = kolor; let w = 0;
+  for (let y = y0; y <= y1; y += krok * 0.866, w++) for (let q = x0 + (w % 2 ? krok / 2 : 0); q <= x1; q += krok) {
+    const s = Math.max(0, Math.min(1, sila(q, y))); if (s < 0.05) continue;
+    x.beginPath(); x.arc(q, y, krok * 0.56 * Math.sqrt(s), 0, 7); x.fill();
+  }
+}
+function podpis(x, a, b, w, h, kolor) {
+  x.fillStyle = kolor; x.font = `700 ${w * 0.034}px Inter`; x.textBaseline = "alphabetic";
+  x.textAlign = "left"; x.fillText(a, w * 0.06, h - w * 0.06);
+  x.textAlign = "right"; x.fillText(b, w * 0.94, h - w * 0.06); x.textAlign = "left";
+}
+function znakCanvas(x, lx, gora, r, tlo, slupki) {
+  x.save(); x.translate(lx, gora); x.scale(r / 40, r / 40);
+  x.fillStyle = tlo; x.beginPath(); x.roundRect(0, 0, 40, 40, 9); x.fill();
+  x.fillStyle = slupki; x.fillRect(8, 8, 6.4, 15); x.fillRect(16.8, 8, 6.4, 24); x.fillRect(25.6, 8, 6.4, 10); x.restore();
+}
+function plakat(nr, w = 800, h = 1000) { // wschód: godzina publikacji
+  const k = KOL;
+  const [c, x] = plotno(w, h, k.piasek), cy = h * 0.6, R = w * 0.4;
+  x.fillStyle = k.pom; x.beginPath(); x.arc(w / 2, cy, R, 0, 7); x.fill();
+  raster(x, 0, h * 0.3, w, cy, w / 46, k.papier, (a, b) => { const d = Math.hypot(a - w / 2, b - cy) / R; return d > 1.04 ? Math.max(0, 0.42 - (d - 1) * 0.5) : 0; });
+  x.fillStyle = k.tusz; x.fillRect(0, cy, w, h - cy);
+  for (let i = 0; i < 7; i++) { x.fillStyle = k.pom; const a = R * (0.92 - i * 0.12), y = cy + h * 0.022 + i * h * 0.03; x.fillRect(w / 2 - a, y, a * 2, h * (0.014 - i * 0.0014)); }
+  wielki(x, "7:40", w * 0.06, h * 0.06, w * 0.88, h * 0.25, k.tusz); podpis(x, "Godzina, w której czytają", "nr 1", w, h, k.papier); return c;
+}
+function ekran(nr, w = 720, h = 1280) {
+  const k = KOL, ciemny = nr === 1, [c, x] = plotno(w, h, ciemny ? k.tusz : nr === 2 ? k.pom : k.papier);
+  const ink = nr === 3 ? k.tusz : k.papier; x.textBaseline = "alphabetic";
+  znakCanvas(x, w * 0.07, w * 0.07, w * 0.09, nr === 2 ? k.tusz : k.pom, k.papier);
+  x.fillStyle = ink; x.font = `400 ${w * 0.046}px "Archivo Black"`; x.fillText("WPISOWNIA", w * 0.19, w * 0.132);
+  x.font = `500 ${w * 0.036}px Inter`; x.textAlign = "right"; x.fillText(["tydzień 12", "miesiąc", "wpis nr 48"][nr - 1], w * 0.93, w * 0.13); x.textAlign = "left";
+  if (nr === 1) {
+    wielki(x, "+38%", w * 0.07, h * 0.15, w * 0.86, h * 0.17, k.papier);
+    x.font = `500 ${w * 0.042}px Inter`; x.fillStyle = k.piasek; x.fillText("zapisów więcej niż tydzień temu", w * 0.07, h * 0.37);
+    [0.32, 0.5, 0.41, 0.66, 0.58, 1, 0.74].forEach((v, i) => { const s = (w * 0.86) / 7; x.fillStyle = i === 5 ? k.pom : "#3A3733"; x.fillRect(w * 0.07 + i * s, h * 0.42, s * 0.78, h * 0.26 * v); });
+    ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"].forEach((d, i) => { x.fillStyle = k.papier; x.font = `700 ${w * 0.034}px Inter`; x.fillText(d, w * 0.095 + (i * w * 0.86) / 7, h * 0.72); });
+    ["Wątek z wykresem", "Lista narzędzi", "Pytanie na koniec"].forEach((t, i) => { const y = h * (0.79 + i * 0.065); x.fillStyle = "#3A3733"; x.fillRect(w * 0.07, y - h * 0.036, w * 0.86, 2); x.fillStyle = k.papier; x.font = `700 ${w * 0.042}px Inter`; x.fillText(t, w * 0.07, y); x.fillStyle = "#FF8A4A"; x.textAlign = "right"; x.fillText(["402", "177", "96"][i], w * 0.93, y); x.textAlign = "left"; });
+  } else if (nr === 2) { // kalendarz publikacji zamiast kodu do skanowania
+    wielki(x, "MARZEC", w * 0.07, h * 0.15, w * 0.86, h * 0.13, k.papier);
+    const s = (w * 0.86) / 7; for (let i = 0; i < 35; i++) { const v = [0, 0.4, 1, 0, 0.6, 0, 0, 1, 0, 0.5, 1, 0, 0.3, 0, 0, 1, 1, 0.4, 0, 0, 0.6, 0.5, 0, 1, 0, 1, 0, 0, 1, 0.4, 0, 1, 0, 0, 0][i], a = w * 0.07 + (i % 7) * s, b = h * 0.34 + Math.floor(i / 7) * s; x.fillStyle = v === 1 ? k.tusz : v ? `rgba(20,20,20,${v * 0.55})` : "rgba(250,248,244,.28)"; x.beginPath(); x.roundRect(a + s * 0.05, b + s * 0.05, s * 0.9, s * 0.9, s * 0.16); x.fill(); }
+    x.fillStyle = k.papier; x.font = `700 ${w * 0.06}px Inter`; x.fillText("17 dni z wpisem", w * 0.07, h * 0.75);
+    x.font = `500 ${w * 0.044}px Inter`; x.fillText("Najdłuższa przerwa: 3 dni", w * 0.07, h * 0.795);
+    x.fillStyle = k.tusz; x.beginPath(); x.roundRect(w * 0.07, h * 0.85, w * 0.86, h * 0.085, w * 0.03); x.fill(); x.fillStyle = k.papier; x.font = `700 ${w * 0.046}px Inter`; x.textAlign = "center"; x.fillText("Zaplanuj kwiecień", w / 2, h * 0.904); x.textAlign = "left";
+  } else {
+    x.drawImage(plakat(1, w * 0.86, h * 0.46), w * 0.07, h * 0.12);
+    x.fillStyle = k.tusz; x.font = `700 ${w * 0.052}px Inter`; ["Najlepsza godzina publikacji", "u mnie to 7:40."].forEach((t, i) => x.fillText(t, w * 0.07, h * (0.64 + i * 0.04)));
+    x.fillStyle = k.szary; x.font = `500 ${w * 0.042}px Inter`; ["Sprawdziłam na 90 wpisach", "i od miesiąca trzymam się tej pory."].forEach((t, i) => x.fillText(t, w * 0.07, h * (0.735 + i * 0.034)));
+    x.fillStyle = k.linia; x.fillRect(w * 0.07, h * 0.81, w * 0.86, 3);
+    [["214", "polubień"], ["38", "odpowiedzi"], ["96", "zapisów"]].forEach(([a, b], i) => { x.fillStyle = i === 2 ? k.pom : k.tusz; x.font = `400 ${w * 0.08}px "Archivo Black"`; x.fillText(a, w * (0.07 + i * 0.3), h * 0.88); x.fillStyle = k.szary; x.font = `500 ${w * 0.034}px Inter`; x.fillText(b, w * (0.07 + i * 0.3), h * 0.915); });
+  }
+  return c;
+}
+
+// rozciąga słowo do podanej szerokości i wysokości wersalików (px)
+const pioro = document.createElement("canvas").getContext("2d");
+function rozciagnij(b, szer, wys) {
+  b.style.transform = "none"; b.style.fontSize = "100px";
+  pioro.font = '900 100px Archivo, "Archivo Black"'; if ("fontStretch" in pioro) pioro.fontStretch = "extra-condensed";
+  const t = pioro.measureText(b.textContent.toUpperCase()), lewy = -t.actualBoundingBoxLeft, prawy = t.width - t.actualBoundingBoxRight; // puste pola z boków liter
+  const f = (100 * szer) / (b.getBoundingClientRect().width - lewy - prawy); b.style.fontSize = f + "px"; b.style.marginLeft = (-lewy * f) / 100 + "px";
+  pioro.font = `900 ${f}px Archivo, "Archivo Black"`;
+  const m = pioro.measureText("H"), cap = m.actualBoundingBoxAscent, asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+  const gora = (f - asc - desc) / 2 + asc - cap, s = wys / cap;
+  b.style.transform = `translateY(${-gora * s}px) scaleY(${s})`; b.parentElement.style.height = wys + "px";
+}
+const okno = document.querySelector(".okno"), bar = document.querySelector(".pas input"), spokojnie = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const przewin = (p) => { okno.scrollTop = p * (okno.scrollHeight - okno.clientHeight); };
+function uklad() {
+  const w = okno.clientWidth, h = okno.clientHeight, pion = innerHeight > innerWidth;
+  document.querySelectorAll(".slowo>span").forEach((s) => { if (s.offsetParent) { s.style.paddingLeft = w * 0.03 + "px"; rozciagnij(s.firstChild, w * 0.94, h * (pion ? 0.3 : 0.56)); } });
+  document.querySelector(".podpowiedz").textContent = pion || matchMedia("(pointer: coarse)").matches ? "przesuń suwak palcem" : "przesuń suwak";
+  przewin(spokojnie ? 1 : Number(bar.value)); // po zmianie wysokości treści przewinięcie ustawiamy od nowa
+}
+// suwak udaje przewijanie; gdy nikt go nie rusza, jedzie sam w przód i z powrotem
+function prowadz(render, czas, postoj) {
+  let stop = 0, t0 = null;
+  const fazy = [700, czas, postoj, czas * 0.5, 500], razem = fazy.reduce((a, b) => a + b, 0);
+  const klatka = (now) => {
+    requestAnimationFrame(klatka);
+    if (now < stop) { t0 = null; return; }
+    if (t0 === null) t0 = now - (Number(bar.value) > 0.995 ? fazy[0] + fazy[1] : Number(bar.value) > 0 ? fazy[0] + Number(bar.value) * fazy[1] : 0);
+    let t = (now - t0) % razem, p = 0;
+    if (t < fazy[0]) p = 0;
+    else if ((t -= fazy[0]) < fazy[1]) p = t / fazy[1];
+    else if ((t -= fazy[1]) < fazy[2]) p = 1;
+    else if ((t -= fazy[2]) < fazy[3]) p = 1 - t / fazy[3];
+    bar.value = String(p); render(p);
+  };
+  const przerwa = () => { stop = performance.now() + 7000; };
+  ["pointerdown", "pointermove", "keydown", "input"].forEach((n) => bar.addEventListener(n, (e) => { if (n !== "pointermove" || e.buttons) przerwa(); }));
+  bar.addEventListener("input", () => render(Number(bar.value)));
+  if (spokojnie) { bar.value = "1"; render(1); } else { render(0); requestAnimationFrame(klatka); }
+}
+krojeGotowe().then(() => {
+  uklad(); addEventListener("resize", uklad); document.fonts.ready.then(uklad);
+  rolledCards(document.getElementById("scena"), {
+    track: document.getElementById("raport"), scroller: okno,
+    cards: [ekran(3, 900, 1800), ekran(2, 900, 1800)], // pierwsza stoi z przodu po prawej, druga mocno zawinięta po lewej
+    hold: 0.3, offsetY: 0.06, narrow: { zoom: 0.95, offsetX: -0.045, offsetY: 0.03 },
+  });
+  prowadz(przewin, 7000, 1200);
+  // bez udziału użytkownika kamera lekko się kołysze; prawdziwa mysz albo palec przejmuje ją od razu
+  let start = null, koniec = spokojnie;
+  addEventListener("pointermove", (e) => { if (!e.isTrusted) return; start = start || [e.clientX, e.clientY]; if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 4) koniec = true; }, { passive: true });
+  const kolysz = (now) => { if (koniec) return; dispatchEvent(new PointerEvent("pointermove", { clientX: innerWidth * (0.5 + 0.28 * Math.sin(now / 1500)), clientY: innerHeight * (0.5 + 0.2 * Math.sin(now / 2100)) })); requestAnimationFrame(kolysz); };
+  requestAnimationFrame(kolysz);
+});
+</script>
+</body>
+</html>

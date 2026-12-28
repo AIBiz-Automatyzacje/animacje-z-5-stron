@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rozmazany tytuł</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#090b0b;color:#f3ede2;font-family:Inter,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7vh}
+h1{margin:0;font:italic 800 min(19.5vw,42vh)/1 "Playfair Display",Georgia,serif;letter-spacing:-.035em;color:#fff;cursor:crosshair;white-space:nowrap;user-select:none}
+nav{display:flex;gap:9vw;font-size:clamp(11px,1.35vw,16px)}
+nav span{display:block;opacity:.55;margin-bottom:.8em}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{color:#e8590c}
+.hint{position:absolute;left:4vw;bottom:4.5vh;font:700 clamp(18px,3vw,30px)/1 Caveat,cursive;color:#e8590c}
+.sw{position:absolute;right:4vw;bottom:4vh;display:flex;gap:6px}
+.sw button{font:700 clamp(10px,1.3vw,13px)/1 Inter,sans-serif;padding:.75em 1em;border-radius:9px;border:0;background:#fff;color:#141414;cursor:pointer}
+.sw button.on{background:#e8590c;color:#fff}
+@media (max-width:480px){.sw{right:auto;left:4vw;bottom:11vh}}
+</style>
+</head>
+<body>
+<h1 id="t">Dobranoc</h1>
+<nav><div><span>Poczytaj</span><a href="#">Dziennik ↗</a></div><div><span>Na górę</span><a href="#">Wróć ↑</a></div><div><span>Napisz</span><a href="#">List ↗</a></div></nav>
+<div class="hint">pocieraj litery kursorem</div>
+<div class="sw"><button data-s="0.02">Delikatnie</button><button data-s="0.03" class="on">Średnio</button><button data-s="0.06">Mocno</button><button id="czysc">Wyczyść</button></div>
+<script src="rozmazany-tytul.js"></script>
+<script>
+const h1 = document.getElementById("t"); let fx = null, user = false;
+document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", x === b)); if (fx) fx.set({ strength: Number(b.dataset.s) }); }));
+document.getElementById("czysc").addEventListener("click", () => fx && fx.clear());
+addEventListener("pointermove", (e) => { if (e.isTrusted) user = true; }, { passive: true });
+let ruszyl = false;
+const start = () => {
+  if (ruszyl) return; ruszyl = true; fx = smearTitle(h1); if (!fx) return;
+  let t0 = 0; // kursor-duch: pociera napis zygzakiem przez 5 s, chwila przerwy, czyszczenie
+  let czysto = 0; const duch = (now) => {
+    if (user) return; requestAnimationFrame(duch); t0 = t0 || now; const t = (now - t0) / 1000 - 0.6, k = t % 8.5; if (t < 0) return;
+    if (k > 7.2) { if (czysto <= Math.floor(t / 8.5)) { czysto = Math.floor(t / 8.5) + 1; fx.clear(); } return; } if (k > 5.4) return;
+    const r = h1.getBoundingClientRect(), e = k / 5.4; dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * (0.5 - 0.52 * Math.cos(e * Math.PI * 2)), clientY: r.top + r.height * (0.56 + 0.36 * Math.sin(e * 34)) }));
+  };
+  requestAnimationFrame(duch);
+};
+Promise.race([document.fonts.load('italic 800 100px "Playfair Display"', "Dobranoc"), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
+</script>
+</body>
+</html>
